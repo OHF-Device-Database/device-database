@@ -19,7 +19,6 @@ import { ServiceCallbackVendorSlack } from "./slack.service";
 import type { IDatabase } from "../../../../service/database";
 
 @Module({})
-// biome-ignore lint/complexity/noStaticOnlyClass: nestjs convention
 export class ModuleCallbackVendorSlack {
 	static forRoot(config: PickDeep<Config, "vendor.slack">): DynamicModule {
 		if (isNone(config.vendor.slack)) {
