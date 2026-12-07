@@ -150,4 +150,161 @@ test("parseSource", async (t) => {
 	await t.test("rejects unterminated quotes", () => {
 		rejects("-- name: GetA :one\nselect\n'a;", 3, /unterminated/);
 	});
+
+	await t.test("includes queries as common table expressions", () => {
+		const queries = parseSource(
+			[
+				"-- name: GetCount :one",
+				"-- include: GetMatching as matching",
+				"select count(*) total from matching where id > @min;",
+				"",
+				"-- name: GetMatching :many",
+				"select id from item where name like @pattern and id > @min;",
+			].join("\n"),
+		);
+
+		const [count, matching] = queries;
+		assert.equal(
+			count?.statement,
+			"with matching as (\nselect id from item where name like ?1 and id > ?2\n)\nselect count(*) total from matching where id > ?2",
+		);
+		assert.equal(
+			count?.original,
+			"with matching as (\nselect id from item where name like @pattern and id > @min\n)\nselect count(*) total from matching where id > @min",
+		);
+		assert.deepEqual(count?.parameters, [
+			{ name: "pattern", index: 1 },
+			{ name: "min", index: 2 },
+		]);
+		assert.deepEqual(count?.comments, ["-- include: GetMatching as matching"]);
+		assert.equal(
+			matching?.statement,
+			"select id from item where name like ?1 and id > ?2",
+		);
+	});
+
+	await t.test(
+		"includes nested queries in order, after existing with clauses",
+		() => {
+			const queries = parseSource(
+				[
+					"-- name: GetA :many",
+					"select 1 a;",
+					"-- name: GetB :many",
+					"-- include: GetA as a",
+					"select a b from a;",
+					"-- name: GetC :many",
+					"-- include: GetB as b materialized",
+					"-- include: GetA AS a NOT  MATERIALIZED",
+					"with recursive r(n) as (select 1 union all select n + 1 from r where n < 3)",
+					"select * from r, a, b;",
+				].join("\n"),
+			);
+
+			assert.equal(
+				queries[2]?.statement,
+				[
+					"with recursive b as materialized (",
+					"with a as (",
+					"select 1 a",
+					")",
+					"select a b from a",
+					"), a as not materialized (",
+					"select 1 a",
+					"), r(n) as (select 1 union all select n + 1 from r where n < 3)",
+					"select * from r, a, b",
+				].join("\n"),
+			);
+		},
+	);
+
+	await t.test(
+		"includes queries that define common table expressions themselves",
+		() => {
+			const queries = parseSource(
+				[
+					"-- name: GetA :many",
+					"with x as (select @a v) select v from x;",
+					"-- name: GetB :many",
+					"-- include: GetA as a",
+					"with x as (select @b v) select v from x, a;",
+				].join("\n"),
+			);
+
+			// the included query's `x` is scoped to its body, so it doesn't clash with the including query's `x`
+			assert.equal(
+				queries[1]?.statement,
+				[
+					"with a as (",
+					"with x as (select ?1 v) select v from x",
+					"), x as (select ?2 v) select v from x, a",
+				].join("\n"),
+			);
+			assert.deepEqual(queries[1]?.parameters, [
+				{ name: "a", index: 1 },
+				{ name: "b", index: 2 },
+			]);
+		},
+	);
+
+	await t.test("rejects malformed includes", () => {
+		rejects(
+			"-- name: GetA :one\n-- include: GetB b\nselect 1;",
+			2,
+			/malformed include annotation/,
+		);
+	});
+
+	await t.test("rejects includes of unknown queries", () => {
+		rejects(
+			"-- name: GetA :one\n-- include: GetB as b\nselect 1;",
+			2,
+			/includes unknown query <GetB>/,
+		);
+	});
+
+	await t.test("rejects includes of queries without rows", () => {
+		rejects(
+			"-- name: DeleteB :exec\ndelete from b;\n-- name: GetA :one\n-- include: DeleteB as b\nselect 1;",
+			4,
+			/doesn't return rows/,
+		);
+	});
+
+	await t.test("rejects duplicate common table expression names", () => {
+		const b = "-- name: GetB :one\nselect 1;\n";
+		rejects(
+			`${b}-- name: GetA :one\n-- include: GetB as b\n-- include: GetB as B\nselect 1;`,
+			5,
+			/more than one query as <B>/,
+		);
+		rejects(
+			`${b}-- name: GetA :one\n-- include: GetB as b\nwith x(y) as materialized (select 1), "B" as (select 2) select 1;`,
+			4,
+			/which it already defines/,
+		);
+	});
+
+	await t.test("rejects include cycles", () => {
+		rejects(
+			"-- name: GetA :one\n-- include: GetA as a\nselect 1;",
+			2,
+			/include cycle \(GetA → GetA\)/,
+		);
+		rejects(
+			[
+				"-- name: GetA :one",
+				"-- include: GetB as b",
+				"select 1;",
+				"-- name: GetB :one",
+				"-- include: GetC as c",
+				"select 1;",
+				"-- name: GetC :one",
+				"-- include: GetB as b",
+				"select 1;",
+			].join("\n"),
+			8,
+			/include cycle \(GetB → GetC → GetB\)/,
+		);
+	});
 });

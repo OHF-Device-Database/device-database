@@ -389,6 +389,51 @@ test("emit rejects duplicate query names", () => {
 	);
 });
 
+test("includes queries with their own with clauses", async (t) => {
+	const db = setup();
+	db.exec(
+		"insert into item (name, price) values ('apple', 1), ('pear', 2), ('plum', 3)",
+	);
+
+	const generated = generate(
+		`
+-- name: GetCount :one
+-- include: GetMatching as matching materialized
+select count(*) total from matching where id > @min;
+
+-- name: GetMatching :many
+with cheap as (select id, name from item where price < @price)
+select id from cheap where name like @pattern;
+`,
+		{ db, database: "test", typesImport: "./types.ts" },
+	);
+
+	const directory = scaffold({ "queries.ts": generated });
+	t.after(() => rmSync(directory, { recursive: true, force: true }));
+	const queries = await import(
+		pathToFileURL(join(directory, "queries.ts")).href
+	);
+
+	assert.deepEqual(
+		{
+			...execute(
+				db,
+				queries.getCount.bind.named({ price: 3, pattern: "p%", min: 0 }),
+			),
+		},
+		{ total: 1 },
+	);
+	assert.deepEqual(
+		{ ...execute(db, queries.getCount.bind.anonymous([4, "p%", 2])) },
+		{ total: 1 },
+	);
+	// documents the expanded statement
+	assert.match(
+		generated,
+		/ \* -- include: GetMatching as matching materialized\n \* with matching as materialized \(\n \* with cheap as/,
+	);
+});
+
 test("generateDirectory", () => {
 	const db = setup();
 	const directory = mkdtempSync(join(tmpdir(), "sql-codegen-"));

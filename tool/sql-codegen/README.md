@@ -60,6 +60,18 @@ where
   the declared type is interpreted with [sqlite's affinity rules](https://www.sqlite.org/datatype3.html#determination_of_column_affinity), like the type of a table column.
   quote names that contain whitespace (`-- column: "some name" text`).
   annotations that match the inferred type and null-ability are rejected as redundant, so they can't go stale as inference improves
+- `-- include: <Name> as <cte> [materialized | not materialized]` annotations (also between `-- name:` and the statement)  
+  prepend another query of the same file (`:one` / `:many`) as a common table expression:
+  `with <cte> as [materialized] (<statement>)`, or added to the start of the statement's own `with [recursive]` clause.
+  several includes are added in order, included queries may include others themselves (cycles are rejected).
+  parameters are shared by name and numbered after expansion, the documentation shows the expanded statement.
+  the included statement is part of the analyzed one, so an outer join in it makes every column nullable
+
+  ```sql
+  -- name: GetDeviceCount :one
+  -- include: GetDevicesMatching as matching
+  select count(*) total from matching;
+  ```
 
 ## inferred types
 
