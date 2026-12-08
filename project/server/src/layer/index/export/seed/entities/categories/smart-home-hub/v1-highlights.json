@@ -1,0 +1,11 @@
+{
+  "links": [
+    "trait:device:v1-connectivity",
+    "trait:device:v1-mesh-role",
+    "trait:device:v1-account-required",
+    "trait:device:v1-power-source"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

@@ -1,7 +1,7 @@
 import { Controller, Inject } from "@nestjs/common";
 import { Schema } from "effect";
 
-import integrations from "../../../../categorized-integrations.json";
+import integrations from "../../../../data/categorized-integrations.json";
 import { logger as parentLogger } from "../../../../logger";
 import {
 	DeviceCategoryIdValue,

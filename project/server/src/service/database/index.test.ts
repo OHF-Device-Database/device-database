@@ -651,6 +651,84 @@ test("attachments", async (t: TestContext) => {
 	});
 });
 
+test("statement cache", async (t: TestContext) => {
+	await using database = await testDatabase(undefined, false);
+
+	const bound = (
+		query: string,
+		parameters: (number | string)[],
+		{
+			rowMode = "object",
+			integerMode = "number",
+		}: {
+			rowMode?: "object" | "tuple";
+			integerMode?: "number" | "bigint";
+		} = {},
+	): BoundQuery<undefined, "many", "r", unknown> => ({
+		database: undefined,
+		name: "GetCached",
+		query,
+		parameters,
+		rowMode,
+		integerMode,
+		resultMode: "many",
+		connectionMode: "r",
+	});
+
+	await t.test(
+		"reuses statements with their parameters",
+		async (t: TestContext) => {
+			const query = "select ?1 + 1 as two";
+			for (const one of [1, 2, 3]) {
+				t.assert.partialDeepStrictEqual(
+					await unroll(database.run(bound(query, [one]))),
+					[{ two: one + 1 }],
+				);
+			}
+		},
+	);
+
+	await t.test(
+		"applies the modes of each execution",
+		async (t: TestContext) => {
+			// integers rather than parameters, which are bound as reals
+			const query = "select 1 as one";
+			t.assert.partialDeepStrictEqual(
+				await unroll(database.run(bound(query, []))),
+				[{ one: 1 }],
+			);
+			// same statement, rows as tuples of bigints
+			t.assert.deepStrictEqual(
+				await unroll(
+					database.run(
+						bound(query, [], { rowMode: "tuple", integerMode: "bigint" }),
+					),
+				),
+				[[1n]],
+			);
+			t.assert.partialDeepStrictEqual(
+				await unroll(database.run(bound(query, []))),
+				[{ one: 1 }],
+			);
+		},
+	);
+
+	await t.test("keeps working beyond its capacity", async (t: TestContext) => {
+		// distinct texts, more than are cached
+		for (let n = 0; n < 300; n++) {
+			t.assert.partialDeepStrictEqual(
+				await unroll(database.run(bound(`select ?1 + ${n} as sum`, [1]))),
+				[{ sum: n + 1 }],
+			);
+		}
+		// evicted first, prepared again
+		t.assert.partialDeepStrictEqual(
+			await unroll(database.run(bound("select ?1 + 0 as sum", [2]))),
+			[{ sum: 2 }],
+		);
+	});
+});
+
 test("size estimate", (t: TestContext) => {
 	const db = new Database(
 		undefined,

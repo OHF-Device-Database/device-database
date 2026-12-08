@@ -1,0 +1,5 @@
+{
+  "label": "Matter product ID",
+  "description": "The vendor ID and product ID the device reports over Matter, as listed in the Connectivity Standards Alliance's Distributed Compliance Ledger. Written in decimal as vendor/product.",
+  "placeholder": "4107/2263"
+}

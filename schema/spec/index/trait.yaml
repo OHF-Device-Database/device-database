@@ -1,0 +1,469 @@
+IndexEntityKind:
+  type: string
+  enum:
+    - brand
+    - category
+    - device
+
+IndexTraitType:
+  type: string
+  enum:
+    - number
+    - range
+    - text
+    - toggle
+    - picker
+
+# option of a picker, or what a value picks, titled per language
+IndexResourceRef:
+  oneOf:
+    - $ref: "#/IndexResourceRefValue"
+    - $ref: "#/IndexResourceRefLink"
+
+# static option, or resource outside the index, by id
+IndexResourceRefValue:
+  type: object
+  required:
+    - value
+    - translations
+  properties:
+    value:
+      type: string
+    translations:
+      $ref: "#/IndexResourceRefTranslations"
+
+# entity or trait living in the index, by uri, e.g. `entity:brand:<id>`, `trait:device:<id>`
+IndexResourceRefLink:
+  type: object
+  required:
+    - link
+    - translations
+  properties:
+    link:
+      $ref: "#/IndexLink"
+    translations:
+      $ref: "#/IndexResourceRefTranslations"
+
+# keyed by canonical bcp 47 tag
+IndexResourceRefTranslations:
+  type: object
+  required:
+    - en
+  properties:
+    en:
+      $ref: "#/IndexResourceRefTranslation"
+  example:
+    en: { "title": "Hue White A19" }
+  additionalProperties:
+    $ref: "#/IndexResourceRefTranslation"
+
+IndexResourceRefTranslation:
+  type: object
+  required:
+    - title
+  properties:
+    title:
+      type: string
+    description:
+      type: string
+
+# label, placeholder, description and option titles in one language
+IndexTraitDefinitionTranslation:
+  type: object
+  required:
+    - label
+    - description
+  properties:
+    label:
+      type: string
+    placeholder:
+      type: string
+    description:
+      type: string
+    # option id → titles
+    options:
+      type: object
+      additionalProperties:
+        type: object
+        properties:
+          title:
+            type: string
+          subtitle:
+            type: string
+
+IndexTraitDefinition:
+  allOf:
+    - $ref: "../snippet.yaml#/SnippetRef"
+    - type: object
+      required:
+        - entity
+        - type
+        - translations
+        - revision
+      properties:
+        entity:
+          $ref: "#/IndexEntityKind"
+        type:
+          $ref: "#/IndexTraitType"
+        unit:
+          type: string
+        pattern:
+          type: object
+          additionalProperties: true
+        options:
+          type: object
+          required:
+            - items
+            - total
+          properties:
+            items:
+              type: array
+              items:
+                $ref: "#/IndexResourceRef"
+            total:
+              type: integer
+            next:
+              type: string
+              format: uri
+        # keyed by canonical bcp 47 tag
+        translations:
+          type: object
+          required:
+            - en
+          properties:
+            en:
+              $ref: "#/IndexTraitDefinitionTranslation"
+          example:
+            en: { "label": "Width" }
+          additionalProperties:
+            $ref: "#/IndexTraitDefinitionTranslation"
+        revision:
+          $ref: "#/IndexRevision"
+
+# commit hash of the change that last touched the trait (definition / value)
+IndexRevision:
+  type: string
+  example: 3f8a1c2e9b7d4f60a5e1c8b2d9f0a7e6c4b3d2a1
+
+IndexTraitSource:
+  oneOf:
+    - type: object
+      required:
+        - kind
+        - value
+      properties:
+        kind:
+          type: string
+          const: database
+        value:
+          type: string
+          example: csa
+    - type: object
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+          const: ha-telemetry
+    - type: object
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+          const: inferred
+    - type: object
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+          const: community
+        url:
+          type: string
+          format: uri
+  discriminator:
+    propertyName: kind
+
+IndexRange:
+  type: object
+  properties:
+    min:
+      type: number
+    max:
+      type: number
+
+# values as stored, resources outside the index by id
+IndexValuePlain:
+  oneOf:
+    # "toggle"
+    - type: boolean
+    # "number"
+    - type: number
+    # "text", "picker" with "none" / "external" resource
+    - type: string
+    # "range"
+    - $ref: "#/IndexRange"
+    # "picker" with "none" / "external" resource and multiple
+    - type: array
+      items:
+        type: string
+
+# uri of an entity or trait within the index, e.g. `entity:brand:<id>`
+IndexLink:
+  type: string
+  pattern: "^(entity|trait):(brand|device|category):.+$"
+
+IndexTraitValueBase:
+  type: object
+  required:
+    - source
+    - revision
+  properties:
+    source:
+      $ref: "#/IndexTraitSource"
+    revision:
+      $ref: "#/IndexRevision"
+
+IndexTraitValue:
+  oneOf:
+    - $ref: "#/IndexTraitValuePlain"
+    - $ref: "#/IndexTraitValueInternal"
+    - $ref: "#/IndexTraitValueExternal"
+  discriminator:
+    propertyName: type
+    mapping:
+      plain: "#/IndexTraitValuePlain"
+      internal: "#/IndexTraitValueInternal"
+      external: "#/IndexTraitValueExternal"
+
+IndexTraitValuePlain:
+  allOf:
+    - $ref: "#/IndexTraitValueBase"
+    - type: object
+      required:
+        - type
+        - value
+      properties:
+        type:
+          type: string
+          const: plain
+        value:
+          oneOf:
+            - $ref: "#/IndexValuePlain"
+            - $ref: "#/IndexTraitValuesPlain"
+
+IndexTraitValueInternal:
+  allOf:
+    - $ref: "#/IndexTraitValueBase"
+    - type: object
+      required:
+        - type
+        - value
+      properties:
+        type:
+          type: string
+          const: internal
+        value:
+          oneOf:
+            - $ref: "entity.yaml#/IndexEntityEmbedded"
+            - $ref: "#/IndexTraitDefinitionEmbedded"
+            - $ref: "#/IndexTraitLinksEntity"
+            - $ref: "#/IndexTraitLinksTrait"
+
+IndexTraitDefinitionEmbedded:
+  allOf:
+    - $ref: "../snippet.yaml#/SnippetRef"
+    - type: object
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+          enum:
+            - trait-brand
+            - trait-category
+            - trait-device
+
+IndexTraitValueExternal:
+  allOf:
+    - $ref: "#/IndexTraitValueBase"
+    - type: object
+      required:
+        - type
+        - value
+      properties:
+        type:
+          type: string
+          const: external
+        value:
+          oneOf:
+            - $ref: "entity.yaml#/IndexResourceExternal"
+            - $ref: "#/IndexTraitValuesExternal"
+
+# pages of traits holding multiple values / links, further pages through `next` (`/api/unstable/index/entities/<kind>/<id>/traits/<trait>/value`)
+# "picker" with "none" resource and multiple
+IndexTraitValuesPlain:
+  type: object
+  required:
+    - items
+    - total
+  properties:
+    items:
+      type: array
+      items:
+        type: string
+    total:
+      type: integer
+    next:
+      type: string
+      format: uri
+
+# "picker" with "external" resource and multiple
+IndexTraitValuesExternal:
+  type: object
+  required:
+    - items
+    - total
+  properties:
+    items:
+      type: array
+      items:
+        $ref: "entity.yaml#/IndexResourceExternal"
+    total:
+      type: integer
+    next:
+      type: string
+      format: uri
+
+# "picker" with "internal" entity resource and multiple, links to absent entities left out while counting towards `total`
+IndexTraitLinksEntity:
+  type: object
+  required:
+    - items
+    - total
+  properties:
+    items:
+      type: array
+      items:
+        $ref: "entity.yaml#/IndexEntityEmbedded"
+    total:
+      type: integer
+    next:
+      type: string
+      format: uri
+
+# "picker" with "internal" trait resource and multiple, links to absent traits left out while counting towards `total`
+IndexTraitLinksTrait:
+  type: object
+  required:
+    - items
+    - total
+  properties:
+    items:
+      type: array
+      items:
+        $ref: "#/IndexTraitDefinitionEmbedded"
+    total:
+      type: integer
+    next:
+      type: string
+      format: uri
+
+# values of embedded entities as stored, links ("picker" with "internal" resource) by `link` along with titles of what they link to, those of traits holding multiple by `links`, links to absent entities / traits left out
+IndexTraitValueEmbedded:
+  oneOf:
+    - allOf:
+        - $ref: "#/IndexTraitValueBase"
+        - type: object
+          required:
+            - value
+          properties:
+            value:
+              $ref: "#/IndexValuePlain"
+    - allOf:
+        - $ref: "#/IndexTraitValueBase"
+        - $ref: "#/IndexResourceRefLink"
+    - allOf:
+        - $ref: "#/IndexTraitValueBase"
+        - type: object
+          required:
+            - links
+          properties:
+            links:
+              type: array
+              items:
+                $ref: "#/IndexResourceRefLink"
+
+# translated traits carry a value per language, keyed by canonical bcp 47 tag
+IndexTrait:
+  oneOf:
+    - $ref: "#/IndexTraitValue"
+    - type: object
+      required:
+        - translations
+      properties:
+        translations:
+          type: object
+          additionalProperties:
+            $ref: "#/IndexTraitValue"
+
+IndexTraitEmbedded:
+  oneOf:
+    - $ref: "#/IndexTraitValueEmbedded"
+    - type: object
+      required:
+        - translations
+      properties:
+        translations:
+          type: object
+          additionalProperties:
+            $ref: "#/IndexTraitValueEmbedded"
+
+IndexTraits:
+  type: object
+  example:
+    v1-overview:
+      {
+        "translations":
+          {
+            "en":
+              {
+                "type": "plain",
+                "value": "Bulb with adjustable white.",
+                "source": { "kind": "community" },
+                "revision": "3f8a1c2e9b7d4f60a5e1c8b2d9f0a7e6c4b3d2a1",
+              },
+          },
+      }
+    v1-width-mm:
+      {
+        "type": "plain",
+        "value": 60,
+        "source": { "kind": "community" },
+        "revision": "3f8a1c2e9b7d4f60a5e1c8b2d9f0a7e6c4b3d2a1",
+      }
+  additionalProperties:
+    $ref: "#/IndexTrait"
+
+IndexTraitsEmbedded:
+  type: object
+  additionalProperties:
+    $ref: "#/IndexTraitEmbedded"
+
+# `<trait>[=<value>]` / `<trait>[<operator>][=<value>]`
+# * repeated values of the same trait match any, different traits match all
+# * `[min]` / `[max]`: "number" / "range" bounds (inclusive)
+# * `[covers]`: "range" contains point (`2700`) or range (`2700..6500`)
+# * `[exists]`: trait is set, takes no value
+# * category values match descendants
+IndexTraitFilter:
+  type: array
+  example:
+    - v1-connectivity=zigbee
+    - v1-local-operation=true
+    - v1-categories=lighting
+    - v1-matter-certificate-id[exists]
+  items:
+    type: string
+    pattern: '^[a-z0-9-]+(\[(min|max|covers)\]=.+|\[exists\]|=.+)$'

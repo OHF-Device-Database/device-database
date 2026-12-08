@@ -1,7 +1,7 @@
 import { Schema } from "effect";
 import type { PickDeep } from "type-fest";
 
-import integrations from "../../../../categorized-integrations.json";
+import integrations from "../../../../data/categorized-integrations.json";
 import { logger } from "../../../../logger";
 import {
 	DeviceCategoryIdValue,

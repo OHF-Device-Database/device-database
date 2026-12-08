@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../schemas/trait-definition.json",
+  "type": "picker",
+  "resource": { "type": "none" },
+  "options": [
+    {
+      "id": "heat"
+    },
+    {
+      "id": "cool"
+    },
+    {
+      "id": "auto"
+    },
+    {
+      "id": "dry"
+    },
+    {
+      "id": "fan-only"
+    }
+  ],
+  "pattern": {
+    "multiple": true
+  }
+}

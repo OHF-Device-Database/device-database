@@ -1,0 +1,12 @@
+{
+  "links": [
+    "trait:device:v1-energy-metrics",
+    "trait:device:v1-max-load-current",
+    "trait:device:v1-metering-accuracy-class",
+    "trait:device:v1-placement",
+    "trait:device:v1-ingress-protection"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

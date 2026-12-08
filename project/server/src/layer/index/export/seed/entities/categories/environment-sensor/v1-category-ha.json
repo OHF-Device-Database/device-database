@@ -1,0 +1,6 @@
+{
+  "value": "sensors.temperature_humidity",
+  "source": {
+    "kind": "community"
+  }
+}

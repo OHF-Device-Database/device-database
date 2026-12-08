@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../schemas/trait-definition.json",
+  "type": "range",
+  "unit": "K",
+  "pattern": {
+    "bounds": {
+      "min": 1000
+    }
+  }
+}

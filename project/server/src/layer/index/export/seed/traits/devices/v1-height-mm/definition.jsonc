@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../schemas/trait-definition.json",
+  "type": "number",
+  "unit": "mm",
+  "pattern": {
+    "bounds": {
+      "min": 0
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "links": [
+    "trait:device:v1-channels",
+    "trait:device:v1-detached-mode",
+    "trait:device:v1-max-load-current",
+    "trait:device:v1-power-on-behavior",
+    "trait:device:v1-actions",
+    "trait:device:v1-energy-metrics"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

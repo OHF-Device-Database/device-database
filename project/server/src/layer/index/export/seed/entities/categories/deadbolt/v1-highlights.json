@@ -1,0 +1,13 @@
+{
+  "links": [
+    "trait:device:v1-auto-lock",
+    "trait:device:v1-credential-pin",
+    "trait:device:v1-credential-fingerprint",
+    "trait:device:v1-door-position-sensor",
+    "trait:device:v1-event-logging",
+    "trait:device:v1-power-source"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

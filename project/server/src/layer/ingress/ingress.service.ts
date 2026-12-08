@@ -79,4 +79,45 @@ export class ServiceIngress extends Ingress {
 				};
 			};
 	}
+
+	/** as {@link paginate}, items and their total fetched at once */
+	paged<I>(
+		fetch: (window: {
+			offset: Integer;
+			limit: Integer;
+		}) => Promise<{ items: I[]; total: number }>,
+		{ defaults }: { defaults: { size: Integer } } = {
+			defaults: { size: floor(20) },
+		},
+	): ({
+		path,
+		page,
+		size,
+	}: {
+		path: string | URL;
+		page: Integer | undefined;
+		size: Integer | undefined;
+	}) => Promise<Paginated<I>> {
+		return async ({ path, page, size }) => {
+			const _page = page ?? floor(0);
+			const _size = size ?? defaults.size;
+
+			const offset = floor(_page * _size);
+
+			const { items, total } = await fetch({ offset, limit: _size });
+			const counted = floor(total);
+
+			const relationships = this.relationships(path, _page, _size, counted);
+
+			return {
+				headers: {
+					link: this.header.link(relationships),
+					"content-range": contentRange(offset, _size, counted),
+				},
+				total: counted,
+				links: peek(relationships),
+				items,
+			};
+		};
+	}
 }
