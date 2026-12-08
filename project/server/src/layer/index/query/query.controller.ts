@@ -254,6 +254,7 @@ export class ControllerIndexQuery {
 			code: 200,
 			contentType: "application/json",
 			body: rendered,
+			headers: { "access-control-allow-origin": "*" },
 		} as const;
 	}
 
@@ -409,6 +410,7 @@ export class ControllerIndexQuery {
 				new IndexQueryRender(this.ingress.origin, definitions),
 				definition,
 			),
+			headers: { "access-control-allow-origin": "*" },
 		} as const;
 	}
 
@@ -510,6 +512,7 @@ export class ControllerIndexQuery {
 					})),
 				},
 			},
+			headers: { "access-control-allow-origin": "*" },
 		} as const;
 	}
 
@@ -555,6 +558,7 @@ export class ControllerIndexQuery {
 			code: 200,
 			contentType: "application/json",
 			body: brand,
+			headers: { "access-control-allow-origin": "*" },
 		} as const;
 	}
 
@@ -603,6 +607,7 @@ export class ControllerIndexQuery {
 			code: 200,
 			contentType: "application/json",
 			body: category,
+			headers: { "access-control-allow-origin": "*" },
 		} as const;
 	}
 

@@ -511,6 +511,12 @@ paths:
       responses:
         "200":
           description: "trait definition"
+          headers:
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
           content:
             application/json:
               schema:
@@ -649,6 +655,12 @@ paths:
       responses:
         "200":
           description: "device, along with its derived facts"
+          headers:
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
           content:
             application/json:
               schema:
@@ -688,6 +700,12 @@ paths:
       responses:
         "200":
           description: "trait of a device, values / links of traits holding multiple paged by `page` / `size`"
+          headers:
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
           content:
             application/json:
               schema:
@@ -766,6 +784,12 @@ paths:
       responses:
         "200":
           description: "brand"
+          headers:
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
           content:
             application/json:
               schema:
@@ -805,6 +829,12 @@ paths:
       responses:
         "200":
           description: "trait of a brand, values / links of traits holding multiple paged by `page` / `size`"
+          headers:
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
           content:
             application/json:
               schema:
@@ -888,6 +918,12 @@ paths:
       responses:
         "200":
           description: "category"
+          headers:
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
           content:
             application/json:
               schema:
@@ -927,6 +963,12 @@ paths:
       responses:
         "200":
           description: "trait of a category, values / links of traits holding multiple paged by `page` / `size`"
+          headers:
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
           content:
             application/json:
               schema:

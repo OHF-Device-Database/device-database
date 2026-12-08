@@ -1001,4 +1001,24 @@ test("index query", async (t: TestContext) => {
 			400,
 		);
 	});
+
+	await t.test(
+		"serves single resources cross-origin",
+		async (t: TestContext) => {
+			for (const [handler, params] of [
+				["trait", { entity: "device", trait: "v1-name" }],
+				["device", { id: devices.bulb }],
+				["deviceTrait", { id: devices.bulb, trait: "v1-name" }],
+				["brand", { id: acme }],
+				["category", { id: "bulb" }],
+			] as const) {
+				const response = await get(handler, { params });
+				t.assert.strictEqual(response.code, 200);
+				t.assert.strictEqual(
+					response.headers?.["access-control-allow-origin"],
+					"*",
+				);
+			}
+		},
+	);
 });
