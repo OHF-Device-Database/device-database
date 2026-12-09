@@ -3,11 +3,19 @@ import { Schema } from "effect";
 import { isLeft } from "effect/Either";
 import { parseJson } from "effect/Schema";
 
-import { Category } from "../../../../../categories";
-import categories from "../../../../../categories.json" with { type: "json" };
-import categorizedIntegrations from "../../../../../categorized-integrations.json" with {
+import categories from "../../../../../data/categories.json" with {
 	type: "json",
 };
+import {
+	categoryIntegrations,
+	connectivityIntegrations,
+	type DeviceCategory,
+	type DeviceCategoryIdValue,
+	type DeviceConnectivityValue,
+	integrationCategories,
+	integrationConnectivity,
+	isDeviceCategoryIdValue,
+} from "../../../../../data/integration";
 import { DateFromUnixTime } from "../../../../../type/codec/date";
 import { floor, Integer } from "../../../../../type/codec/integer";
 import { Uuid } from "../../../../../type/codec/uuid";
@@ -29,37 +37,22 @@ import { alias, literal, pattern } from "./rules";
 
 import type { SchedulerScheduled } from "../../../base";
 
+export {
+	DeviceCategoryId,
+	DeviceCategoryIdValue,
+	DeviceConnectivity,
+	DeviceConnectivityValue,
+} from "../../../../../data/integration";
+
 type DeviceModel =
 	| { model: string; modelId: string }
 	| { model?: string | undefined; modelId: string }
 	| { model: string; modelId?: string | undefined };
 
-export const DeviceCategoryId = Category;
-
-export const DeviceCategoryIdValue = Schema.Enums(DeviceCategoryId);
-export type DeviceCategoryIdValue = typeof DeviceCategoryIdValue.Type;
-
-const isDeviceCategoryIdValue = Schema.is(DeviceCategoryIdValue);
-
-type DeviceCategory = {
-	id: DeviceCategoryIdValue;
-	source: "integration-manual" | "integration-inferred";
-};
-
-export enum DeviceConnectivity {
-	Offline = "offline",
-	Online = "online",
-}
-
-export const DeviceConnectivityValue = Schema.Enums(DeviceConnectivity);
-export type DeviceConnectivityValue = typeof DeviceConnectivityValue.Type;
-
-const isDeviceConnectivityValue = Schema.is(DeviceConnectivityValue);
-
 export type SchedulerScheduledDeriveDeviceDeviceMono = {
 	integration: string;
 	manufacturer: string;
-	categories?: DeviceCategory[] | undefined;
+	categories?: readonly DeviceCategory[] | undefined;
 	connectivity?: DeviceConnectivityValue | undefined;
 	firstEncounteredAt: Date;
 	versions: {
@@ -196,66 +189,12 @@ export interface ISchedulerScheduledDeriveDevice {
 	filters(query: QueryPolyDevice): Promise<Filters>;
 }
 
-// integration → categories
-const integrationCategories: Map<string, DeviceCategory[]> = new Map();
-for (const [integration, manifest] of Object.entries(categorizedIntegrations)) {
-	if (!("category" in manifest)) {
-		continue;
-	}
-
-	const source = manifest.category.inferred
-		? "integration-inferred"
-		: ("integration-manual" as const);
-
-	integrationCategories.set(
-		integration,
-		manifest.category.classified.flatMap((category) =>
-			isDeviceCategoryIdValue(category) ? [{ id: category, source }] : [],
-		),
-	);
-}
-
-// integration → connectivity
-const integrationConnectivity: Map<string, DeviceConnectivityValue> = new Map();
-for (const [integration, manifest] of Object.entries(categorizedIntegrations)) {
-	if (!("connectivity" in manifest)) {
-		continue;
-	}
-
-	if (!isDeviceConnectivityValue(manifest.connectivity)) {
-		continue;
-	}
-
-	integrationConnectivity.set(integration, manifest.connectivity);
-}
-
-// category identifier → integrations
-const categoryIntegrations: Map<DeviceCategoryIdValue, string[]> = new Map();
-for (const [integration, manifest] of Object.entries(categorizedIntegrations)) {
-	if (!("category" in manifest)) {
-		continue;
-	}
-
-	for (const category of manifest.category.classified) {
-		if (!isDeviceCategoryIdValue(category)) {
-			continue;
-		}
-
-		const bucket = categoryIntegrations.get(category);
-		if (typeof bucket === "undefined") {
-			categoryIntegrations.set(category, [integration]);
-		} else {
-			bucket.push(integration);
-		}
-	}
-}
-
 type CategoryNode = {
 	name: string;
 	children: Partial<Record<DeviceCategoryIdValue, CategoryNode>>;
 };
 
-// category identifier → display name
+/** category identifier → display name */
 const categoryNames: Map<DeviceCategoryIdValue, string> = new Map();
 {
 	const walk = (
@@ -273,7 +212,7 @@ const categoryNames: Map<DeviceCategoryIdValue, string> = new Map();
 	walk(categories);
 }
 
-// category identifier → ancestor path (outermost to innermost)
+/** category identifier → ancestor path (outermost to innermost) */
 const categoryAncestors: Map<DeviceCategoryIdValue, DeviceCategoryIdValue[]> =
 	new Map();
 {
@@ -296,7 +235,7 @@ const categoryAncestors: Map<DeviceCategoryIdValue, DeviceCategoryIdValue[]> =
 	walk(categories, []);
 }
 
-// category identifier → all descendant identifiers
+/** category identifier → all descendant identifiers */
 const categoryDescendants: Map<DeviceCategoryIdValue, DeviceCategoryIdValue[]> =
 	new Map();
 {
@@ -322,26 +261,6 @@ const categoryDescendants: Map<DeviceCategoryIdValue, DeviceCategoryIdValue[]> =
 		}
 	};
 	walk(categories, []);
-}
-
-// connectivity → integrations
-const connectivityIntegrations: Map<DeviceConnectivityValue, string[]> =
-	new Map();
-for (const [integration, manifest] of Object.entries(categorizedIntegrations)) {
-	if (!("connectivity" in manifest)) {
-		continue;
-	}
-
-	if (!isDeviceConnectivityValue(manifest.connectivity)) {
-		continue;
-	}
-
-	const bucket = connectivityIntegrations.get(manifest.connectivity);
-	if (typeof bucket === "undefined") {
-		connectivityIntegrations.set(manifest.connectivity, [integration]);
-	} else {
-		bucket.push(integration);
-	}
 }
 
 export const ISchedulerScheduledDeriveDevice =

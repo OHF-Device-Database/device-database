@@ -1,1 +1,0 @@
-../../../schema/out/typescript/categories.ts
