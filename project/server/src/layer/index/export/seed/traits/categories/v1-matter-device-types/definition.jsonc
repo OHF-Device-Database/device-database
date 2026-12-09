@@ -1,0 +1,8 @@
+{
+  "$schema": "../../../schemas/trait-definition.json",
+  "type": "picker",
+  "resource": { "type": "external", "id": "matter-device-type" },
+  "pattern": {
+    "multiple": true,
+  },
+}

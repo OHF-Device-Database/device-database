@@ -1,0 +1,16 @@
+{
+  "links": [
+    "trait:device:v1-sensing-technology",
+    "trait:device:v1-detected-conditions",
+    "trait:device:v1-detection-zones",
+    "trait:device:v1-illuminance-max",
+    "trait:device:v1-power-source",
+    "trait:device:v1-placement",
+    "trait:device:v1-measured-quantities",
+    "trait:device:v1-battery-type",
+    "trait:device:v1-ingress-protection"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

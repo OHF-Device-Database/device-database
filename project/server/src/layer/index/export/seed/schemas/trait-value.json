@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "trait-value.json",
+  "title": "trait value",
+  "description": "contents of `<entity>/<trait>.json`, or `<entity>/<trait>/<language>.json` of translated traits, `<language>` being a canonical bcp 47 tag, holding a single `value`, or `values` in order with `pattern.multiple`. traits linking entities or traits are encoded as link files instead, see `trait-link.json`",
+  "type": "object",
+  "required": ["source"],
+  "oneOf": [{ "required": ["value"] }, { "required": ["values"] }],
+  "properties": {
+    "value": {
+      "description": "shaped by the trait's definition, see `$defs/value`",
+      "anyOf": [
+        { "$ref": "#/$defs/value/toggle" },
+        { "$ref": "#/$defs/value/number" },
+        { "$ref": "#/$defs/value/range" },
+        { "$ref": "#/$defs/value/text" },
+        { "$ref": "#/$defs/value/picker" }
+      ]
+    },
+    "values": {
+      "description": "of pickers with `pattern.multiple`, e.g. vids of `csa-vendor`",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/value/picker" }
+    },
+    "source": { "$ref": "#/$defs/source" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "value": {
+      "toggle": {
+        "type": "boolean"
+      },
+      "number": {
+        "type": "number"
+      },
+      "range": {
+        "description": "within the definition's `pattern.bounds`, either side open when absent",
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+          "min": { "type": "number" },
+          "max": { "type": "number" }
+        },
+        "additionalProperties": false
+      },
+      "text": {
+        "type": "string"
+      },
+      "picker": {
+        "description": "id of a static option, or of a resource picked by id (e.g. `category-ha`)",
+        "type": ["string", "number"]
+      }
+    },
+    "source": {
+      "description": "where the value came from",
+      "oneOf": [
+        {
+          "description": "a database, e.g. the distributed compliance ledger (`csa`)",
+          "type": "object",
+          "required": ["kind", "value"],
+          "properties": {
+            "kind": { "const": "database" },
+            "value": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "reported by home assistant telemetry",
+          "type": "object",
+          "required": ["kind"],
+          "properties": {
+            "kind": { "const": "ha-telemetry" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "inferred from other data, e.g. an integration",
+          "type": "object",
+          "required": ["kind"],
+          "properties": {
+            "kind": { "const": "inferred" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "contributed, `url` pointing at where",
+          "type": "object",
+          "required": ["kind"],
+          "properties": {
+            "kind": { "const": "community" },
+            "url": { "type": "string", "format": "uri" }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

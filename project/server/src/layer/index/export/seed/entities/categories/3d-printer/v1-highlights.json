@@ -1,0 +1,11 @@
+{
+  "links": [
+    "trait:device:v1-remaining-time",
+    "trait:device:v1-remote-start",
+    "trait:device:v1-video-stream",
+    "trait:device:v1-snapshot"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

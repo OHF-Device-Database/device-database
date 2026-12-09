@@ -1,0 +1,13 @@
+{
+  "links": [
+    "trait:device:v1-plug-standard",
+    "trait:device:v1-max-load-current",
+    "trait:device:v1-energy-metrics",
+    "trait:device:v1-power-on-behavior",
+    "trait:device:v1-channels",
+    "trait:device:v1-standby-power"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

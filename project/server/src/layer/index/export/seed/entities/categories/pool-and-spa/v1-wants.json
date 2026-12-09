@@ -1,0 +1,12 @@
+{
+  "links": [
+    "trait:device:v1-setpoint-range",
+    "trait:device:v1-temperature-range",
+    "trait:device:v1-schedule",
+    "trait:device:v1-placement",
+    "trait:device:v1-ingress-protection"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "links": [
+    "trait:device:v1-volume-control",
+    "trait:device:v1-playback-control",
+    "trait:device:v1-casting-protocols",
+    "trait:device:v1-grouping",
+    "trait:device:v1-announce",
+    "trait:device:v1-power-source",
+    "trait:device:v1-source-select"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "links": [
+    "trait:device:v1-mapping",
+    "trait:device:v1-room-selection",
+    "trait:device:v1-mopping"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

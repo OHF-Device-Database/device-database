@@ -1,0 +1,10 @@
+{
+  "links": [
+    "trait:device:v1-power-source",
+    "trait:device:v1-battery-type",
+    "trait:device:v1-battery-replaceable"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

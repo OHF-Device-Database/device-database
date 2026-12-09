@@ -1,0 +1,12 @@
+{
+  "links": [
+    "trait:device:v1-measured-quantities",
+    "trait:device:v1-co2-range-max",
+    "trait:device:v1-humidity-range",
+    "trait:device:v1-temperature-range",
+    "trait:device:v1-power-source"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "links": [
+    "trait:device:v1-energy-metrics",
+    "trait:device:v1-metering-accuracy-class",
+    "trait:device:v1-standby-power",
+    "trait:device:v1-max-load-current"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

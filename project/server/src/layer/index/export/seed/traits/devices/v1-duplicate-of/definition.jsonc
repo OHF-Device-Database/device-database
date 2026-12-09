@@ -1,0 +1,8 @@
+{
+  "$schema": "../../../schemas/trait-definition.json",
+  "type": "picker",
+  "resource": { "type": "internal", "id": "entity-device" },
+  "pattern": {
+    "multiple": false
+  }
+}
