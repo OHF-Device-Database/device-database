@@ -1,4 +1,4 @@
-import { type BinaryLike, createHash } from "node:crypto";
+import { createHash } from "node:crypto";
 
 const bigintToBuf = (n: bigint) => {
 	let hex = n.toString(16);
@@ -11,8 +11,11 @@ const bigintToBuf = (n: bigint) => {
 	return Buffer.from(hex, "hex");
 };
 
+/** as `Hash.update` accepts, narrower than `BinaryLike` (which admits a bare `ArrayBuffer`) */
+type Data = string | NodeJS.ArrayBufferView;
+
 type CommutativeHash = {
-	update: (data: BinaryLike) => void;
+	update: (data: Data) => void;
 	digest: () => Buffer<ArrayBufferLike>;
 };
 
@@ -20,7 +23,7 @@ type CommutativeHash = {
 export const commutativeHash = (algorithm: string): CommutativeHash => {
 	let total = 0n;
 
-	const update = (data: BinaryLike) => {
+	const update = (data: Data) => {
 		const digest = createHash(algorithm).update(data).digest();
 		// biome-ignore lint/style/useTemplate: faster
 		total += BigInt("0x" + digest.toString("hex"));
