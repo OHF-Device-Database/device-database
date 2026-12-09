@@ -1,0 +1,13 @@
+{
+  "links": [
+    "trait:device:v1-video-stream",
+    "trait:device:v1-two-way-audio",
+    "trait:device:v1-night-vision",
+    "trait:device:v1-object-detection",
+    "trait:device:v1-local-storage",
+    "trait:device:v1-power-source"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

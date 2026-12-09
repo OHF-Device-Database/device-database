@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../schemas/trait-definition.json",
+  "type": "picker",
+  "resource": { "type": "none" },
+  "options": [
+    {
+      "id": "mains"
+    },
+    {
+      "id": "battery"
+    },
+    {
+      "id": "usb"
+    },
+    {
+      "id": "poe"
+    },
+    {
+      "id": "solar"
+    }
+  ],
+  "pattern": {
+    "multiple": true
+  }
+}

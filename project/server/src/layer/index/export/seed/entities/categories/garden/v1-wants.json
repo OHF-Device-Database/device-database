@@ -1,0 +1,9 @@
+{
+  "links": [
+    "trait:device:v1-placement",
+    "trait:device:v1-ingress-protection"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

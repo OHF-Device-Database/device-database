@@ -1,0 +1,4 @@
+{
+  "label": "Built-in schedule",
+  "description": "Has a built-in schedule that keeps running even when Home Assistant is unavailable."
+}

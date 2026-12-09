@@ -1,0 +1,19 @@
+{
+  "links": [
+    "trait:device:v1-video-stream",
+    "trait:device:v1-two-way-audio",
+    "trait:device:v1-night-vision",
+    "trait:device:v1-object-detection",
+    "trait:device:v1-local-storage",
+    "trait:device:v1-power-source",
+    "trait:device:v1-snapshot",
+    "trait:device:v1-requires-local-storage",
+    "trait:device:v1-placement",
+    "trait:device:v1-ingress-protection",
+    "trait:device:v1-account-required",
+    "trait:device:v1-battery-type"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

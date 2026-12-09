@@ -1,0 +1,15 @@
+{
+  "links": [
+    "trait:device:v1-mapping",
+    "trait:device:v1-room-selection",
+    "trait:device:v1-mopping",
+    "trait:device:v1-auto-empty",
+    "trait:device:v1-auto-wash",
+    "trait:device:v1-obstacle-avoidance",
+    "trait:device:v1-zone-cleaning",
+    "trait:device:v1-carpet-detection"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

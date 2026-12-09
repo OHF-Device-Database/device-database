@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "trait-link.json",
+  "title": "trait link",
+  "description": "contents of `<entity>/<trait>.json` of traits linking entities or traits, i.e. pickers of a resource living in the tree, holding a single `link`, or `links` in order with `pattern.multiple`, see `trait-definition.json`",
+  "type": "object",
+  "required": ["source"],
+  "oneOf": [{ "required": ["link"] }, { "required": ["links"] }],
+  "properties": {
+    "link": { "$ref": "#/$defs/link" },
+    "links": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/link" }
+    },
+    "source": { "$ref": "trait-value.json#/$defs/source" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "link": {
+      "description": "`<scheme>:<kind>:<id>` of the linked entity or trait, scheme and kind as of the trait's `resource`, e.g. `entity:brand:<id>` of `entity-brand`, `trait:device:<id>` of `trait-device`",
+      "type": "string",
+      "pattern": "^(entity|trait):(brand|device|category):.+$"
+    }
+  }
+}

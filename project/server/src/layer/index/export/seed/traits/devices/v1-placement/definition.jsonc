@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../schemas/trait-definition.json",
+  "type": "picker",
+  "resource": { "type": "none" },
+  "options": [
+    {
+      "id": "indoor"
+    },
+    {
+      "id": "outdoor"
+    },
+    {
+      "id": "indoor-and-outdoor"
+    }
+  ],
+  "pattern": {
+    "multiple": false
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "links": [
+    "trait:device:v1-program-select",
+    "trait:device:v1-remote-start",
+    "trait:device:v1-remaining-time"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "$schema": "../../../schemas/trait-definition.json",
+  "type": "toggle",
+}

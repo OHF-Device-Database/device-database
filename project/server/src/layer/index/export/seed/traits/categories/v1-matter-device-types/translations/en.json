@@ -1,0 +1,5 @@
+{
+  "label": "Matter Device Types",
+  "hint": "Matter device types belonging to this category",
+  "description": "Device types of the matter device library, categorizing models listed in the distributed compliance ledger."
+}

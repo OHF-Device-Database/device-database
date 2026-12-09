@@ -1,0 +1,11 @@
+{
+  "links": [
+    "trait:device:v1-valve-set-position",
+    "trait:device:v1-power-source",
+    "trait:device:v1-ingress-protection",
+    "trait:device:v1-placement"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

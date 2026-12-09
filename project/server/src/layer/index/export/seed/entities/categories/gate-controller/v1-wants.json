@@ -1,0 +1,11 @@
+{
+  "links": [
+    "trait:device:v1-cover-set-position",
+    "trait:device:v1-cover-stop",
+    "trait:device:v1-placement",
+    "trait:device:v1-ingress-protection"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

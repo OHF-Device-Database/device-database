@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../schemas/trait-definition.json",
+  "type": "picker",
+  "resource": { "type": "none" },
+  "options": [
+    {
+      "id": "works-with-smartthings"
+    },
+    {
+      "id": "works-with-google-home"
+    },
+    {
+      "id": "apple-home"
+    },
+    {
+      "id": "alexa-certified"
+    },
+    {
+      "id": "homey"
+    }
+  ],
+  "pattern": {
+    "multiple": true
+  }
+}

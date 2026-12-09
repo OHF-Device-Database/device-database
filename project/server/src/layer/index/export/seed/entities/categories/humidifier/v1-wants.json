@@ -1,0 +1,14 @@
+{
+  "links": [
+    "trait:device:v1-humidity-setpoint",
+    "trait:device:v1-humidity-range",
+    "trait:device:v1-fan-speed-levels",
+    "trait:device:v1-child-lock",
+    "trait:device:v1-schedule",
+    "trait:device:v1-on-off",
+    "trait:device:v1-presets"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

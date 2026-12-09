@@ -1,0 +1,19 @@
+{
+  "links": [
+    "trait:device:v1-hvac-modes",
+    "trait:device:v1-setpoint-range",
+    "trait:device:v1-schedule",
+    "trait:device:v1-presets",
+    "trait:device:v1-window-open-detection",
+    "trait:device:v1-external-sensor-input",
+    "trait:device:v1-auto-changeover",
+    "trait:device:v1-setpoint-step",
+    "trait:device:v1-temperature-range",
+    "trait:device:v1-humidity-range",
+    "trait:device:v1-child-lock",
+    "trait:device:v1-power-source"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

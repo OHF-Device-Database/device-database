@@ -1,0 +1,12 @@
+{
+  "links": [
+    "trait:device:v1-program-select",
+    "trait:device:v1-remote-start",
+    "trait:device:v1-remaining-time",
+    "trait:device:v1-child-lock",
+    "trait:device:v1-energy-metrics"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

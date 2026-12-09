@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "trait-translation.json",
+  "title": "trait translation",
+  "description": "contents of `traits/<entity>/<trait>/translations/<language>.json`, `<language>` being a canonical bcp 47 tag, labels the trait of the sibling `definition.jsonc`",
+  "type": "object",
+  "required": ["label"],
+  "properties": {
+    "label": {
+      "description": "short, e.g. as a form field label",
+      "$ref": "#/$defs/text"
+    },
+    "description": {
+      "description": "what the trait captures, in full sentences",
+      "$ref": "#/$defs/text"
+    },
+    "hint": {
+      "description": "brief guidance shown alongside the field",
+      "$ref": "#/$defs/text"
+    },
+    "placeholder": {
+      "description": "example value shown in an empty field, of `text` and `number` traits",
+      "$ref": "#/$defs/text"
+    },
+    "options": {
+      "description": "option id of the definition's `options` → its labels, of `picker` traits with resource `none`",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9]+([-_.][a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["title"],
+        "properties": {
+          "title": { "$ref": "#/$defs/text" }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

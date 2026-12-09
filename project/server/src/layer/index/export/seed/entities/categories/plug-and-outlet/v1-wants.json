@@ -1,0 +1,19 @@
+{
+  "links": [
+    "trait:device:v1-plug-standard",
+    "trait:device:v1-max-load-current",
+    "trait:device:v1-energy-metrics",
+    "trait:device:v1-power-on-behavior",
+    "trait:device:v1-channels",
+    "trait:device:v1-standby-power",
+    "trait:device:v1-on-off",
+    "trait:device:v1-child-lock",
+    "trait:device:v1-metering-accuracy-class",
+    "trait:device:v1-mesh-role",
+    "trait:device:v1-placement",
+    "trait:device:v1-ingress-protection"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "links": [
+    "trait:device:v1-mapping",
+    "trait:device:v1-obstacle-avoidance",
+    "trait:device:v1-schedule",
+    "trait:device:v1-remote-start",
+    "trait:device:v1-ingress-protection"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

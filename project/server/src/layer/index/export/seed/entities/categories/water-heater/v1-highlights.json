@@ -1,0 +1,11 @@
+{
+  "links": [
+    "trait:device:v1-setpoint-range",
+    "trait:device:v1-presets",
+    "trait:device:v1-schedule",
+    "trait:device:v1-energy-metrics"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

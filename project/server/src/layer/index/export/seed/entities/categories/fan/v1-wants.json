@@ -1,0 +1,15 @@
+{
+  "links": [
+    "trait:device:v1-fan-speed-levels",
+    "trait:device:v1-fan-oscillation",
+    "trait:device:v1-fan-direction",
+    "trait:device:v1-fan-auto-mode",
+    "trait:device:v1-presets",
+    "trait:device:v1-on-off",
+    "trait:device:v1-child-lock",
+    "trait:device:v1-schedule"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

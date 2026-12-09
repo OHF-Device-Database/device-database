@@ -1,0 +1,11 @@
+{
+  "links": [
+    "trait:device:v1-measured-quantities",
+    "trait:device:v1-detected-conditions",
+    "trait:device:v1-power-source",
+    "trait:device:v1-battery-type"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

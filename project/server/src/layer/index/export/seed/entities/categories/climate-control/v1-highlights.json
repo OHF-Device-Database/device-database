@@ -1,0 +1,11 @@
+{
+  "links": [
+    "trait:device:v1-hvac-modes",
+    "trait:device:v1-setpoint-range",
+    "trait:device:v1-presets",
+    "trait:device:v1-schedule"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

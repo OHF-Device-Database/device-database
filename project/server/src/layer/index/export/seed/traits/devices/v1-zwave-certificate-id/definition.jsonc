@@ -1,0 +1,7 @@
+{
+  "$schema": "../../../schemas/trait-definition.json",
+  "type": "text",
+  "pattern": {
+    "multiline": false
+  }
+}

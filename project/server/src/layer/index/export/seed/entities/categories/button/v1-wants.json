@@ -1,0 +1,13 @@
+{
+  "links": [
+    "trait:device:v1-actions",
+    "trait:device:v1-buttons",
+    "trait:device:v1-power-source",
+    "trait:device:v1-battery-type",
+    "trait:device:v1-battery-replaceable",
+    "trait:device:v1-ingress-protection"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

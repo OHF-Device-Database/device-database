@@ -1,0 +1,10 @@
+{
+  "links": [
+    "trait:device:v1-schedule",
+    "trait:device:v1-power-source",
+    "trait:device:v1-battery-type"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

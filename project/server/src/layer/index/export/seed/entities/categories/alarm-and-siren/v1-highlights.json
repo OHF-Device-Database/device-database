@@ -1,0 +1,13 @@
+{
+  "links": [
+    "trait:device:v1-siren-volume",
+    "trait:device:v1-siren-tone-presets",
+    "trait:device:v1-siren-custom-audio",
+    "trait:device:v1-strobe",
+    "trait:device:v1-power-source",
+    "trait:device:v1-placement"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

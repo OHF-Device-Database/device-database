@@ -1,0 +1,20 @@
+{
+  "links": [
+    "trait:device:v1-auto-lock",
+    "trait:device:v1-unbolt",
+    "trait:device:v1-credential-pin",
+    "trait:device:v1-credential-fingerprint",
+    "trait:device:v1-credential-aliro",
+    "trait:device:v1-door-position-sensor",
+    "trait:device:v1-credential-rfid",
+    "trait:device:v1-credential-face",
+    "trait:device:v1-access-schedules",
+    "trait:device:v1-event-logging",
+    "trait:device:v1-power-source",
+    "trait:device:v1-battery-type",
+    "trait:device:v1-battery-quantity"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "links": [
+    "trait:device:v1-fan-speed-levels",
+    "trait:device:v1-fan-auto-mode",
+    "trait:device:v1-measured-quantities",
+    "trait:device:v1-child-lock",
+    "trait:device:v1-schedule"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}
