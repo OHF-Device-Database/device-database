@@ -43,6 +43,8 @@ COPY --from=schema-builder /repo/schema/out/schema.json src/
 COPY --from=schema-builder /repo/schema/out/typescript/schema.ts src/
 COPY --from=schema-builder /repo/schema/out/typescript/categories.ts src/data/
 COPY --from=schema-builder /repo/schema/out/categorized-integrations.json src/data/
+COPY --from=schema-builder /repo/schema/out/ha-categories.json src/data/
+COPY --from=schema-builder /repo/schema/out/matter-device-types.json src/data/
 COPY --from=schema-builder /repo/schema/categorization/categories.json src/data/
 
 # also generates queries

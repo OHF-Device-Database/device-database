@@ -2,6 +2,8 @@ import { glob, readFile, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 
+import { haCategoryFilter } from "./ha-category-filter.ts";
+
 const args = parseArgs({
 	options: {
 		"core-directory": { type: "string", default: "core" },
@@ -64,39 +66,6 @@ const haCategoryIdentifiers: Set<string> = new Set();
 		}
 	}
 }
-
-/** ha categories that don't aid in classification */
-const haCategoryFilter = [
-	// software and cloud services, never bound to a physical device
-	"ai_voice",
-	"ai_voice.ai_models",
-	"ai_voice.image_recognition",
-	"ai_voice.speech",
-	"ai_voice.voice_assistants",
-	"computers_network.cloud_developer_tools",
-	"computers_network.monitoring",
-	"diy_makers.web_data_connectors",
-	"energy.energy_prices",
-	"finance",
-	"helpers",
-	"helpers.calculate_value",
-	"helpers.store_value",
-	"local_services",
-	"media_entertainment.music_radio_services",
-	"messaging_notifications",
-	"messaging_notifications.chat_apps",
-	"messaging_notifications.email_sms_calls",
-	"messaging_notifications.push_notifications",
-	"news_social_media",
-	"other_ecosystems",
-	"productivity_information",
-	"productivity_information.calendars_todos",
-	"productivity_information.documents_photos",
-	"productivity_information.shopping_groceries",
-	"vehicles_transport.flights",
-	"vehicles_transport.public_transport",
-	"weather_alerts.public_warnings",
-];
 
 /** ha categories for which accurate mapping to category hierarchy can be performed */
 const haCategoryMapping: [pattern: Set<string>, category: string][] = [
@@ -248,7 +217,7 @@ const formatHaCategoryPattern = (pattern: Set<string>) =>
 				`[!] filter references non-existent ha category <${haCategory}>`,
 			);
 			valid = false;
-    }
+		}
 	}
 	for (const [pattern, category] of haCategoryMapping) {
 		for (const haCategory of pattern) {
@@ -840,10 +809,13 @@ const result: Record<
 		title: string;
 		url: string;
 		ha_categories_filtered: string[];
+		/** deliberately left uncategorized (`integrationExcluded`, `haIntegrationTypeExcluded`) */
+		categorizationExcluded: boolean;
 		category?: { classified: string[]; inferred: boolean };
 		connectivity?: "online" | "offline" | undefined;
 		ha_connectivity?: string[];
 		ha_quality_scale?: string;
+		ha_iot_class?: string;
 		aliases: string[];
 	}
 > = {};
@@ -972,14 +944,17 @@ for await (const path of glob(`${componentsDirectory}/*/manifest.json`)) {
 	}
 
 	let connectivity;
+	let haIotClass;
 	switch (parsed.iot_class) {
 		case "local_push":
 		case "local_polling":
 			connectivity = "offline" as const;
+			haIotClass = parsed.iot_class;
 			break;
 		case "cloud_push":
 		case "cloud_polling":
 			connectivity = "online" as const;
+			haIotClass = parsed.iot_class;
 			break;
 		default:
 			break;
@@ -1003,10 +978,12 @@ for await (const path of glob(`${componentsDirectory}/*/manifest.json`)) {
 				? parsed.documentation
 				: `https://www.home-assistant.io/integrations/${name}`,
 		ha_categories_filtered: categories,
+		categorizationExcluded: !includeCategory,
 		category,
 		connectivity,
 		ha_connectivity: haConnectivity,
 		ha_quality_scale: haQualityScale,
+		ha_iot_class: haIotClass,
 		aliases: [],
 	};
 }
