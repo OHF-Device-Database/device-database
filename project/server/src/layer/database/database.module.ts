@@ -3,6 +3,7 @@ import { availableParallelism } from "node:os";
 import { Module } from "@nestjs/common";
 
 import {
+	DATABASE_PRAGMAS,
 	DatabaseSwappable,
 	type IDatabaseSwappable,
 } from "../../service/database";
@@ -16,6 +17,7 @@ import type { Introspection } from "../../service/introspect";
 
 export const DatabaseStaging = Symbol("DatabaseStaging");
 export const DatabaseDerived = Symbol("DatabaseDerived");
+export const DatabaseIndex = Symbol("DatabaseIndex");
 
 export const Databases = Symbol("Databases");
 export type Databases = readonly IDatabaseSwappable<DatabaseName>[];
@@ -59,14 +61,34 @@ export type Databases = readonly IDatabaseSwappable<DatabaseName>[];
 			inject: [Config, ServiceIntrospection],
 		},
 		{
+			provide: DatabaseIndex,
+			useFactory: (c: Config, introspection: Introspection) =>
+				new DatabaseSwappable(
+					"index",
+					new DatabaseDomain(
+						c.database.domain.index.path,
+						c.database.domain.index.readOnly,
+					),
+					{
+						derived: new DatabaseDomain(c.database.domain.derived.path, true),
+					},
+					availableParallelism(),
+					introspection,
+					// temporary b-trees (materialized ctes, grouping, sorting) held in memory rather than files
+					{ ...DATABASE_PRAGMAS, temp_store: "memory" },
+				),
+			inject: [Config, ServiceIntrospection],
+		},
+		{
 			provide: Databases,
 			useFactory: (
 				staging: IDatabaseSwappable<"staging">,
 				derived: IDatabaseSwappable<"derived">,
-			) => [staging, derived] satisfies Databases,
-			inject: [DatabaseStaging, DatabaseDerived],
+				index: IDatabaseSwappable<"index">,
+			) => [staging, derived, index] satisfies Databases,
+			inject: [DatabaseStaging, DatabaseDerived, DatabaseIndex],
 		},
 	],
-	exports: [DatabaseStaging, DatabaseDerived, Databases],
+	exports: [DatabaseStaging, DatabaseDerived, DatabaseIndex, Databases],
 })
 export class ModuleDatabase {}
