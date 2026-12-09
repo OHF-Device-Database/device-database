@@ -3,7 +3,6 @@ import type { PickDeep } from "type-fest";
 
 import { Ingress, peek } from "../../service/ingress";
 import { floor, type Integer } from "../../type/codec/integer";
-import { unroll } from "../../utility/iterable";
 import { Config } from "../config/config.module";
 
 type Paginated<I> = {
@@ -75,8 +74,11 @@ export class ServiceIngress extends Ingress {
 					total: counted,
 					links: peeked,
 					items:
-						counted > 0 ? await unroll(slice({ offset, limit: _size })) : [],
+						counted > 0
+							? await Array.fromAsync(slice({ offset, limit: _size }))
+							: [],
 				};
 			};
 	}
+
 }

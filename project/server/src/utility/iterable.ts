@@ -1,3 +1,4 @@
+/** @deprecated use `Array.fromAsync` instead */
 export async function unroll<T>(iterable: AsyncIterable<T>): Promise<T[]> {
 	const buffer: T[] = [];
 
