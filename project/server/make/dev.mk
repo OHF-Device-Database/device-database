@@ -21,6 +21,7 @@ CONTAINER_VOLUME ?= device-database-data
 CONTAINER_DATABASE_DIRECTORY ?= /volume
 CONTAINER_DATABASE_DOMAIN_STAGING ?= $(CONTAINER_DATABASE_DIRECTORY)/staging
 CONTAINER_DATABASE_DOMAIN_DERIVED ?= $(CONTAINER_DATABASE_DIRECTORY)/derived
+CONTAINER_DATABASE_DOMAIN_INDEX ?= $(CONTAINER_DATABASE_DIRECTORY)/index
 
 SNAPSHOT_DEFER_OBJECT_STORE_DIRECTORY ?= $(EPHEMERAL_DIR)/object-store
 export SNAPSHOT_DEFER_OBJECT_STORE_BUCKET ?= snapshot-defer
@@ -65,6 +66,7 @@ start-container:
 		-e HOST='0.0.0.0' \
 		-e DATABASE_DOMAIN_STAGING_PATH='$(CONTAINER_DATABASE_DOMAIN_STAGING)' \
 		-e DATABASE_DOMAIN_DERIVED_PATH='$(CONTAINER_DATABASE_DOMAIN_DERIVED)' \
+		-e DATABASE_DOMAIN_INDEX_PATH='$(CONTAINER_DATABASE_DOMAIN_INDEX)' \
 		-e INITIALLY_CONCURRENT='true' \
 		-e NODE_OPTIONS='$(NODE_OPTIONS)' \
 		-e NODE_ENTRYPOINT='$(NODE_ENTRYPOINT)' \
@@ -100,12 +102,17 @@ migration-diff: $(TOOL_BUILD_OUT)
 	@node --no-warnings=ExperimentalWarning $(TOOL_BUILD_OUT_MIGRATION_DIFF) \
 		--schema-directory src/service/database/schema/staging \
 		--migration-directory src/service/database/migration/staging
+	@node --no-warnings=ExperimentalWarning $(TOOL_BUILD_OUT_MIGRATION_DIFF) \
+		--schema-directory src/service/database/schema/index \
+		--migration-directory src/service/database/migration/index
 
 migration-lint: $(TOOL_BUILD_OUT)
 	@node --no-warnings=ExperimentalWarning $(TOOL_BUILD_OUT_MIGRATION_LINT) \
 		--migration-directory src/service/database/migration/derived
 	@node --no-warnings=ExperimentalWarning $(TOOL_BUILD_OUT_MIGRATION_LINT) \
 		--migration-directory src/service/database/migration/staging
+	@node --no-warnings=ExperimentalWarning $(TOOL_BUILD_OUT_MIGRATION_LINT) \
+		--migration-directory src/service/database/migration/index
 
 lint:
 	pnpm exec biome lint
