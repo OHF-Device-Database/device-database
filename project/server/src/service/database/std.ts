@@ -5,10 +5,8 @@ import type {
 	SQLOutputValue,
 } from "node:sqlite";
 
+import { corporateDesignator } from "../../utility/corporate-designator";
 import { omit } from "../../utility/omit";
-
-const corporateDesignator =
-	/,?(?:(?: +| ?& ?|, ?| \+ )(?:b\.?v\.?|gmbh|kg|co\.?|inc\.?|ag|ltd\.?|a\/?s|sas|corp\.?|corporation|limited|ab|llc|s\.p\.a\.|sa|nv|s\.r\.o))+$/i;
 
 export const std = {
 	nfkc: {
