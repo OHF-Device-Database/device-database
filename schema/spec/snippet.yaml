@@ -25,7 +25,7 @@ SnippetRef:
   type: object
   required:
     - id
-    - href
+    - url
   properties:
     id:
       type: string
