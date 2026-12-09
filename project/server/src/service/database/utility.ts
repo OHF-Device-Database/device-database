@@ -3,7 +3,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { env } from "node:process";
 
-import { unroll } from "../../utility/iterable";
 import { Database, DatabaseSwappable, type IDatabase } from ".";
 import {
 	bake,
@@ -46,7 +45,7 @@ const applyMigrations = async (
 	name: DatabaseName,
 ) => {
 	const migrate = new DatabaseMigrate(database);
-	const migrations = await unroll(
+	const migrations = await Array.fromAsync(
 		DatabaseMigrate.migrations(
 			join(__dirname, "..", "database", "migration", name),
 		),

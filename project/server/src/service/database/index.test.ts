@@ -10,7 +10,6 @@ import type { BoundQuery, Query } from "sql-codegen/types";
 
 import { logger } from "../../logger";
 import { isSome } from "../../type/maybe";
-import { unroll } from "../../utility/iterable";
 import {
 	Database,
 	DatabaseInMemoryReopenError,
@@ -417,7 +416,9 @@ test("bound many", async (t: TestContext) => {
 	await using database = await testDatabase(undefined, false);
 
 	{
-		const result = await unroll(database.run(getMany.bind.anonymous([1, 2])));
+		const result = await Array.fromAsync(
+			database.run(getMany.bind.anonymous([1, 2])),
+		);
 		// node:sqlite returns `[Object: null prototype]` objects
 		t.assert.partialDeepStrictEqual(result, [{ one: 1 }, { one: 2 }]);
 	}
@@ -634,7 +635,7 @@ test("attachments", async (t: TestContext) => {
 		});
 
 		t.assert.partialDeepStrictEqual(
-			await unroll(
+			await Array.fromAsync(
 				db2.run({
 					name: "GetFoo",
 					query: "select bar from foo",
