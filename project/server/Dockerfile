@@ -1,6 +1,8 @@
 # build context is repository root (pnpm workspace)
 
-FROM node:24 AS base
+# node >= 26.12 bundles sqlite >= 3.54, which shipped with a regression for high cursor count queries
+# fixed in 3.55, held back until node applies upgrades
+FROM node:26.11.1 AS base
 
 # keep in sync with `packageManager` in `/package.json`
 RUN npm install --global pnpm@12.6.0
@@ -52,7 +54,7 @@ RUN	make --file make/dev.mk tool
 # was already verified by `pnpm fetch` / `--frozen-lockfile` earlier in this build
 RUN pnpm --filter server deploy --prod --offline --trust-lockfile /deployed/server
 
-FROM node:24
+FROM node:26.11.1
 
 WORKDIR /app
 
