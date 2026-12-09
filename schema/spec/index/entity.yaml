@@ -1,0 +1,287 @@
+# entity linked to, its reference along with its traits
+IndexEntityInstance:
+  oneOf:
+    - $ref: "#/IndexEntityBrandInstance"
+    - $ref: "#/IndexEntityCategoryInstance"
+    - $ref: "#/IndexEntityDeviceInstance"
+  discriminator:
+    propertyName: kind
+    mapping:
+      entity-brand: "#/IndexEntityBrandInstance"
+      entity-category: "#/IndexEntityCategoryInstance"
+      entity-device: "#/IndexEntityDeviceInstance"
+
+IndexEntityDevice:
+  allOf:
+    - $ref: "../snippet.yaml#/SnippetRef"
+    - type: object
+      required:
+        - kind
+        - traits
+      properties:
+        kind:
+          type: string
+          const: entity-device
+        traits:
+          $ref: "#/IndexEntityDeviceTraits"
+
+# device along with facts of the derived data source that traits don't carry
+IndexEntityDeviceDetailed:
+  allOf:
+    - $ref: "#/IndexEntityDevice"
+    - type: object
+      required:
+        - derived
+      properties:
+        derived:
+          $ref: "#/IndexEntityDeviceDerived"
+
+# derived device of the same id, as reported by telemetry
+IndexEntityDeviceDerived:
+  type: object
+  required:
+    - integration
+    - first_encountered
+    - versions
+    - entities
+  properties:
+    integration:
+      type: object
+      required:
+        - domain
+        - name
+      properties:
+        domain:
+          type: string
+        name:
+          type: string
+    first_encountered:
+      type: string
+      format: date-time
+    versions:
+      type: object
+      required:
+        - software
+        - hardware
+      properties:
+        software:
+          type: array
+          items:
+            type: object
+            required:
+              - version
+              - first_encountered
+              - active
+            properties:
+              version:
+                type: string
+              first_encountered:
+                type: string
+                format: date-time
+              active:
+                type: integer
+        hardware:
+          type: array
+          items:
+            type: object
+            required:
+              - version
+            properties:
+              version:
+                type: string
+              first_encountered:
+                type: string
+                format: date-time
+    entities:
+      type: array
+      items:
+        type: object
+        required:
+          - domain
+        properties:
+          domain:
+            type: string
+          original_device_class:
+            type: string
+
+# always set by convention
+IndexEntityDeviceTraits:
+  allOf:
+    - $ref: "trait.yaml#/IndexTraits"
+    - type: object
+      required:
+        - v1-name
+        - v1-brand
+      properties:
+        v1-name:
+          $ref: "trait.yaml#/IndexTraitValue"
+        v1-brand:
+          $ref: "trait.yaml#/IndexTraitValue"
+
+IndexEntityDeviceInstance:
+  allOf:
+    - $ref: "trait.yaml#/IndexReference"
+    - type: object
+      required:
+        - kind
+        - traits
+      properties:
+        kind:
+          type: string
+          const: entity-device
+        traits:
+          $ref: "#/IndexEntityDeviceTraitsNested"
+
+
+IndexEntityDeviceTraitsNested:
+  allOf:
+    - $ref: "trait.yaml#/IndexTraitsNested"
+    - type: object
+      required:
+        - v1-name
+        - v1-brand
+      properties:
+        v1-name:
+          $ref: "trait.yaml#/IndexTraitValueNested"
+        v1-brand:
+          $ref: "trait.yaml#/IndexTraitValueNested"
+
+IndexEntityBrand:
+  allOf:
+    - $ref: "../snippet.yaml#/SnippetRef"
+    - type: object
+      required:
+        - kind
+        - traits
+      properties:
+        kind:
+          type: string
+          const: entity-brand
+        traits:
+          $ref: "trait.yaml#/IndexTraits"
+
+IndexEntityBrandInstance:
+  allOf:
+    - $ref: "trait.yaml#/IndexReference"
+    - type: object
+      required:
+        - kind
+        - traits
+      properties:
+        kind:
+          type: string
+          const: entity-brand
+        traits:
+          $ref: "trait.yaml#/IndexTraitsNested"
+
+IndexEntityCategory:
+  allOf:
+    - $ref: "../snippet.yaml#/SnippetRef"
+    - type: object
+      required:
+        - kind
+        - traits
+      properties:
+        kind:
+          type: string
+          const: entity-category
+        traits:
+          $ref: "trait.yaml#/IndexTraits"
+
+IndexEntityCategoryInstance:
+  allOf:
+    - $ref: "trait.yaml#/IndexReference"
+    - type: object
+      required:
+        - kind
+        - traits
+      properties:
+        kind:
+          type: string
+          const: entity-category
+        traits:
+          $ref: "trait.yaml#/IndexTraitsNested"
+
+# definition of a trait carried by entities matching the query, along with the distribution of their values
+# the definition's own `options` (first page of all options of a picker) left out, those present among matches being part of `distribution`
+IndexTraitDistribution:
+  allOf:
+    - $ref: "trait.yaml#/IndexTraitDefinition"
+    - type: object
+      required:
+        - distribution
+      properties:
+        distribution:
+          $ref: "#/IndexDistribution"
+
+# values of a trait across entities matching the query
+IndexDistribution:
+  example:
+    {
+      "kind": "options",
+      "options":
+        [{ "value": "zigbee", "label": { "en": { "title": "Zigbee" } }, "count": 0 }],
+    }
+  oneOf:
+    # "picker", "toggle", most counted first, options of link traits referred to, others by `value`, those of toggles unlabeled
+    - type: object
+      required:
+        - kind
+        - options
+      properties:
+        kind:
+          type: string
+          const: options
+        options:
+          type: array
+          items:
+            oneOf:
+              - allOf:
+                  - oneOf:
+                      - $ref: "trait.yaml#/IndexReference"
+                      - $ref: "trait.yaml#/IndexIdentifier"
+                  - type: object
+                    required:
+                      - count
+                    properties:
+                      count:
+                        type: integer
+              - type: object
+                required:
+                  - value
+                  - count
+                properties:
+                  value:
+                    type: boolean
+                  count:
+                    type: integer
+    # "number", "range"
+    - type: object
+      required:
+        - kind
+        - min
+        - max
+        - count
+      properties:
+        kind:
+          type: string
+          const: bounds
+        min:
+          type: number
+        max:
+          type: number
+        count:
+          type: integer
+    # "text", "photos"
+    - type: object
+      required:
+        - kind
+        - count
+      properties:
+        kind:
+          type: string
+          const: presence
+        count:
+          type: integer
+  discriminator:
+    propertyName: kind

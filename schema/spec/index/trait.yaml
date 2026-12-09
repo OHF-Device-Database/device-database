@@ -1,0 +1,528 @@
+IndexEntityKind:
+  type: string
+  enum:
+    - brand
+    - category
+    - device
+
+IndexTraitType:
+  type: string
+  enum:
+    - number
+    - range
+    - text
+    - toggle
+    - picker
+
+# title of what's referred to, keyed by canonical bcp 47 tag
+IndexLabel:
+  type: object
+  required:
+    - en
+  properties:
+    en:
+      $ref: "#/IndexLabelTitle"
+  example:
+    en: { "title": "Hue White A19" }
+  additionalProperties:
+    $ref: "#/IndexLabelTitle"
+
+IndexLabelTitle:
+  type: object
+  required:
+    - title
+  properties:
+    title:
+      type: string
+    description:
+      type: string
+
+# id of a static option, or of a resource outside the index, as stored, e.g. integers of `csa-vendor`
+IndexResourceId:
+  oneOf:
+    - type: string
+    - type: integer
+
+IndexReferenceKind:
+  type: string
+  enum:
+    - entity-brand
+    - entity-category
+    - entity-device
+    - trait-brand
+    - trait-category
+    - trait-device
+
+# entity or trait within the index, entities labeled by `v1-name`, traits by their label
+IndexReference:
+  type: object
+  required:
+    - kind
+    - id
+    - uri
+    - url
+    - label
+  properties:
+    kind:
+      $ref: "#/IndexReferenceKind"
+    id:
+      type: string
+    uri:
+      $ref: "#/IndexLink"
+    url:
+      type: string
+      format: uri
+    label:
+      $ref: "#/IndexLabel"
+
+# static option, or resource outside the index (csa vendors, home assistant categories, matter device types), by id
+IndexIdentifier:
+  type: object
+  required:
+    - value
+    - label
+  properties:
+    value:
+      $ref: "#/IndexResourceId"
+    label:
+      $ref: "#/IndexLabel"
+
+# option of a picker, referred to when picking from the index, otherwise by id
+IndexTraitOption:
+  allOf:
+    - oneOf:
+        - $ref: "#/IndexReference"
+        - $ref: "#/IndexIdentifier"
+    - type: object
+      properties:
+        count:
+          type: integer
+
+# label, placeholder, description and option titles in one language
+IndexTraitDefinitionTranslation:
+  type: object
+  required:
+    - label
+    - description
+  properties:
+    label:
+      type: string
+    placeholder:
+      type: string
+    description:
+      type: string
+    # option id → titles
+    options:
+      type: object
+      additionalProperties:
+        type: object
+        properties:
+          title:
+            type: string
+          subtitle:
+            type: string
+
+IndexTraitDefinition:
+  allOf:
+    - $ref: "../snippet.yaml#/SnippetRef"
+    - type: object
+      required:
+        - entity
+        - type
+        - translations
+        - revision
+      properties:
+        entity:
+          $ref: "#/IndexEntityKind"
+        type:
+          $ref: "#/IndexTraitType"
+        unit:
+          type: string
+        pattern:
+          type: object
+          additionalProperties: true
+        options:
+          type: object
+          required:
+            - items
+            - total
+          properties:
+            items:
+              type: array
+              items:
+                $ref: "#/IndexTraitOption"
+            total:
+              type: integer
+            next:
+              type: string
+              format: uri
+        # keyed by canonical bcp 47 tag
+        translations:
+          type: object
+          required:
+            - en
+          properties:
+            en:
+              $ref: "#/IndexTraitDefinitionTranslation"
+          example:
+            en: { "label": "Width" }
+          additionalProperties:
+            $ref: "#/IndexTraitDefinitionTranslation"
+        revision:
+          $ref: "#/IndexRevision"
+
+# commit hash of the change that last touched the trait (definition / value)
+IndexRevision:
+  type: string
+  example: 3f8a1c2e9b7d4f60a5e1c8b2d9f0a7e6c4b3d2a1
+
+IndexTraitSource:
+  oneOf:
+    - type: object
+      required:
+        - kind
+        - value
+      properties:
+        kind:
+          type: string
+          const: database
+        value:
+          type: string
+          example: csa
+    - type: object
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+          const: ha-telemetry
+    - type: object
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+          const: inferred
+    - type: object
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+          const: community
+        url:
+          type: string
+          format: uri
+  discriminator:
+    propertyName: kind
+
+IndexRange:
+  type: object
+  properties:
+    min:
+      type: number
+    max:
+      type: number
+
+# single value as stored
+IndexValueScalar:
+  oneOf:
+    # "toggle"
+    - type: boolean
+    # "number", "picker" with "none" / "external" resource of integer ids
+    - type: number
+    # "text", "picker" with "none" / "external" resource
+    - type: string
+    # "range"
+    - $ref: "#/IndexRange"
+
+# uri of an entity or trait within the index, e.g. `entity:brand:<id>`
+IndexLink:
+  type: string
+  pattern: "^(entity|trait):(brand|device|category):.+$"
+
+IndexTraitValueBase:
+  type: object
+  required:
+    - source
+    - revision
+  properties:
+    source:
+      $ref: "#/IndexTraitSource"
+    revision:
+      $ref: "#/IndexRevision"
+
+IndexTraitValue:
+  oneOf:
+    - $ref: "#/IndexTraitValueScalar"
+    - $ref: "#/IndexTraitValueInstance"
+    - $ref: "#/IndexTraitValueArray"
+  discriminator:
+    propertyName: type
+    mapping:
+      scalar: "#/IndexTraitValueScalar"
+      instance: "#/IndexTraitValueInstance"
+      array: "#/IndexTraitValueArray"
+
+# single value as stored, a static option / resource outside the index ("picker" with "none" / "external" resource) by id along with its label
+IndexTraitValueScalar:
+  allOf:
+    - $ref: "#/IndexTraitValueBase"
+    - type: object
+      required:
+        - type
+        - value
+      properties:
+        type:
+          type: string
+          const: scalar
+        value:
+          oneOf:
+            - $ref: "#/IndexValueScalar"
+            - $ref: "#/IndexIdentifier"
+
+# single link ("picker" with "internal" resource), an entity along with its traits, or a trait as referred to, told apart by their `kind`
+IndexTraitValueInstance:
+  allOf:
+    - $ref: "#/IndexTraitValueBase"
+    - type: object
+      required:
+        - type
+        - value
+      properties:
+        type:
+          type: string
+          const: instance
+        value:
+          $ref: "#/IndexInstance"
+
+IndexInstance:
+  oneOf:
+    - $ref: "entity.yaml#/IndexEntityInstance"
+    - $ref: "#/IndexTraitInstance"
+
+# trait linked to, its reference
+IndexTraitInstance:
+  allOf:
+    - $ref: "#/IndexReference"
+    - type: object
+      properties:
+        kind:
+          type: string
+          enum:
+            - trait-brand
+            - trait-category
+            - trait-device
+
+# multiple values / links (`pattern.multiple`), paged
+IndexTraitValueArray:
+  allOf:
+    - $ref: "#/IndexTraitValueBase"
+    - type: object
+      required:
+        - type
+        - value
+      properties:
+        type:
+          type: string
+          const: array
+        value:
+          $ref: "#/IndexTraitValues"
+
+# pages of traits holding multiple values / links, further pages through `next` (`/api/unstable/index/entities/<kind>/<id>/traits/<trait>/value`)
+IndexTraitValues:
+  oneOf:
+    - $ref: "#/IndexTraitValuesInstances"
+    - $ref: "#/IndexTraitValuesIdentifiers"
+  discriminator:
+    propertyName: kind
+    mapping:
+      instances: "#/IndexTraitValuesInstances"
+      identifiers: "#/IndexTraitValuesIdentifiers"
+
+# links ("picker" with "internal" resource), links to absent entities / traits left out while counting towards `total`
+IndexTraitValuesInstances:
+  type: object
+  required:
+    - kind
+    - items
+    - total
+  properties:
+    kind:
+      type: string
+      const: instances
+    items:
+      type: array
+      items:
+        $ref: "#/IndexInstance"
+    total:
+      type: integer
+    next:
+      type: string
+      format: uri
+
+# static options / resources outside the index ("picker" with "none" / "external" resource) by id along with their label
+IndexTraitValuesIdentifiers:
+  type: object
+  required:
+    - kind
+    - items
+    - total
+  properties:
+    kind:
+      type: string
+      const: identifiers
+    items:
+      type: array
+      items:
+        $ref: "#/IndexIdentifier"
+    total:
+      type: integer
+    next:
+      type: string
+      format: uri
+
+# values of traits of instances, as `IndexTraitValue`, but links referred to rather than instanced, links to absent entities / traits left out
+# first page of those holding multiple, further pages through `next` (`/api/unstable/index/entities/<kind>/<id>/traits/<trait>/value`), serving links as instances
+IndexTraitValueNested:
+  oneOf:
+    - $ref: "#/IndexTraitValueScalar"
+    - $ref: "#/IndexTraitValueReference"
+    - $ref: "#/IndexTraitValueArrayNested"
+  discriminator:
+    propertyName: type
+    mapping:
+      scalar: "#/IndexTraitValueScalar"
+      reference: "#/IndexTraitValueReference"
+      array: "#/IndexTraitValueArrayNested"
+
+IndexTraitValueReference:
+  allOf:
+    - $ref: "#/IndexTraitValueBase"
+    - type: object
+      required:
+        - type
+        - value
+      properties:
+        type:
+          type: string
+          const: reference
+        value:
+          $ref: "#/IndexReference"
+
+IndexTraitValueArrayNested:
+  allOf:
+    - $ref: "#/IndexTraitValueBase"
+    - type: object
+      required:
+        - type
+        - value
+      properties:
+        type:
+          type: string
+          const: array
+        value:
+          $ref: "#/IndexTraitValuesNested"
+
+IndexTraitValuesNested:
+  oneOf:
+    - $ref: "#/IndexTraitValuesReferences"
+    - $ref: "#/IndexTraitValuesIdentifiers"
+  discriminator:
+    propertyName: kind
+    mapping:
+      references: "#/IndexTraitValuesReferences"
+      identifiers: "#/IndexTraitValuesIdentifiers"
+
+IndexTraitValuesReferences:
+  type: object
+  required:
+    - kind
+    - items
+    - total
+  properties:
+    kind:
+      type: string
+      const: references
+    items:
+      type: array
+      items:
+        $ref: "#/IndexReference"
+    total:
+      type: integer
+    next:
+      type: string
+      format: uri
+
+# translated traits carry a value per language, keyed by canonical bcp 47 tag
+IndexTrait:
+  oneOf:
+    - $ref: "#/IndexTraitValue"
+    - type: object
+      required:
+        - translations
+      properties:
+        translations:
+          type: object
+          additionalProperties:
+            $ref: "#/IndexTraitValue"
+
+IndexTraitNested:
+  oneOf:
+    - $ref: "#/IndexTraitValueNested"
+    - type: object
+      required:
+        - translations
+      properties:
+        translations:
+          type: object
+          additionalProperties:
+            $ref: "#/IndexTraitValueNested"
+
+IndexTraits:
+  type: object
+  example:
+    v1-overview:
+      {
+        "translations":
+          {
+            "en":
+              {
+                "type": "scalar",
+                "value": "Bulb with adjustable white.",
+                "source": { "kind": "community" },
+                "revision": "3f8a1c2e9b7d4f60a5e1c8b2d9f0a7e6c4b3d2a1",
+              },
+          },
+      }
+    v1-width-mm:
+      {
+        "type": "scalar",
+        "value": 60,
+        "source": { "kind": "community" },
+        "revision": "3f8a1c2e9b7d4f60a5e1c8b2d9f0a7e6c4b3d2a1",
+      }
+  additionalProperties:
+    $ref: "#/IndexTrait"
+
+IndexTraitsNested:
+  type: object
+  additionalProperties:
+    $ref: "#/IndexTraitNested"
+
+# `<trait>[=<value>]` / `<trait>[<operator>][=<value>]`
+# * repeated values of the same trait match any, different traits match all
+# * `[min]` / `[max]`: "number" / "range" bounds (inclusive)
+# * `[covers]`: "range" contains point (`2700`) or range (`2700..6500`)
+# * `[exists]`: trait is set, takes no value
+# * category values match descendants
+IndexTraitFilter:
+  type: array
+  example:
+    - v1-connectivity=zigbee
+    - v1-local-operation=true
+    - v1-categories=lighting
+    - v1-matter-certificate-id[exists]
+  items:
+    type: string
+    pattern: '^[a-z0-9-]+(\[(min|max|covers)\]=.+|\[exists\]|=.+)$'

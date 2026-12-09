@@ -43,7 +43,7 @@ export type _StatusOf<
 > = keyof _ResponsesOf<Paths, Path, Method>;
 
 // https://github.com/openapi-ts/openapi-typescript/issues/2457
-type LaxOptionalProperty<T> =
+export type LaxOptionalProperty<T> =
 	T extends Record<string, unknown>
 		? {
 				[K in keyof T]: Omit<T, K> extends T
