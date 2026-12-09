@@ -413,6 +413,1066 @@ paths:
                 type: string
                 const: not found
 
+  /api/unstable/index/distribution/{entity}:
+    get:
+      operationId: getIndexDistribution
+      parameters:
+        - in: path
+          required: true
+          name: entity
+          schema:
+            $ref: "index/trait.yaml#/IndexEntityKind"
+        - in: query
+          name: term
+          schema:
+            type: string
+        - in: query
+          name: trait
+          schema:
+            $ref: "index/trait.yaml#/IndexTraitFilter"
+      responses:
+        "200":
+          description: "definitions of traits carried by matching entities, ordered by trait, along with their value distribution"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            access-control-expose-headers:
+              required: true
+              schema:
+                type: string
+                const: etag
+            etag:
+              required: false
+              schema:
+                type: string
+              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.cd4efe1fbbae"'
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "index/entity.yaml#/IndexTraitDistribution"
+        "304":
+          description: "unchanged since the entity tag sent as `if-none-match`"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            etag:
+              required: true
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+        "400":
+          description: "unknown trait or operator not applicable to trait"
+          headers:
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+          content:
+            text/plain:
+              schema:
+                type: string
+                const: invalid trait filter
+
+  /api/unstable/index/traits/{entity}:
+    get:
+      operationId: getIndexTraits
+      parameters:
+        - in: path
+          required: true
+          name: entity
+          schema:
+            $ref: "index/trait.yaml#/IndexEntityKind"
+        - in: query
+          name: page
+          schema:
+            type: string
+            pattern: '^\d*$'
+        - in: query
+          name: size
+          schema:
+            type: string
+            pattern: '^\d*$'
+      responses:
+        "200":
+          description: "trait definitions"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            etag:
+              required: false
+              schema:
+                type: string
+              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.cd4efe1fbbae"'
+            access-control-expose-headers:
+              required: true
+              schema:
+                type: string
+                const: content-range, link, etag
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+            link:
+              $ref: "snippet.yaml#/SnippetPaginationLink"
+            content-range:
+              $ref: "snippet.yaml#/SnippetPaginationContentRange"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "index/trait.yaml#/IndexTraitDefinition"
+        "304":
+          description: "unchanged since the entity tag sent as `if-none-match`"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            etag:
+              required: true
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+
+  /api/unstable/index/traits/{entity}/{trait}:
+    get:
+      operationId: getIndexTrait
+      parameters:
+        - in: path
+          required: true
+          name: entity
+          schema:
+            $ref: "index/trait.yaml#/IndexEntityKind"
+        - in: path
+          required: true
+          name: trait
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "trait definition"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            access-control-expose-headers:
+              required: true
+              schema:
+                type: string
+                const: etag
+            etag:
+              required: false
+              schema:
+                type: string
+              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.cd4efe1fbbae"'
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+          content:
+            application/json:
+              schema:
+                $ref: "index/trait.yaml#/IndexTraitDefinition"
+        "304":
+          description: "unchanged since the entity tag sent as `if-none-match`"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            etag:
+              required: true
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+        "404":
+          description: "trait not found"
+          headers:
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+          content:
+            text/plain:
+              schema:
+                type: string
+                const: not found
+
+  /api/unstable/index/traits/{entity}/{trait}/options:
+    get:
+      operationId: getIndexTraitOptions
+      parameters:
+        - in: path
+          required: true
+          name: entity
+          schema:
+            $ref: "index/trait.yaml#/IndexEntityKind"
+        - in: path
+          required: true
+          name: trait
+          schema:
+            type: string
+        - in: query
+          name: page
+          schema:
+            type: string
+            pattern: '^\d*$'
+        - in: query
+          name: size
+          schema:
+            type: string
+            pattern: '^\d*$'
+        - in: query
+          name: term
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "options of a picker trait, its static options or the resources it picks"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            etag:
+              required: false
+              schema:
+                type: string
+              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.cd4efe1fbbae"'
+            access-control-expose-headers:
+              required: true
+              schema:
+                type: string
+                const: content-range, link, etag
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+            link:
+              $ref: "snippet.yaml#/SnippetPaginationLink"
+            content-range:
+              $ref: "snippet.yaml#/SnippetPaginationContentRange"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "index/trait.yaml#/IndexTraitOption"
+        "304":
+          description: "unchanged since the entity tag sent as `if-none-match`"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            etag:
+              required: true
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+        "404":
+          description: "trait not found, or not a picker"
+          headers:
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+          content:
+            text/plain:
+              schema:
+                type: string
+                const: not found
+
+  /api/unstable/index/entities/devices:
+    get:
+      operationId: getIndexEntitiesDevices
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: string
+            pattern: '^\d*$'
+        - in: query
+          name: size
+          schema:
+            type: string
+            pattern: '^\d*$'
+        - in: query
+          name: term
+          schema:
+            type: string
+        - in: query
+          name: trait
+          schema:
+            $ref: "index/trait.yaml#/IndexTraitFilter"
+      responses:
+        "200":
+          description: "devices"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            etag:
+              required: false
+              schema:
+                type: string
+              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.cd4efe1fbbae"'
+            access-control-expose-headers:
+              required: true
+              schema:
+                type: string
+                const: content-range, link, etag
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+            link:
+              $ref: "snippet.yaml#/SnippetPaginationLink"
+            content-range:
+              $ref: "snippet.yaml#/SnippetPaginationContentRange"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "index/entity.yaml#/IndexEntityDevice"
+        "304":
+          description: "unchanged since the entity tag sent as `if-none-match`"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            etag:
+              required: true
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+        "400":
+          description: "unknown trait or operator not applicable to trait"
+          headers:
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+          content:
+            text/plain:
+              schema:
+                type: string
+                const: invalid trait filter
+
+  /api/unstable/index/entities/devices/{id}:
+    get:
+      operationId: getIndexEntitiesDevice
+      parameters:
+        - in: path
+          required: true
+          name: id
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "device, along with its derived facts"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            access-control-expose-headers:
+              required: true
+              schema:
+                type: string
+                const: etag
+            etag:
+              required: false
+              schema:
+                type: string
+              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.cd4efe1fbbae"'
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+          content:
+            application/json:
+              schema:
+                $ref: "index/entity.yaml#/IndexEntityDeviceDetailed"
+        "304":
+          description: "unchanged since the entity tag sent as `if-none-match`"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            etag:
+              required: true
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+        "404":
+          description: "device not found"
+          headers:
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+          content:
+            text/plain:
+              schema:
+                type: string
+                const: not found
+
+  /api/unstable/index/entities/devices/{id}/traits/{trait}/value:
+    get:
+      operationId: getIndexEntitiesDeviceTrait
+      parameters:
+        - in: path
+          required: true
+          name: id
+          schema:
+            type: string
+        - in: path
+          required: true
+          name: trait
+          schema:
+            type: string
+        - in: query
+          name: page
+          schema:
+            type: string
+            pattern: '^\d*$'
+        - in: query
+          name: size
+          schema:
+            type: string
+            pattern: '^\d*$'
+      responses:
+        "200":
+          description: "trait of a device, values / links of traits holding multiple paged by `page` / `size`"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            access-control-expose-headers:
+              required: true
+              schema:
+                type: string
+                const: etag
+            etag:
+              required: false
+              schema:
+                type: string
+              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.cd4efe1fbbae"'
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+          content:
+            application/json:
+              schema:
+                $ref: "index/trait.yaml#/IndexTrait"
+        "304":
+          description: "unchanged since the entity tag sent as `if-none-match`"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            etag:
+              required: true
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+        "404":
+          description: "device not found, or trait not set"
+          headers:
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+          content:
+            text/plain:
+              schema:
+                type: string
+                const: not found
+
+  /api/unstable/index/entities/brands:
+    get:
+      operationId: getIndexEntitiesBrands
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: string
+            pattern: '^\d*$'
+        - in: query
+          name: size
+          schema:
+            type: string
+            pattern: '^\d*$'
+        - in: query
+          name: term
+          schema:
+            type: string
+        - in: query
+          name: trait
+          schema:
+            $ref: "index/trait.yaml#/IndexTraitFilter"
+      responses:
+        "200":
+          description: "brands"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            etag:
+              required: false
+              schema:
+                type: string
+              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.cd4efe1fbbae"'
+            access-control-expose-headers:
+              required: true
+              schema:
+                type: string
+                const: content-range, link, etag
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+            link:
+              $ref: "snippet.yaml#/SnippetPaginationLink"
+            content-range:
+              $ref: "snippet.yaml#/SnippetPaginationContentRange"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "index/entity.yaml#/IndexEntityBrand"
+        "304":
+          description: "unchanged since the entity tag sent as `if-none-match`"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            etag:
+              required: true
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+        "400":
+          description: "unknown trait or operator not applicable to trait"
+          headers:
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+          content:
+            text/plain:
+              schema:
+                type: string
+                const: invalid trait filter
+
+  /api/unstable/index/entities/brands/{id}:
+    get:
+      operationId: getIndexEntitiesBrand
+      parameters:
+        - in: path
+          required: true
+          name: id
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "brand"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            access-control-expose-headers:
+              required: true
+              schema:
+                type: string
+                const: etag
+            etag:
+              required: false
+              schema:
+                type: string
+              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.cd4efe1fbbae"'
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+          content:
+            application/json:
+              schema:
+                $ref: "index/entity.yaml#/IndexEntityBrand"
+        "304":
+          description: "unchanged since the entity tag sent as `if-none-match`"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            etag:
+              required: true
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+        "404":
+          description: "brand not found"
+          headers:
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+          content:
+            text/plain:
+              schema:
+                type: string
+                const: not found
+
+  /api/unstable/index/entities/brands/{id}/traits/{trait}/value:
+    get:
+      operationId: getIndexEntitiesBrandTrait
+      parameters:
+        - in: path
+          required: true
+          name: id
+          schema:
+            type: string
+        - in: path
+          required: true
+          name: trait
+          schema:
+            type: string
+        - in: query
+          name: page
+          schema:
+            type: string
+            pattern: '^\d*$'
+        - in: query
+          name: size
+          schema:
+            type: string
+            pattern: '^\d*$'
+      responses:
+        "200":
+          description: "trait of a brand, values / links of traits holding multiple paged by `page` / `size`"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            access-control-expose-headers:
+              required: true
+              schema:
+                type: string
+                const: etag
+            etag:
+              required: false
+              schema:
+                type: string
+              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.cd4efe1fbbae"'
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+          content:
+            application/json:
+              schema:
+                $ref: "index/trait.yaml#/IndexTrait"
+        "304":
+          description: "unchanged since the entity tag sent as `if-none-match`"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            etag:
+              required: true
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+        "404":
+          description: "brand not found, or trait not set"
+          headers:
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+          content:
+            text/plain:
+              schema:
+                type: string
+                const: not found
+
+  /api/unstable/index/entities/categories:
+    get:
+      operationId: getIndexEntitiesCategories
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: string
+            pattern: '^\d*$'
+        - in: query
+          name: size
+          schema:
+            type: string
+            pattern: '^\d*$'
+        - in: query
+          name: term
+          schema:
+            type: string
+        - in: query
+          name: parent
+          description: direct children of category through `v1-parent`, top-level categories (lacking `v1-parent`) when empty
+          schema:
+            type: string
+        - in: query
+          name: trait
+          schema:
+            $ref: "index/trait.yaml#/IndexTraitFilter"
+      responses:
+        "200":
+          description: "categories"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            etag:
+              required: false
+              schema:
+                type: string
+              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.cd4efe1fbbae"'
+            access-control-expose-headers:
+              required: true
+              schema:
+                type: string
+                const: content-range, link, etag
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+            link:
+              $ref: "snippet.yaml#/SnippetPaginationLink"
+            content-range:
+              $ref: "snippet.yaml#/SnippetPaginationContentRange"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "index/entity.yaml#/IndexEntityCategory"
+        "304":
+          description: "unchanged since the entity tag sent as `if-none-match`"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            etag:
+              required: true
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+        "400":
+          description: "unknown trait or operator not applicable to trait"
+          headers:
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+          content:
+            text/plain:
+              schema:
+                type: string
+                const: invalid trait filter
+
+  /api/unstable/index/entities/categories/{id}:
+    get:
+      operationId: getIndexEntitiesCategory
+      parameters:
+        - in: path
+          required: true
+          name: id
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "category"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            access-control-expose-headers:
+              required: true
+              schema:
+                type: string
+                const: etag
+            etag:
+              required: false
+              schema:
+                type: string
+              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.cd4efe1fbbae"'
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+          content:
+            application/json:
+              schema:
+                $ref: "index/entity.yaml#/IndexEntityCategory"
+        "304":
+          description: "unchanged since the entity tag sent as `if-none-match`"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            etag:
+              required: true
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+        "404":
+          description: "category not found"
+          headers:
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+          content:
+            text/plain:
+              schema:
+                type: string
+                const: not found
+
+  /api/unstable/index/entities/categories/{id}/traits/{trait}/value:
+    get:
+      operationId: getIndexEntitiesCategoryTrait
+      parameters:
+        - in: path
+          required: true
+          name: id
+          schema:
+            type: string
+        - in: path
+          required: true
+          name: trait
+          schema:
+            type: string
+        - in: query
+          name: page
+          schema:
+            type: string
+            pattern: '^\d*$'
+        - in: query
+          name: size
+          schema:
+            type: string
+            pattern: '^\d*$'
+      responses:
+        "200":
+          description: "trait of a category, values / links of traits holding multiple paged by `page` / `size`"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            access-control-expose-headers:
+              required: true
+              schema:
+                type: string
+                const: etag
+            etag:
+              required: false
+              schema:
+                type: string
+              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.cd4efe1fbbae"'
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+          content:
+            application/json:
+              schema:
+                $ref: "index/trait.yaml#/IndexTrait"
+        "304":
+          description: "unchanged since the entity tag sent as `if-none-match`"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            etag:
+              required: true
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+        "404":
+          description: "category not found, or trait not set"
+          headers:
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+          content:
+            text/plain:
+              schema:
+                type: string
+                const: not found
+
   /api/v1/health:
     get:
       operationId: getHealth

@@ -8,6 +8,7 @@ import { ModuleDatabaseCoordinator } from "./database/database-coordinator.modul
 import { ModuleLockfileCoordinator } from "./database/lockfile-corrdinator.module";
 import { ModuleHealth } from "./health/health.module";
 import { ModuleIndex } from "./index/index.module";
+import { ModuleIndexQuery } from "./index/query/query.module";
 import { ModuleIntrospection } from "./introspection/introspection.module";
 import { ModuleOpenapiExplorer } from "./openapi/explorer/explorer.module";
 import { InterceptorRouteRequest } from "./request.interceptor";
@@ -42,6 +43,7 @@ const c = config();
 		ModuleSnapshot,
 		ModuleCallbackVendorSlack.forRoot(c),
 		ModuleIndex,
+		ModuleIndexQuery,
 		ModuleHealth,
 		ModuleOpenapiExplorer,
 	],
