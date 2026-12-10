@@ -1,7 +1,7 @@
 /** replaceable for testing */
 export type IndexFetch = (
 	input: string,
-	init?: { headers?: Record<string, string> },
+	init?: { method?: string; headers?: Record<string, string>; body?: string },
 ) => Promise<Response>;
 
 export type IndexPacing = {

@@ -1,7 +1,9 @@
-import { createHmac } from "node:crypto";
+import { createHmac, generateKeyPairSync, verify } from "node:crypto";
 import { type TestContext, test } from "node:test";
 
-import { IndexGitHubRequestError } from "./client";
+import { Schema } from "effect";
+
+import { IndexForgeGitHubClient, IndexGitHubRequestError } from "./client";
 import {
 	IndexForgeGitHub,
 	IndexGitHubTreeTruncatedError,
@@ -13,27 +15,31 @@ const config = {
 	owner: "owner",
 	repository: "repository",
 	branch: "main",
-	token: null,
+	app: null,
 	callback: { secret: "secret" },
 };
 
 /** serves json bodies by path and query, anything else is missing */
 const fake = (routes: Record<string, unknown>) => {
 	const requests: string[] = [];
+	const methods: string[] = [];
 	const headers: Record<string, string>[] = [];
+	const bodies: (string | undefined)[] = [];
 
 	const fetch: IndexForgeGitHubFetch = async (input, init) => {
 		const url = new URL(input);
 		const path = `${url.pathname.replace(/^\/repos\/owner\/repository/, "")}${url.search}`;
 		requests.push(path);
+		methods.push(init?.method ?? "GET");
 		headers.push(init?.headers ?? {});
+		bodies.push(init?.body);
 
 		return path in routes
 			? new Response(JSON.stringify(routes[path]))
 			: new Response("missing", { status: 404 });
 	};
 
-	return { requests, headers, fetch };
+	return { requests, methods, headers, bodies, fetch };
 };
 
 const commit = (
@@ -60,26 +66,110 @@ const collect = async <T>(iterable: AsyncIterable<T>): Promise<T[]> => {
 
 test("index forge github", async (t: TestContext) => {
 	await t.test("resolves head", async (t: TestContext) => {
-		{
-			const github = fake({
-				"/git/ref/heads/release/v1": { object: { sha: "a" } },
+		const github = fake({
+			"/git/ref/heads/release/v1": { object: { sha: "a" } },
+		});
+		const forge = new IndexForgeGitHub(
+			{ ...config, branch: "release/v1" },
+			github.fetch,
+		);
+
+		t.assert.strictEqual(await forge.head(), "a");
+		// unauthenticated without an app
+		t.assert.strictEqual(github.headers[0]?.authorization, undefined);
+	});
+
+	await t.test(
+		"authenticates as installation of the app",
+		async (t: TestContext) => {
+			const { privateKey, publicKey } = generateKeyPairSync("rsa", {
+				modulusLength: 2048,
 			});
-			const forge = new IndexForgeGitHub(
-				{ ...config, branch: "release/v1", token: "token" },
+			const app = {
+				clientId: "Iv1.client",
+				privateKey: Buffer.from(
+					privateKey.export({ type: "pkcs1", format: "pem" }),
+				),
+			};
+
+			let now = Date.parse("2026-12-01T12:00:00Z");
+			const github = fake({
+				"/installation": { id: 7 },
+				"/app/installations/7/access_tokens": {
+					token: "ghs_token",
+					expires_at: "2026-12-01T13:00:00Z",
+				},
+				"/git/ref/heads/main": { object: { sha: "a" } },
+			});
+			const client = new IndexForgeGitHubClient(
+				{ ...config, app },
 				github.fetch,
+				() => now,
+			);
+			const head = () =>
+				client.get(
+					Schema.Struct({ object: Schema.Struct({ sha: Schema.String }) }),
+					"/git/ref/heads/main",
+				);
+
+			// installation looked up and its token created with a json web token of the app
+			await head();
+			t.assert.deepStrictEqual(github.requests, [
+				"/installation",
+				"/app/installations/7/access_tokens",
+				"/git/ref/heads/main",
+			]);
+			t.assert.deepStrictEqual(github.methods, ["GET", "POST", "GET"]);
+			// token scoped to the repository
+			t.assert.deepStrictEqual(JSON.parse(github.bodies[1] ?? "null"), {
+				repositories: ["repository"],
+			});
+			t.assert.strictEqual(
+				github.headers[1]?.["content-type"],
+				"application/json",
+			);
+			t.assert.strictEqual(
+				github.headers[2]?.authorization,
+				"Bearer ghs_token",
 			);
 
-			t.assert.strictEqual(await forge.head(), "a");
-			t.assert.strictEqual(github.headers[0].authorization, "Bearer token");
-		}
+			const jwt = github.headers[0]?.authorization?.replace(/^Bearer /, "");
+			const [header, payload, signature] = jwt?.split(".") ?? [];
+			const decoded = (part: string | undefined) =>
+				JSON.parse(Buffer.from(part ?? "", "base64url").toString());
+			t.assert.deepStrictEqual(decoded(header), { alg: "RS256", typ: "JWT" });
+			// backdated against clock drift, expiring within 10 minutes
+			const iat = now / 1000 - 60;
+			t.assert.deepStrictEqual(decoded(payload), {
+				iat,
+				exp: iat + 600,
+				iss: "Iv1.client",
+			});
+			t.assert.ok(
+				verify(
+					"sha256",
+					Buffer.from(`${header}.${payload}`),
+					publicKey,
+					Buffer.from(signature ?? "", "base64url"),
+				),
+			);
+			t.assert.strictEqual(github.headers[1]?.authorization, `Bearer ${jwt}`);
 
-		{
-			const github = fake({ "/git/ref/heads/main": { object: { sha: "a" } } });
-			await new IndexForgeGitHub(config, github.fetch).head();
+			// reused while valid
+			await head();
+			t.assert.strictEqual(github.requests.length, 4);
 
-			t.assert.strictEqual(github.headers[0].authorization, undefined);
-		}
-	});
+			// refreshed within a minute of expiry, once for concurrent requests
+			now = Date.parse("2026-12-01T12:59:30Z");
+			await Promise.all([head(), head()]);
+			t.assert.deepStrictEqual(github.requests.slice(4), [
+				"/installation",
+				"/app/installations/7/access_tokens",
+				"/git/ref/heads/main",
+				"/git/ref/heads/main",
+			]);
+		},
+	);
 
 	await t.test("walks first-parent ancestry", async (t: TestContext) => {
 		// `side` is merged into `c`, listing interleaves it

@@ -260,6 +260,77 @@ definition types, `$schema` omitted from the examples:
   }
   ```
 
+## github
+
+the repository is read through installation of a github app, pushes reach the server through a webhook
+
+```sh
+INDEX_GITHUB_OWNER='<owner>'
+INDEX_GITHUB_REPOSITORY='<repository>'
+INDEX_GITHUB_BRANCH='main'                 # optional, default `main`
+INDEX_GITHUB_CALLBACK_SECRET='<secret>'    # webhook secret
+INDEX_GITHUB_APP_CLIENT_ID='<client id>'   # optional along with the private key
+INDEX_GITHUB_APP_PRIVATE_KEY='<base64>'    # base64 encoded pem
+```
+
+- `INDEX_GITHUB_*` are set together (`INDEX_GITHUB_APP_*` together among themselves), or none of them, in which case the index isn't synced and the webhook answers `500`
+- without `INDEX_GITHUB_APP_*`, requests are unauthenticated and heavily rate-limited (60 per hour)
+
+### app
+
+1. create: _settings → developer settings → github apps → new github app_ of the account owning the repository (_organization settings_ for organizations)
+   - permissions
+
+     | scope        | permission          | access              |
+     | ------------ | ------------------- | ------------------- |
+     | repository   | contents            | read-write          |
+     | repository   | metadata            | read-only (implied) |
+     | repository   | pull requests       | read-write          |
+     | repository   | repository creation | read-write          |
+     | organization | members             | read-only           |
+     | account      | watching            | read-only           |
+
+2. credentials, on the app's _general_ page
+   - _client id_ → `INDEX_GITHUB_APP_CLIENT_ID`
+   - _private keys → generate a private key_ → `INDEX_GITHUB_APP_PRIVATE_KEY`, base64 encoded on a single line: `base64 < app.private-key.pem` (macOS), `base64 -w0 < app.private-key.pem` (linux)
+3. install: _install app_ on the app's page (`https://github.com/apps/<app-slug>/installations/new`) → account owning the repository → _only select repositories_ → the repository
+   - in organizations only owners install, members request installations owners approve
+   - permissions added later have to be accepted by the installation
+
+requests authenticate with an installation access token, created through a json web token signed with the private key
+
+- `404` looking up the installation → the app isn't installed on the repository
+- `401` → client id and private key don't match
+
+### webhook
+
+the secret is a random string shared by github and the server, e.g. 32 random bytes hex encoded
+
+```sh
+openssl rand -hex 32
+```
+
+- set as `INDEX_GITHUB_CALLBACK_SECRET` and entered as _secret_ of the webhook below
+- github doesn't show it again once saved, rotating it means updating both sides, deliveries failing verification (`400`) in between
+
+either of
+
+- repository: _repository settings → webhooks → add webhook_
+  - _payload url_: `https://<host>/api/v1/callback/vendor/github/webhook`
+  - _content type_: `application/json`, form encoded payloads aren't unwrapped, pushes would be answered `204` without syncing
+  - _secret_: `INDEX_GITHUB_CALLBACK_SECRET`
+  - _which events_: just the push event
+- app: _webhook_ of the app activated with the same url and secret, subscribed to _push_ events only (_permissions & events → subscribe to events_, offered through the _contents_ permission), delivered for repositories the app is installed on, the repository webhook removed
+
+deliveries are verified through `x-hub-signature-256`, github only sends it when a secret is configured
+
+- `400`: signature missing or not matching the secret
+- `204`: anything but a push to the tracked branch (e.g. `ping`)
+- `202`: push to the tracked branch, synced in the background (github gives up on deliveries after 10 seconds)
+- `503`: index not seeded yet, see below
+
+recent deliveries and their responses are listed on the webhook's page, deliveries can be redelivered from there
+
 ## seeding
 
 walking a repository from scratch through github's rest api, or the dcl ledger through an observer node, requires too many requests to do on demand. an index is therefore seeded offline, the sqlite database itself being the seed. both sources can be seeded into the same database.
@@ -267,13 +338,16 @@ walking a repository from scratch through github's rest api, or the dcl ledger t
 ### github
 
 ```sh
-INDEX_GITHUB_TOKEN='<token>' ./tool.sh index-seed-github \
+INDEX_GITHUB_APP_CLIENT_ID='<client id>' \
+INDEX_GITHUB_APP_PRIVATE_KEY="$(base64 < '<app>.private-key.pem')" \
+./tool.sh index-seed-github \
   --database '<path>/index.db' \
   --owner '<owner>' \
   --repository '<repository>'
 ```
 
 - optional: `--branch` (default `main`), `--interval` milliseconds between requests (default `1000`)
+- authenticated as installation of the github app when `INDEX_GITHUB_APP_*` is set (private key base64 encoded, as the server reads it), heavily rate-limited unauthenticated requests otherwise
 - requests are serialized and spaced out, rate limits are waited out (`x-ratelimit-reset`, `retry-after`, exponential backoff otherwise)
 - rerunning against an existing database resumes from its latest indexed commit
 - commits are applied at once at the end of a run, an interrupted run loses its progress

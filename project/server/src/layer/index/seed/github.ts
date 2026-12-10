@@ -1,8 +1,8 @@
 /** biome-ignore-all lint/suspicious/noConsole: is a tool */
 
-import { env } from "node:process";
 import { parseArgs } from "node:util";
 
+import { env, required } from "../../../config/utility";
 import { IndexForgeGitHub } from "../forge/github/github.service";
 import { ServiceIndex } from "../index.service";
 import { paced } from "../paced";
@@ -59,7 +59,11 @@ await seeding(database, migrationDirectory, async (db) => {
 				owner,
 				repository,
 				branch,
-				token: env.INDEX_GITHUB_TOKEN ?? null,
+				// as the server reads it, unauthenticated when absent
+				app: env.unite("INDEX_GITHUB_APP", (env) => ({
+					clientId: env.string(required("CLIENT_ID")),
+					privateKey: env.buffer(required("PRIVATE_KEY")),
+				})),
 				callback: { secret: "" },
 			},
 			paced((input, init) => globalThis.fetch(input, init), {
