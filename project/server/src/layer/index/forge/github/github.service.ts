@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 import { Schema } from "effect";
 
+import { logger as parentLogger } from "../../../../logger";
 import { IndexForgeGitHubClient, type IndexForgeGitHubFetch } from "./client";
 
 import type { Config } from "../../../config/config.module";
@@ -9,9 +10,11 @@ import type { IndexForge, IndexForgeCommit, IndexForgeEntry } from "../base";
 
 export type IndexForgeGitHubConfig = NonNullable<Config["index"]["github"]>;
 
+const logger = parentLogger.child({ label: "index" });
+
 export class IndexGitHubTreeTruncatedError extends Error {
 	constructor(public hash: string) {
-		super(`tree <${hash}> exceeds what github lists recursively`);
+		super(`tree <${hash}> holds more entries than github lists`);
 		Object.setPrototypeOf(this, IndexGitHubTreeTruncatedError.prototype);
 	}
 }
@@ -49,8 +52,16 @@ const GitHubBlob = Schema.Struct({
 	encoding: Schema.Literal("base64", "utf-8"),
 });
 
+/** blobs among entries of a tree, submodules not followed */
+const blobs = (entries: typeof GitHubTree.Type.tree): IndexForgeEntry[] =>
+	entries
+		.filter(({ type }) => type === "blob")
+		.map(({ path, mode, sha }) => ({ path, mode, hash: sha }));
+
 export class IndexForgeGitHub implements IndexForge {
 	private readonly client: IndexForgeGitHubClient;
+	/** blobs below subtrees listed by the latest {@link tree} call, consecutive commits sharing most of them */
+	private subtrees = new Map<string, Promise<IndexForgeEntry[]>>();
 
 	constructor(
 		private readonly config: IndexForgeGitHubConfig,
@@ -124,19 +135,88 @@ export class IndexForgeGitHub implements IndexForge {
 		}
 	}
 
+	/**
+	 * blobs of a tree, recursively
+	 *
+	 * trees github doesn't list recursively at once (100k entries, 7mb) are listed level by level until their subtrees fit
+	 */
 	async tree(hash: string): Promise<IndexForgeEntry[]> {
-		const tree = await this.client.get(
-			GitHubTree,
-			`/git/trees/${hash}?recursive=1`,
-		);
-		if (tree.truncated) {
-			throw new IndexGitHubTreeTruncatedError(hash);
-		}
+		const previous = this.subtrees;
+		const current = new Map<string, Promise<IndexForgeEntry[]>>();
+		this.subtrees = current;
+		const counted = { listed: 0, reused: 0 };
 
-		// submodules are not followed
-		return tree.tree
-			.filter((item) => item.type === "blob")
-			.map(({ path, mode, sha }) => ({ path, mode, hash: sha }));
+		// prefix only used for logging
+		const list = async (
+			hash: string,
+			prefix: string,
+		): Promise<IndexForgeEntry[]> => {
+			const recursive = await this.client.get(
+				GitHubTree,
+				`/git/trees/${hash}?recursive=1`,
+			);
+			if (!recursive.truncated) {
+				return blobs(recursive.tree);
+			}
+
+			const level = await this.client.get(GitHubTree, `/git/trees/${hash}`);
+			if (level.truncated) {
+				throw new IndexGitHubTreeTruncatedError(hash);
+			}
+
+			const subtrees = level.tree.filter(({ type }) => type === "tree");
+			logger.debug(
+				`tree <${hash}> too large to list at once, listing its <${subtrees.length}> subtrees`,
+				{ tree: hash, subtrees: subtrees.length },
+			);
+
+			// one after another, as requests are anyway
+			const nested: IndexForgeEntry[] = [];
+			for (const [i, { path, sha }] of subtrees.entries()) {
+				const full = `${prefix}${path}`;
+				const carried = current.has(sha) || previous.has(sha);
+				const entries = await subtree(sha, `${full}/`);
+				logger.debug(
+					`subtree <${i + 1}/${subtrees.length}> <${full}> ${carried ? "carried over" : "listed"}, <${entries.length}> blobs`,
+					{ tree: sha, path: full, carried, blobs: entries.length },
+				);
+				for (const entry of entries) {
+					nested.push({ ...entry, path: `${path}/${entry.path}` });
+				}
+			}
+			return [...blobs(level.tree), ...nested];
+		};
+
+		// trees are content-addressed → listings of unchanged subtrees carried over
+		const subtree = (
+			hash: string,
+			prefix: string,
+		): Promise<IndexForgeEntry[]> => {
+			let pending = current.get(hash) ?? previous.get(hash);
+			if (typeof pending === "undefined") {
+				counted.listed += 1;
+				pending = list(hash, prefix);
+			} else {
+				counted.reused += 1;
+			}
+			current.set(hash, pending);
+			return pending;
+		};
+
+		try {
+			const entries = await list(hash, "");
+			if (counted.listed + counted.reused > 0) {
+				logger.debug(
+					`listed tree <${hash}> level by level, <${counted.listed}> subtrees listed, <${counted.reused}> carried over`,
+					{ tree: hash, ...counted, blobs: entries.length },
+				);
+			}
+			return entries;
+		} catch (e) {
+			// failed listings aren't carried over
+			this.subtrees = new Map();
+			throw e;
+		}
 	}
 
 	async blob(hash: string): Promise<Buffer> {

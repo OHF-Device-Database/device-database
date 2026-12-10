@@ -6,7 +6,10 @@ import type { IndexFetch } from "./paced";
 
 /** answers with scripted responses on a virtual clock, which sleeping advances */
 const scripted = (
-	responses: ({ status: number; headers?: Record<string, string> } | Error)[],
+	responses: (
+		| { status: number; headers?: Record<string, string>; body?: string }
+		| Error
+	)[],
 ) => {
 	let clock = 0;
 	const requests: { input: string; at: number }[] = [];
@@ -17,7 +20,7 @@ const scripted = (
 		if (response instanceof Error) {
 			throw response;
 		}
-		return new Response("body", response);
+		return new Response(response.body ?? "body", response);
 	};
 
 	return {
@@ -90,6 +93,35 @@ test("index paced", async (t: TestContext) => {
 			[0, 2_000, 5_000, 5_000 + 60_000 * 4, 245_000 + 60_000 * 8],
 		);
 	});
+
+	await t.test(
+		"retries secondary limits told apart by their message",
+		async (t: TestContext) => {
+			const s = scripted([
+				// as github answers bursts, quota left and no hint
+				{
+					status: 403,
+					headers: { "x-ratelimit-remaining": "4000" },
+					body: '{"message": "You have exceeded a secondary rate limit. Please wait a few minutes before you try again."}',
+				},
+				{ status: 200 },
+				// forbidden otherwise, not retried
+				{
+					status: 403,
+					headers: { "x-ratelimit-remaining": "4000" },
+					body: '{"message": "Resource not accessible by integration"}',
+				},
+			]);
+			const fetch = paced(s.fetch, { interval: 100, ...s });
+
+			t.assert.strictEqual((await fetch("a")).status, 200);
+			t.assert.strictEqual((await fetch("b")).status, 403);
+			t.assert.deepStrictEqual(
+				s.requests.map(({ at }) => at),
+				[0, 60_000, 60_100],
+			);
+		},
+	);
 
 	await t.test("gives up after retries", async (t: TestContext) => {
 		const limited = { status: 429, headers: { "retry-after": "1" } };

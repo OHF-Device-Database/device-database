@@ -10,6 +10,7 @@ import { IndexForge } from "./forge/base";
 import { ControllerIndexVendorGitHub } from "./forge/github/github.controller";
 import { IndexForgeGitHub } from "./forge/github/github.service";
 import { ServiceIndex } from "./index.service";
+import { paced } from "./paced";
 
 @Module({
 	imports: [ModuleConfig, ModuleDatabase, ModuleIndexExportCorrelateDcl],
@@ -19,7 +20,16 @@ import { ServiceIndex } from "./index.service";
 			provide: IndexForgeGitHub,
 			inject: [Config],
 			useFactory: (c: PickDeep<Config, "index.github">) =>
-				isSome(c.index.github) ? new IndexForgeGitHub(c.index.github) : null,
+				isSome(c.index.github)
+					? new IndexForgeGitHub(
+							c.index.github,
+							// serialized and spaced out, bursts (e.g. listing a tree level by level) trip secondary rate limits
+							// 100ms → at most 600 requests per minute, below the 900 points per minute allowed
+							paced((input, init) => globalThis.fetch(input, init), {
+								interval: 100,
+							}),
+						)
+					: null,
 		},
 		{ provide: IndexForge, useExisting: IndexForgeGitHub },
 		ServiceIndex,

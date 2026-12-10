@@ -52,9 +52,17 @@ export const paced = (
 					earliest = Math.max(earliest, Number(reset) * 1000);
 				}
 
+				// secondary limits (e.g. too many concurrent requests or points per minute) don't necessarily carry a hint, told apart by their message
+				const secondary =
+					response.status === 403 &&
+					remaining !== "0" &&
+					after === null &&
+					/secondary rate limit/i.test(await response.clone().text());
+
 				const limited =
 					response.status === 429 ||
-					(response.status === 403 && (remaining === "0" || after !== null));
+					(response.status === 403 &&
+						(remaining === "0" || after !== null || secondary));
 				if (!limited || attempt >= retries) {
 					return response;
 				}

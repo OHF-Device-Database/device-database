@@ -258,6 +258,7 @@ test("index forge github", async (t: TestContext) => {
 				],
 			},
 			"/git/trees/truncated?recursive=1": { truncated: true, tree: [] },
+			"/git/trees/truncated": { truncated: true, tree: [] },
 		});
 		const forge = new IndexForgeGitHub(config, github.fetch);
 
@@ -265,11 +266,102 @@ test("index forge github", async (t: TestContext) => {
 			{ path: "entities/name", mode: "100644", hash: "2" },
 			{ path: "entities/link", mode: "120000", hash: "3" },
 		]);
+		// a single level too large to list
 		await t.assert.rejects(
 			forge.tree("truncated"),
 			IndexGitHubTreeTruncatedError,
 		);
 	});
+
+	await t.test(
+		"lists trees too large to list at once level by level",
+		async (t: TestContext) => {
+			const tree = (
+				entries: [path: string, type: "blob" | "tree", sha: string][],
+				truncated = false,
+			) => ({
+				truncated,
+				tree: entries.map(([path, type, sha]) => ({
+					path,
+					type,
+					sha,
+					mode: type === "tree" ? "040000" : "100644",
+				})),
+			});
+			const github = fake({
+				// root and `entities` too large, its shards aren't
+				"/git/trees/root?recursive=1": tree([], true),
+				"/git/trees/root": tree([
+					["README.md", "blob", "readme"],
+					["entities", "tree", "entities"],
+				]),
+				"/git/trees/entities?recursive=1": tree([], true),
+				"/git/trees/entities": tree([
+					["brands", "tree", "brands"],
+					["devices", "tree", "devices"],
+				]),
+				"/git/trees/brands?recursive=1": tree([
+					["ab", "tree", "ab"],
+					["ab/v1-name.json", "blob", "acme"],
+				]),
+				"/git/trees/devices?recursive=1": tree([
+					["cd/v1-name.json", "blob", "bulb"],
+				]),
+				// next commit, brands changed
+				"/git/trees/next?recursive=1": tree([], true),
+				"/git/trees/next": tree([
+					["README.md", "blob", "readme"],
+					["entities", "tree", "entities-next"],
+				]),
+				"/git/trees/entities-next?recursive=1": tree([], true),
+				"/git/trees/entities-next": tree([
+					["brands", "tree", "brands-next"],
+					["devices", "tree", "devices"],
+				]),
+				"/git/trees/brands-next?recursive=1": tree([
+					["ab/v1-name.json", "blob", "acme-next"],
+				]),
+			});
+			const forge = new IndexForgeGitHub(config, github.fetch);
+
+			t.assert.deepStrictEqual(await forge.tree("root"), [
+				{ path: "README.md", mode: "100644", hash: "readme" },
+				{
+					path: "entities/brands/ab/v1-name.json",
+					mode: "100644",
+					hash: "acme",
+				},
+				{
+					path: "entities/devices/cd/v1-name.json",
+					mode: "100644",
+					hash: "bulb",
+				},
+			]);
+
+			// listings of unchanged subtrees carried over
+			github.requests.length = 0;
+			t.assert.deepStrictEqual(await forge.tree("next"), [
+				{ path: "README.md", mode: "100644", hash: "readme" },
+				{
+					path: "entities/brands/ab/v1-name.json",
+					mode: "100644",
+					hash: "acme-next",
+				},
+				{
+					path: "entities/devices/cd/v1-name.json",
+					mode: "100644",
+					hash: "bulb",
+				},
+			]);
+			t.assert.deepStrictEqual(github.requests, [
+				"/git/trees/next?recursive=1",
+				"/git/trees/next",
+				"/git/trees/entities-next?recursive=1",
+				"/git/trees/entities-next",
+				"/git/trees/brands-next?recursive=1",
+			]);
+		},
+	);
 
 	await t.test("decodes blobs", async (t: TestContext) => {
 		const github = fake({
