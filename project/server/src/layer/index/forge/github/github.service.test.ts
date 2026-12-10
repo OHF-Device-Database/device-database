@@ -307,20 +307,6 @@ test("index forge github", async (t: TestContext) => {
 				"/git/trees/devices?recursive=1": tree([
 					["cd/v1-name.json", "blob", "bulb"],
 				]),
-				// next commit, brands changed
-				"/git/trees/next?recursive=1": tree([], true),
-				"/git/trees/next": tree([
-					["README.md", "blob", "readme"],
-					["entities", "tree", "entities-next"],
-				]),
-				"/git/trees/entities-next?recursive=1": tree([], true),
-				"/git/trees/entities-next": tree([
-					["brands", "tree", "brands-next"],
-					["devices", "tree", "devices"],
-				]),
-				"/git/trees/brands-next?recursive=1": tree([
-					["ab/v1-name.json", "blob", "acme-next"],
-				]),
 			});
 			const forge = new IndexForgeGitHub(config, github.fetch);
 
@@ -337,29 +323,131 @@ test("index forge github", async (t: TestContext) => {
 					hash: "bulb",
 				},
 			]);
-
-			// listings of unchanged subtrees carried over
-			github.requests.length = 0;
-			t.assert.deepStrictEqual(await forge.tree("next"), [
-				{ path: "README.md", mode: "100644", hash: "readme" },
-				{
-					path: "entities/brands/ab/v1-name.json",
-					mode: "100644",
-					hash: "acme-next",
-				},
-				{
-					path: "entities/devices/cd/v1-name.json",
-					mode: "100644",
-					hash: "bulb",
-				},
-			]);
 			t.assert.deepStrictEqual(github.requests, [
-				"/git/trees/next?recursive=1",
-				"/git/trees/next",
-				"/git/trees/entities-next?recursive=1",
-				"/git/trees/entities-next",
-				"/git/trees/brands-next?recursive=1",
+				"/git/trees/root?recursive=1",
+				"/git/trees/root",
+				"/git/trees/entities?recursive=1",
+				"/git/trees/entities",
+				"/git/trees/brands?recursive=1",
+				"/git/trees/devices?recursive=1",
 			]);
+		},
+	);
+
+	await t.test(
+		"diffs trees level by level where they differ",
+		async (t: TestContext) => {
+			const tree = (
+				entries: [
+					path: string,
+					type: "blob" | "tree",
+					sha: string,
+					mode?: string,
+				][],
+			) => ({
+				truncated: false,
+				tree: entries.map(([path, type, sha, mode]) => ({
+					path,
+					type,
+					sha,
+					mode: mode ?? (type === "tree" ? "040000" : "100644"),
+				})),
+			});
+			const github = fake({
+				"/git/trees/root-a": tree([
+					["README.md", "blob", "readme"],
+					["entities", "tree", "entities-a"],
+					["link", "blob", "link"],
+				]),
+				"/git/trees/root-b": tree([
+					["README.md", "blob", "readme"],
+					["entities", "tree", "entities-b"],
+					["link", "blob", "link", "120000"],
+					["added", "tree", "added"],
+				]),
+				"/git/trees/root-c": tree([
+					["README.md", "blob", "readme-c"],
+					["entities", "tree", "entities-b"],
+					["link", "blob", "link", "120000"],
+					["added", "tree", "added"],
+				]),
+				"/git/trees/entities-a": tree([
+					["devices", "tree", "devices-a"],
+					["brands", "tree", "brands"],
+				]),
+				"/git/trees/entities-b": tree([
+					["devices", "tree", "devices-b"],
+					["brands", "tree", "brands"],
+				]),
+				"/git/trees/devices-a": tree([
+					["ab", "tree", "ab-a"],
+					["cd", "tree", "cd"],
+				]),
+				"/git/trees/devices-b": tree([
+					["ab", "tree", "ab-b"],
+					["cd", "tree", "cd"],
+				]),
+				"/git/trees/ab-a": tree([
+					["x.json", "blob", "x"],
+					["removed", "tree", "removed"],
+				]),
+				"/git/trees/ab-b": tree([
+					["x.json", "blob", "x-b"],
+					["y.json", "blob", "y"],
+				]),
+				// present on a single side → listed as a whole
+				"/git/trees/removed?recursive=1": tree([["z.json", "blob", "z"]]),
+				"/git/trees/added?recursive=1": tree([["n.json", "blob", "n"]]),
+			});
+			const forge = new IndexForgeGitHub(config, github.fetch);
+			const blob = (hash: string, mode = "100644") => ({ mode, hash });
+
+			t.assert.deepStrictEqual(await forge.diff("root-a", "root-a"), []);
+			t.assert.deepStrictEqual(github.requests, []);
+
+			t.assert.deepStrictEqual(await forge.diff("root-a", "root-b"), [
+				{
+					path: "entities/devices/ab/x.json",
+					before: blob("x"),
+					after: blob("x-b"),
+				},
+				{
+					path: "entities/devices/ab/removed/z.json",
+					before: blob("z"),
+					after: null,
+				},
+				{ path: "entities/devices/ab/y.json", before: null, after: blob("y") },
+				{
+					path: "link",
+					before: blob("link"),
+					after: blob("link", "120000"),
+				},
+				{ path: "added/n.json", before: null, after: blob("n") },
+			]);
+			// unchanged subtrees (`brands`, `cd`) not descended into
+			t.assert.deepStrictEqual(github.requests, [
+				"/git/trees/root-a",
+				"/git/trees/root-b",
+				"/git/trees/entities-a",
+				"/git/trees/entities-b",
+				"/git/trees/devices-a",
+				"/git/trees/devices-b",
+				"/git/trees/ab-a",
+				"/git/trees/ab-b",
+				"/git/trees/removed?recursive=1",
+				"/git/trees/added?recursive=1",
+			]);
+
+			// levels of the shared side carried over
+			github.requests.length = 0;
+			t.assert.deepStrictEqual(await forge.diff("root-b", "root-c"), [
+				{
+					path: "README.md",
+					before: blob("readme"),
+					after: blob("readme-c"),
+				},
+			]);
+			t.assert.deepStrictEqual(github.requests, ["/git/trees/root-c"]);
 		},
 	);
 

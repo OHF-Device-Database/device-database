@@ -119,6 +119,25 @@ test("index forge git", { skip: !available }, async (t: TestContext) => {
 			],
 		);
 
+		// merging `side` modified the name
+		const [last] = ancestry;
+		t.assert.deepStrictEqual(
+			(await forge.diff(tree?.tree ?? "", last?.tree ?? "")).map(
+				({ path, before, after }) => ({
+					path,
+					before: before?.mode,
+					after: after?.mode,
+				}),
+			),
+			[
+				{
+					path: `${shard("devices", device)}/name.json`,
+					before: "100644",
+					after: "100644",
+				},
+			],
+		);
+
 		// read in order, concurrently requested
 		t.assert.deepStrictEqual(
 			(await Promise.all(entries.map(({ hash }) => forge.blob(hash)))).map(

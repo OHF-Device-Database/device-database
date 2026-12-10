@@ -6,7 +6,12 @@ import { logger as parentLogger } from "../../../../logger";
 import { IndexForgeGitHubClient, type IndexForgeGitHubFetch } from "./client";
 
 import type { Config } from "../../../config/config.module";
-import type { IndexForge, IndexForgeCommit, IndexForgeEntry } from "../base";
+import type {
+	IndexForge,
+	IndexForgeChange,
+	IndexForgeCommit,
+	IndexForgeEntry,
+} from "../base";
 
 export type IndexForgeGitHubConfig = NonNullable<Config["index"]["github"]>;
 
@@ -60,8 +65,8 @@ const blobs = (entries: typeof GitHubTree.Type.tree): IndexForgeEntry[] =>
 
 export class IndexForgeGitHub implements IndexForge {
 	private readonly client: IndexForgeGitHubClient;
-	/** blobs below subtrees listed by the latest {@link tree} call, consecutive commits sharing most of them */
-	private subtrees = new Map<string, Promise<IndexForgeEntry[]>>();
+	/** single levels listed by the latest {@link diff} call, consecutive diffs sharing a side */
+	private levels = new Map<string, Promise<typeof GitHubTree.Type>>();
 
 	constructor(
 		private readonly config: IndexForgeGitHubConfig,
@@ -141,10 +146,7 @@ export class IndexForgeGitHub implements IndexForge {
 	 * trees github doesn't list recursively at once (100k entries, 7mb) are listed level by level until their subtrees fit
 	 */
 	async tree(hash: string): Promise<IndexForgeEntry[]> {
-		const previous = this.subtrees;
-		const current = new Map<string, Promise<IndexForgeEntry[]>>();
-		this.subtrees = current;
-		const counted = { listed: 0, reused: 0 };
+		let listed = 0;
 
 		// prefix only used for logging
 		const list = async (
@@ -174,11 +176,11 @@ export class IndexForgeGitHub implements IndexForge {
 			const nested: IndexForgeEntry[] = [];
 			for (const [i, { path, sha }] of subtrees.entries()) {
 				const full = `${prefix}${path}`;
-				const carried = current.has(sha) || previous.has(sha);
-				const entries = await subtree(sha, `${full}/`);
+				listed += 1;
+				const entries = await list(sha, `${full}/`);
 				logger.debug(
-					`subtree <${i + 1}/${subtrees.length}> <${full}> ${carried ? "carried over" : "listed"}, <${entries.length}> blobs`,
-					{ tree: sha, path: full, carried, blobs: entries.length },
+					`subtree <${i + 1}/${subtrees.length}> <${full}> listed, <${entries.length}> blobs`,
+					{ tree: sha, path: full, blobs: entries.length },
 				);
 				for (const entry of entries) {
 					nested.push({ ...entry, path: `${path}/${entry.path}` });
@@ -187,36 +189,125 @@ export class IndexForgeGitHub implements IndexForge {
 			return [...blobs(level.tree), ...nested];
 		};
 
-		// trees are content-addressed → listings of unchanged subtrees carried over
-		const subtree = (
-			hash: string,
-			prefix: string,
-		): Promise<IndexForgeEntry[]> => {
+		const entries = await list(hash, "");
+		if (listed > 0) {
+			logger.debug(
+				`listed tree <${hash}> level by level, <${listed}> subtrees listed`,
+				{ tree: hash, listed, blobs: entries.length },
+			);
+		}
+		return entries;
+	}
+
+	/**
+	 * descends level by level into subtrees differing between both trees, subtrees present on a single side are listed as a whole
+	 *
+	 * requests scale with the depth of changed paths rather than the size of trees
+	 */
+	async diff(from: string, to: string): Promise<IndexForgeChange[]> {
+		const previous = this.levels;
+		const current = new Map<string, Promise<typeof GitHubTree.Type>>();
+		this.levels = current;
+		const counted = { listed: 0, reused: 0 };
+
+		const level = async (hash: string): Promise<typeof GitHubTree.Type> => {
 			let pending = current.get(hash) ?? previous.get(hash);
 			if (typeof pending === "undefined") {
 				counted.listed += 1;
-				pending = list(hash, prefix);
+				pending = this.client.get(GitHubTree, `/git/trees/${hash}`);
 			} else {
 				counted.reused += 1;
 			}
 			current.set(hash, pending);
-			return pending;
+
+			const listed = await pending;
+			if (listed.truncated) {
+				throw new IndexGitHubTreeTruncatedError(hash);
+			}
+			return listed;
 		};
 
-		try {
-			const entries = await list(hash, "");
-			if (counted.listed + counted.reused > 0) {
-				logger.debug(
-					`listed tree <${hash}> level by level, <${counted.listed}> subtrees listed, <${counted.reused}> carried over`,
-					{ tree: hash, ...counted, blobs: entries.length },
-				);
+		const changed = new Map<string, IndexForgeChange>();
+		const record = (
+			side: "before" | "after",
+			{ path, mode, hash }: IndexForgeEntry,
+		) => {
+			const change = changed.get(path);
+			if (typeof change === "undefined") {
+				changed.set(path, {
+					path,
+					before: null,
+					after: null,
+					[side]: { mode, hash },
+				});
+			} else {
+				change[side] = { mode, hash };
 			}
-			return entries;
-		} catch (e) {
-			// failed listings aren't carried over
-			this.subtrees = new Map();
-			throw e;
+		};
+
+		const compare = async (
+			before: string,
+			after: string,
+			path: string,
+		): Promise<void> => {
+			const sides = {
+				before: new Map(
+					(await level(before)).tree.map((entry) => [entry.path, entry]),
+				),
+				after: new Map(
+					(await level(after)).tree.map((entry) => [entry.path, entry]),
+				),
+			};
+
+			for (const name of new Set([
+				...sides.before.keys(),
+				...sides.after.keys(),
+			])) {
+				const full = path === "" ? name : `${path}/${name}`;
+				const entries = {
+					before: sides.before.get(name),
+					after: sides.after.get(name),
+				};
+				if (
+					entries.before?.sha === entries.after?.sha &&
+					entries.before?.mode === entries.after?.mode
+				) {
+					continue;
+				}
+				if (entries.before?.type === "tree" && entries.after?.type === "tree") {
+					await compare(entries.before.sha, entries.after.sha, full);
+					continue;
+				}
+
+				// submodules (commits) aren't followed
+				for (const side of ["before", "after"] as const) {
+					const entry = entries[side];
+					if (entry?.type === "blob") {
+						record(side, { path: full, mode: entry.mode, hash: entry.sha });
+					} else if (entry?.type === "tree") {
+						for (const nested of await this.tree(entry.sha)) {
+							record(side, { ...nested, path: `${full}/${nested.path}` });
+						}
+					}
+				}
+			}
+		};
+
+		if (from !== to) {
+			try {
+				await compare(from, to, "");
+			} catch (e) {
+				// failed listings aren't carried over
+				this.levels = new Map();
+				throw e;
+			}
 		}
+		logger.debug(
+			`diffed tree <${from}> against <${to}>, <${changed.size}> blobs changed, <${counted.listed}> levels listed, <${counted.reused}> carried over`,
+			{ from, to, changed: changed.size, ...counted },
+		);
+
+		return [...changed.values()];
 	}
 
 	async blob(hash: string): Promise<Buffer> {

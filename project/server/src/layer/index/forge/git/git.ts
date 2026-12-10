@@ -3,7 +3,14 @@ import { createInterface } from "node:readline";
 import type { Readable, Writable } from "node:stream";
 import { promisify } from "node:util";
 
-import type { IndexForge, IndexForgeCommit, IndexForgeEntry } from "../base";
+import { changes } from "../base";
+
+import type {
+	IndexForge,
+	IndexForgeChange,
+	IndexForgeCommit,
+	IndexForgeEntry,
+} from "../base";
 
 const exec = promisify(execFile);
 
@@ -138,6 +145,11 @@ export class IndexForgeGit implements IndexForge, AsyncDisposable {
 		}
 
 		return entries;
+	}
+
+	/** listed locally → cheap enough to diff complete listings */
+	async diff(from: string, to: string): Promise<IndexForgeChange[]> {
+		return changes(await this.tree(from), await this.tree(to));
 	}
 
 	blob(hash: string): Promise<Buffer> {

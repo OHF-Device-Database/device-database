@@ -865,6 +865,11 @@ export class ServiceIndex implements OnApplicationBootstrap {
 	private syncing: Promise<void> | undefined;
 	/** requested while syncing → sync once more */
 	private pending = false;
+	/** blobs of the tree latest pulled up to, by path, likely the base of the next pull → diffed against rather than listed again */
+	private listing: Maybe<{
+		tree: string;
+		files: ReadonlyMap<string, IndexForgeEntry>;
+	}> = null;
 
 	constructor(
 		@Inject(DatabaseIndex) private readonly db: IDatabase<"index">,
@@ -978,8 +983,8 @@ export class ServiceIndex implements OnApplicationBootstrap {
 
 		// unindexed commits from head down to the first indexed one, newest first
 		const chain: IndexForgeCommit[] = [];
-		// tree as of `base`
-		let baseline: IndexForgeEntry[] = [];
+		// tree of `base` when walked down to
+		let tree: Maybe<string> = null;
 		// checked upfront, as walking ancestry may involve requests
 		let base: Maybe<{ hash: string; sequence: number }> = await this.db.run(
 			getHistory.bind.named({ hash: head }),
@@ -990,15 +995,10 @@ export class ServiceIndex implements OnApplicationBootstrap {
 				base = await this.db.run(getHistory.bind.named({ hash: commit.hash }));
 				if (isSome(base)) {
 					logger.debug(
-						`walked <${chain.length}> unindexed commits down to <${commit.hash}> in ${since(walking)}s, listing its tree`,
+						`walked <${chain.length}> unindexed commits down to <${commit.hash}> in ${since(walking)}s`,
 						{ base: commit.hash, count: chain.length },
 					);
-					const listing = hrtime.bigint();
-					baseline = await forge.tree(commit.tree);
-					logger.debug(
-						`listed <${baseline.length}> blobs of <${commit.hash}> in ${since(listing)}s`,
-						{ base: commit.hash, count: baseline.length },
-					);
+					tree = commit.tree;
 					break;
 				}
 
@@ -1052,23 +1052,67 @@ export class ServiceIndex implements OnApplicationBootstrap {
 			}
 		}
 
-		let state = restore(baseline, stored);
+		// blobs as of the commit diffed last, by path, starting out at `base`
+		// trees are content-addressed → the listing kept is never stale, copied as pulls may be discarded
+		let files = new Map<string, IndexForgeEntry>();
+		if (isSome(tree)) {
+			if (this.listing?.tree === tree) {
+				files = new Map(this.listing.files);
+				logger.debug(`carried over <${files.size}> blobs of <${base?.hash}>`, {
+					base: base?.hash,
+					count: files.size,
+				});
+			} else {
+				const listing = hrtime.bigint();
+				for (const entry of await forge.tree(tree)) {
+					files.set(entry.path, entry);
+				}
+				logger.debug(
+					`listed <${files.size}> blobs of <${base?.hash}> in ${since(listing)}s`,
+					{ base: base?.hash, count: files.size },
+				);
+			}
+		}
+
+		let state = restore([...files.values()], stored);
 
 		// undefined traits, warned about once per pull
 		const warned = new Set<string>();
 
 		const commits: IndexPulledInner["commits"] = [];
 
+		// tree `files` holds the blobs of, none from scratch
+		let previous = tree;
 		for (const [idx, commit] of chain.toReversed().entries()) {
 			const advancing = hrtime.bigint();
-			const entries = await forge.tree(commit.tree);
+			let changed: number;
+			if (isNone(previous)) {
+				files = new Map(
+					(await forge.tree(commit.tree)).map((entry) => [entry.path, entry]),
+				);
+				changed = files.size;
+			} else {
+				const changes = await forge.diff(previous, commit.tree);
+				for (const { path, after } of changes) {
+					if (isNone(after)) {
+						files.delete(path);
+					} else {
+						files.set(path, { path, ...after });
+					}
+				}
+				changed = changes.length;
+			}
+			previous = commit.tree;
+
+			const entries = [...files.values()];
 			const step = await advance(state, commit, entries, forge);
 			logger.debug(
-				`diffed commit <${idx + 1}/${chain.length}> <${commit.hash}> (<${entries.length}> blobs, <${step.traits.length}> trait / <${step.changes.length}> value changes) in ${since(advancing)}s`,
+				`diffed commit <${idx + 1}/${chain.length}> <${commit.hash}> (<${changed}> of <${entries.length}> blobs changed, <${step.traits.length}> trait / <${step.changes.length}> value changes) in ${since(advancing)}s`,
 				{
 					commit: commit.hash,
 					position: idx + 1,
 					count: chain.length,
+					changed,
 					blobs: entries.length,
 					traits: step.traits.length,
 					changes: step.changes.length,
@@ -1094,6 +1138,10 @@ export class ServiceIndex implements OnApplicationBootstrap {
 			});
 
 			state = step.state;
+		}
+
+		if (isSome(previous)) {
+			this.listing = { tree: previous, files };
 		}
 
 		return {
