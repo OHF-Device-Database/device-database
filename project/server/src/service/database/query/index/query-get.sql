@@ -719,7 +719,7 @@ where
 
 -- name: GetQueryBrandsPaged :many
 -- column: id text not null
--- page of `GetQueryBrands` at @offset of @limit, by the count in derived of devices linking them (as their options are, see `GetQueryTraitOptionsPaged`), then by name
+-- page of `GetQueryBrands` at @offset of @limit, by the count of non-duplicate devices linking them, then by name
 -- counted per brand linked before aliases are followed, duplicates left out as a set, rather than per device
 -- counted brands are looked up among those matching rather than the other way around, as counts aren't indexed
 -- include: GetQueryBrands as matching
@@ -730,11 +730,9 @@ with brand_counted(id, count) as materialized (
     from (
         select
             b.value brand,
-            sum(dd.count) count
+            count(*) count
         from
-            head_device_picker b join derived_device dd on (
-                dd.id = b.id
-            )
+            head_device_picker b
         where
             b.trait = 'v1-brand' and
             b.id not in (
@@ -2018,7 +2016,8 @@ where
 -- column: description text
 -- page of `GetQueryTraitOptions` at @offset of @limit, titled per language (see `GetQueryTraitOptionTitles`)
 -- entities most counted first, then by name, other options not counted and in their order (see `GetQueryTraitOptions`)
--- * brands and devices by their count in derived, devices by their own, brands by those of devices linking them that aren't a duplicate, aliases counting toward the brand they are an alias of
+-- * devices by their count in derived
+-- * brands by devices that aren't a duplicate linking them, aliases counting toward the brand they are an alias of
 -- * categories by devices that aren't a duplicate linking them directly, ancestors not counting those of descendants
 -- include: GetQueryTraitOptions as matched
 -- include: GetQueryTraitOptionTitles as titles
@@ -2029,11 +2028,9 @@ with brand_counted(id, count) as materialized (
     from (
         select
             b.value brand,
-            sum(dd.count) count
+            count(*) count
         from
-            head_device_picker b join derived_device dd on (
-                dd.id = b.id
-            )
+            head_device_picker b
         where
             b.trait = 'v1-brand' and
             b.id not in (

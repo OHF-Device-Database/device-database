@@ -373,7 +373,7 @@ export class ServiceIndexQuery {
 		};
 	}
 
-	/** page of identifiers of served entities matching `query`, brands and devices by their count in derived first, then by name */
+	/** page of identifiers of served entities matching `query`, devices by their count in derived first, brands by the count of devices linking them, then by name */
 	async entities(
 		kind: EntityKind,
 		{
