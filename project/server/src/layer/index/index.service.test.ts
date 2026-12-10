@@ -1149,4 +1149,38 @@ test("index", async (t: TestContext) => {
 			{ count: 0 },
 		]);
 	});
+
+	await t.test(
+		"logs the outcome of requested syncs",
+		async (t: TestContext) => {
+			await using db = await testDatabase("index", {
+				derived: true,
+				index: true,
+			});
+
+			// child loggers write through the root logger
+			const written = t.mock.method(logger, "write", () => true);
+			const outcomes = () =>
+				written.mock.calls.flatMap(({ arguments: [info] }) => {
+					const { level, message } = info as { level: string; message: string };
+					const outcome = /^(synced in|sync failed after)/.exec(message)?.[1];
+					return typeof outcome === "undefined" ? [] : [`${level} ${outcome}`];
+				});
+
+			const offline = Object.assign(new FakeForge(), {
+				head: async () => {
+					throw new Error("offline");
+				},
+			});
+			t.mock.method(console, "error", () => {});
+			await new ServiceIndex(db, offline).request();
+			t.assert.deepStrictEqual(outcomes(), ["error sync failed after"]);
+
+			written.mock.resetCalls();
+			const forge = new FakeForge();
+			forge.commit({ hash: "a", files: initial });
+			await new ServiceIndex(db, forge).request();
+			t.assert.deepStrictEqual(outcomes(), ["info synced in"]);
+		},
+	);
 });

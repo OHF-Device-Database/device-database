@@ -66,6 +66,9 @@ import type { IndexForgeCommit, IndexForgeEntry } from "./forge/base";
 
 const logger = parentLogger.child({ label: "index" });
 
+/** seconds since `start`, as logged */
+const since = (start: bigint): string => formatNs(hrtime.bigint() - start);
+
 /**
  * rebuild head tables of entities from history, in order, after definitions
  *
@@ -739,23 +742,30 @@ export const advance = async (
 	const community: TraitValueSource = { kind: "community" };
 
 	const changes: Change[] = [];
-	for (const key of new Set([...state.units.keys(), ...units.keys()])) {
+	// collected upfront so that reads are logged against their count, diffing against an empty baseline reading every value
+	const changed = [...new Set([...state.units.keys(), ...units.keys()])].filter(
+		(key) => {
+			const before = state.units.get(key);
+			const after = units.get(key);
+			return !(
+				typeof before !== "undefined" &&
+				typeof after !== "undefined" &&
+				before.encoding === after.encoding &&
+				before.multiple === after.multiple &&
+				before.entries.size === after.entries.size &&
+				[...after.entries].every(([path, entry]) => {
+					const other = before.entries.get(path);
+					return other?.mode === entry.mode && other.hash === entry.hash;
+				})
+			);
+		},
+	);
+	const reads = changed.filter((key) => units.has(key)).length;
+	let read = 0;
+
+	for (const key of changed) {
 		const before = state.units.get(key);
 		const after = units.get(key);
-
-		if (
-			typeof before !== "undefined" &&
-			typeof after !== "undefined" &&
-			before.encoding === after.encoding &&
-			before.multiple === after.multiple &&
-			before.entries.size === after.entries.size &&
-			[...after.entries].every(([path, entry]) => {
-				const other = before.entries.get(path);
-				return other?.mode === entry.mode && other.hash === entry.hash;
-			})
-		) {
-			continue;
-		}
 
 		if (typeof after === "undefined") {
 			// biome-ignore lint/style/noNonNullAssertion: either side is present
@@ -772,6 +782,14 @@ export const advance = async (
 		}
 
 		const materialized = await readers[after.encoding](after, forge);
+
+		read += 1;
+		logger.debug(`read value <${read}/${reads}> of commit <${commit.hash}>`, {
+			commit: commit.hash,
+			position: read,
+			count: reads,
+		});
+
 		if (isNone(materialized)) {
 			logger.warn(`malformed trait value <${after.path}>`, {
 				commit: commit.hash,
@@ -883,23 +901,40 @@ export class ServiceIndex implements OnApplicationBootstrap {
 		this.syncing = (async () => {
 			const start = hrtime.bigint();
 			let rounds = 0;
+			let failed = 0;
+			// whether the index is up to date rests on the last round alone
+			let succeeded = false;
 			try {
 				do {
 					this.pending = false;
 					rounds += 1;
 					try {
 						await this.sync();
+						succeeded = true;
 					} catch (error) {
+						failed += 1;
+						succeeded = false;
 						logger.error("error syncing index", { error });
+						console.error(error);
 					}
 				} while (this.pending);
 			} finally {
 				this.syncing = undefined;
 				const took = hrtime.bigint() - start;
-				logger.info(
-					`synced in ${formatNs(took)}s over <${rounds}> round${rounds === 1 ? "" : "s"}`,
-					{ took, rounds },
-				);
+				const over = `<${rounds}> round${rounds === 1 ? "" : "s"}`;
+				if (succeeded) {
+					logger.info(`synced in ${formatNs(took)}s over ${over}`, {
+						took,
+						rounds,
+						failed,
+					});
+				} else {
+					logger.error(`sync failed after ${formatNs(took)}s over ${over}`, {
+						took,
+						rounds,
+						failed,
+					});
+				}
 			}
 		})();
 
@@ -937,6 +972,7 @@ export class ServiceIndex implements OnApplicationBootstrap {
 		const forge = memoize(this.forge);
 
 		const head = await forge.head();
+		logger.debug(`pulling up to head <${head}>`, { head });
 
 		const inner = latest[IndexLatestSealedSymbol];
 
@@ -949,20 +985,44 @@ export class ServiceIndex implements OnApplicationBootstrap {
 			getHistory.bind.named({ hash: head }),
 		);
 		if (isNone(base)) {
+			const walking = hrtime.bigint();
 			for await (const commit of forge.ancestry(head)) {
 				base = await this.db.run(getHistory.bind.named({ hash: commit.hash }));
 				if (isSome(base)) {
+					logger.debug(
+						`walked <${chain.length}> unindexed commits down to <${commit.hash}> in ${since(walking)}s, listing its tree`,
+						{ base: commit.hash, count: chain.length },
+					);
+					const listing = hrtime.bigint();
 					baseline = await forge.tree(commit.tree);
+					logger.debug(
+						`listed <${baseline.length}> blobs of <${commit.hash}> in ${since(listing)}s`,
+						{ base: commit.hash, count: baseline.length },
+					);
 					break;
 				}
 
 				chain.push(commit);
+				if (chain.length % 100 === 0) {
+					logger.debug(
+						`walked <${chain.length}> unindexed commits so far, at <${commit.hash}>`,
+						{ commit: commit.hash, count: chain.length },
+					);
+				}
+			}
+
+			if (isNone(base)) {
+				logger.debug(
+					`walked <${chain.length}> commits in ${since(walking)}s, none indexed, diffing from scratch`,
+					{ count: chain.length },
+				);
 			}
 		}
 
 		// anything indexed past `base` is no longer reachable from head
 		const rewritten = isSome(inner) && inner.hash !== base?.hash;
 		if (!rewritten && chain.length === 0) {
+			logger.debug(`index up to date at <${head}>`, { head });
 			return null;
 		}
 
@@ -999,12 +1059,20 @@ export class ServiceIndex implements OnApplicationBootstrap {
 
 		const commits: IndexPulledInner["commits"] = [];
 
-		for (const commit of chain.toReversed()) {
-			const step = await advance(
-				state,
-				commit,
-				await forge.tree(commit.tree),
-				forge,
+		for (const [idx, commit] of chain.toReversed().entries()) {
+			const advancing = hrtime.bigint();
+			const entries = await forge.tree(commit.tree);
+			const step = await advance(state, commit, entries, forge);
+			logger.debug(
+				`diffed commit <${idx + 1}/${chain.length}> <${commit.hash}> (<${entries.length}> blobs, <${step.traits.length}> trait / <${step.changes.length}> value changes) in ${since(advancing)}s`,
+				{
+					commit: commit.hash,
+					position: idx + 1,
+					count: chain.length,
+					blobs: entries.length,
+					traits: step.traits.length,
+					changes: step.changes.length,
+				},
 			);
 
 			for (const trait of step.missing) {
@@ -1053,6 +1121,8 @@ export class ServiceIndex implements OnApplicationBootstrap {
 			if (current?.hash !== latest?.hash) {
 				return false;
 			}
+
+			const writing = hrtime.bigint();
 
 			// head is derived from history in its entirety
 			// cleared upfront, as it references history about to be discarded
@@ -1115,7 +1185,12 @@ export class ServiceIndex implements OnApplicationBootstrap {
 					);
 				}
 			}
+			logger.debug(
+				`wrote <${commits.length}> commits to history in ${since(writing)}s, rebuilding head`,
+				{ count: commits.length },
+			);
 
+			const rebuilding = hrtime.bigint();
 			for (const query of [
 				insertHeadTraitDefinition,
 				insertHeadTraitTranslation,
@@ -1123,6 +1198,7 @@ export class ServiceIndex implements OnApplicationBootstrap {
 			]) {
 				await t.run(query.bind.anonymous([]));
 			}
+			logger.debug(`rebuilt head in ${since(rebuilding)}s`);
 
 			return true;
 		});
