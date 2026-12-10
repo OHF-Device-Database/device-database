@@ -17,6 +17,7 @@ import {
 } from "./layer/body.js";
 import { Config } from "./layer/config/config.module";
 import { AdapterLogger } from "./layer/logging";
+import { logger } from "./logger";
 
 void (async () => {
 	const app = await NestFactory.create<NestExpressApplication>(ModuleApp, {
@@ -27,6 +28,8 @@ void (async () => {
 	});
 
 	const config: Config = await app.resolve(Config);
+
+	logger.level = config.logLevel;
 
 	if (config.inspect) {
 		open();
