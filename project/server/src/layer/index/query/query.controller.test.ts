@@ -274,7 +274,8 @@ const populate = (db: IDatabase<"index">) => {
 	// indexed or not, linking brands or aliases of them
 	for (const [id, manufacturer, count] of [
 		[devices.bulb, " ACME ", 5],
-		[devices.plug, "Globex", 9],
+		// more submitted than all devices of other brands, yet a brand of a single device
+		[devices.plug, "Globex", 50],
 		[devices.nameless, "Initech", 10],
 		[devices.duplicate, "Globex", 100],
 		["eeee0000-0000-4000-8000-000000000000", "Globex", 20],
@@ -534,7 +535,7 @@ test("index query", async (t: TestContext) => {
 	});
 
 	await t.test("serves brands and categories", async (t: TestContext) => {
-		// by count in derived as their options are, aliases of another brand left out, though served by id
+		// by count of devices linking them as their options are, aliases of another brand left out, though served by id
 		t.assert.deepStrictEqual(
 			identifiers(
 				(
@@ -919,17 +920,17 @@ test("index query", async (t: TestContext) => {
 
 		t.assert.deepStrictEqual(
 			(await options("device", "v1-brand", { term: "glob" })).body,
-			[{ ...reference("entity-brand", globex, en("Globex")), count: 9 }],
+			[{ ...reference("entity-brand", globex, en("Globex")), count: 1 }],
 		);
-		// brands and devices by their count in derived, brands by that of indexed devices linking them or their aliases, aliases left out
+		// devices by their count in derived, brands by indexed devices linking them or their aliases, duplicates and aliases left out
 		t.assert.deepStrictEqual((await options("device", "v1-brand")).body, [
-			{ ...reference("entity-brand", acme, en("Acme")), count: 15 },
-			{ ...reference("entity-brand", globex, en("Globex")), count: 9 },
+			{ ...reference("entity-brand", acme, en("Acme")), count: 2 },
+			{ ...reference("entity-brand", globex, en("Globex")), count: 1 },
 		]);
 		t.assert.deepStrictEqual(
 			(await options("device", "v1-successor-devices")).body,
 			[
-				{ ...reference("entity-device", devices.plug, en("Plug")), count: 9 },
+				{ ...reference("entity-device", devices.plug, en("Plug")), count: 50 },
 				{
 					...reference("entity-device", devices.bulb, en("Bulb X1")),
 					count: 5,
