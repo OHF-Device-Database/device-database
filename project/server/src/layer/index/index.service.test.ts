@@ -3,12 +3,14 @@ import { type TestContext, test } from "node:test";
 
 import { logger } from "../../logger";
 import { testDatabase } from "../../service/database/utility";
+import { changes } from "./forge/base";
 import { advance, encoding, restore, ServiceIndex } from "./index.service";
 import { shard } from "./locate";
 
 import type { IDatabase } from "../../service/database";
 import type {
 	IndexForge,
+	IndexForgeChange,
 	IndexForgeCommit,
 	IndexForgeEntry,
 } from "./forge/base";
@@ -119,6 +121,19 @@ class FakeForge implements IndexForge {
 		}
 
 		return tree(commit.files);
+	}
+
+	async diff(from: string, to: string): Promise<IndexForgeChange[]> {
+		this.calls.push(`diff ${from} ${to}`);
+
+		const [before, after] = [from, to].map((id) => {
+			const commit = this.commits.get(id);
+			if (typeof commit === "undefined") {
+				throw new Error(`unknown tree <${id}>`);
+			}
+			return tree(commit.files);
+		});
+		return changes(before ?? [], after ?? []);
 	}
 
 	async blob(id: string): Promise<Buffer> {
@@ -417,12 +432,29 @@ test("index", async (t: TestContext) => {
 			],
 		);
 
-		// walk stops at `a`, whose tree serves as baseline
-		t.assert.deepStrictEqual(forge.calls.slice(-4), [
+		// walk stops at `a`, whose listing is kept from the previous sync, `b` diffed against it
+		t.assert.deepStrictEqual(forge.calls.slice(-3), [
 			"head",
 			"ancestry b",
-			"tree a",
+			"diff a b",
+		]);
+
+		// listed when not kept, e.g. after a restart
+		forge.commit({
+			hash: "c",
+			parent: "b",
+			files: {
+				...forge.commits.get("b")?.files,
+				[`${shard("devices", device)}/name.json`]: value("Cooler 3"),
+			},
+		});
+		forge.calls.length = 0;
+		await new ServiceIndex(db, forge).sync();
+		t.assert.deepStrictEqual(forge.calls, [
+			"head",
+			"ancestry c",
 			"tree b",
+			"diff b c",
 		]);
 
 		// head already indexed → ancestry isn't walked
