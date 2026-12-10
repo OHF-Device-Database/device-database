@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { hrtime } from "node:process";
 
 import {
 	Inject,
@@ -46,6 +47,7 @@ import {
 	insertHistoryChangeTraitTranslation,
 } from "../../service/database/query/index/history-insert";
 import { isNone, isSome, type Maybe } from "../../type/maybe";
+import { formatNs } from "../../utility/format";
 import { DatabaseIndex } from "../database/database.module";
 import { IndexForge, memoize } from "./forge/base";
 import { parseIndexJson } from "./json";
@@ -870,14 +872,21 @@ export class ServiceIndex implements OnApplicationBootstrap {
 	/** schedules {@link sync}, requests arriving while one is in flight collapse into a single follow-up */
 	request(): Promise<void> {
 		if (typeof this.syncing !== "undefined") {
+			if (!this.pending) {
+				logger.debug("sync requested while syncing, following up");
+			}
 			this.pending = true;
 			return this.syncing;
 		}
 
+		logger.info("sync requested");
 		this.syncing = (async () => {
+			const start = hrtime.bigint();
+			let rounds = 0;
 			try {
 				do {
 					this.pending = false;
+					rounds += 1;
 					try {
 						await this.sync();
 					} catch (error) {
@@ -886,6 +895,11 @@ export class ServiceIndex implements OnApplicationBootstrap {
 				} while (this.pending);
 			} finally {
 				this.syncing = undefined;
+				const took = hrtime.bigint() - start;
+				logger.info(
+					`synced in ${formatNs(took)}s over <${rounds}> round${rounds === 1 ? "" : "s"}`,
+					{ took, rounds },
+				);
 			}
 		})();
 
