@@ -117,13 +117,26 @@ export const config = () => {
 				owner: env.string(required("OWNER")),
 				repository: env.string(required("REPOSITORY")),
 				branch: env.string(required("BRANCH", "main")),
-				/** unauthenticated requests are heavily rate-limited */
-				token: env.string(optional("TOKEN")),
+				/** github app the repository is read as, unauthenticated requests being heavily rate-limited */
+				app: env.unite("APP", (env) => ({
+					/** `iss` of json web tokens, the client id (or app id) */
+					clientId: env.string(required("CLIENT_ID")),
+					/** pem encoded private key */
+					privateKey: env.buffer(required("PRIVATE_KEY")),
+				})),
 				callback: {
 					/** webhook secret */
 					secret: env.string(required("CALLBACK_SECRET")),
 				},
 			})),
+			/** distributed compliance ledger node, e.g. a self-hosted observer node */
+			dcl: {
+				enable: env.boolean(required("INDEX_DCL_ENABLE", false)),
+				/** rest endpoint */
+				url: env.string(
+					required("INDEX_DCL_URL", "https://on.dcl.csa-iot.org"),
+				),
+			},
 		},
 		scheduler: {
 			enable: env.boolean(required("SCHEDULER_ENABLE", false)),

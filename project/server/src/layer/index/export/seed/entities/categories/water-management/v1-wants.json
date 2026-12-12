@@ -1,0 +1,8 @@
+{
+  "links": [
+    "trait:device:v1-valve-set-position"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

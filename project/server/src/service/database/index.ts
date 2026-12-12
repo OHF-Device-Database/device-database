@@ -3,6 +3,12 @@ import { stat, statfs } from "node:fs/promises";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 
 import { createType } from "@lppedd/di-wise-neo";
+import type {
+	BoundQuery,
+	ConnectionMode,
+	Query,
+	ResultMode,
+} from "sql-codegen/types";
 
 import { logger as parentLogger } from "../../logger";
 import { isNone, type Maybe } from "../../type/maybe";
@@ -21,7 +27,6 @@ import { stdLoad } from "./std";
 import { Supervisor } from "./supervisor";
 
 import type { DatabaseDomainGeneration } from "./domain";
-import type { BoundQuery, ConnectionMode, Query, ResultMode } from "./query";
 
 const logger = parentLogger.child({ label: "db" });
 
@@ -226,7 +231,7 @@ export class DatabaseReadOnlyDomainError extends Error {
 	}
 }
 
-const _pragmas = {
+export const DATABASE_PRAGMAS = {
 	foreign_keys: "on",
 	journal_mode: "wal",
 	synchronous: "normal",
@@ -271,7 +276,7 @@ export class Database<DB extends DatabaseName | undefined>
 			: Readonly<Record<string, DatabaseDescriptorBaked>>,
 		{
 			workerCount = 1,
-			pragmas = _pragmas,
+			pragmas = DATABASE_PRAGMAS,
 			defensive = true,
 		}: DatabaseOptions = {},
 		private introspection: IIntrospection = injectOrStub(
@@ -782,6 +787,8 @@ export class DatabaseSwappable<DB extends DatabaseName | undefined>
 			: Record<string, DatabaseDomain>,
 		workerCount?: number,
 		introspection?: IIntrospection,
+		/** {@link DATABASE_PRAGMAS} when absent, not carried over to {@link copy - copies} */
+		pragmas?: Record<string, string>,
 	) {
 		const entries = Object.entries(attached as Record<string, DatabaseDomain>);
 
@@ -791,7 +798,7 @@ export class DatabaseSwappable<DB extends DatabaseName | undefined>
 			Object.fromEntries(
 				entries.map(([name, attached]) => [name, attached.descriptor]),
 			) as ConstructorParameters<typeof Database<DB>>[2],
-			{ workerCount },
+			{ workerCount, pragmas },
 			introspection,
 		);
 

@@ -1,0 +1,10 @@
+{
+  "links": [
+    "trait:device:v1-actions",
+    "trait:device:v1-buttons",
+    "trait:device:v1-power-source"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

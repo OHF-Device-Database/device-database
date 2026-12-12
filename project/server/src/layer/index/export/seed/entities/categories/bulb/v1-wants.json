@@ -1,0 +1,14 @@
+{
+  "links": [
+    "trait:device:v1-fitting",
+    "trait:device:v1-brightness",
+    "trait:device:v1-color-modes",
+    "trait:device:v1-color-temperature",
+    "trait:device:v1-effects",
+    "trait:device:v1-transition",
+    "trait:device:v1-power-on-behavior"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

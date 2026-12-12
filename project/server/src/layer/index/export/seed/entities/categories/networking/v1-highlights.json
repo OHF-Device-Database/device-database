@@ -1,0 +1,9 @@
+{
+  "links": [
+    "trait:device:v1-connectivity",
+    "trait:device:v1-mesh-role"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

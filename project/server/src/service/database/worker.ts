@@ -1,10 +1,11 @@
-import { DatabaseSync } from "node:sqlite";
+import { DatabaseSync, type StatementSync } from "node:sqlite";
 import { type MessagePort, parentPort, workerData } from "node:worker_threads";
+
+import type { BoundQuery, ConnectionMode, ResultMode } from "sql-codegen/types";
 
 import { stdLoad } from "./std";
 
 import type { DatabaseConnectionOptions } from ".";
-import type { BoundQuery, ConnectionMode, ResultMode } from "./query";
 
 export type WorkerData = {
 	uri: string;
@@ -48,6 +49,10 @@ for (const [name, uri] of Object.entries(attached)) {
 	prepared.run(uri);
 }
 
+// statements by query text, least recently used first, beyond capacity evicted (finalized once collected)
+const STATEMENT_CACHE_SIZE = 256;
+const statements = new Map<string, StatementSync>();
+
 parentPort?.on(
 	"message",
 	async ([transaction, transactionPort]: [
@@ -71,9 +76,22 @@ parentPort?.on(
 					case "query": {
 						const { bound, port } = message;
 
-						// TODO: cache statements
-						const statement = db.prepare(bound.query);
+						let statement = statements.get(bound.query);
+						if (typeof statement === "undefined") {
+							statement = db.prepare(bound.query);
+							if (statements.size >= STATEMENT_CACHE_SIZE) {
+								const [oldest] = statements.keys();
+								if (typeof oldest !== "undefined") {
+									statements.delete(oldest);
+								}
+							}
+						} else {
+							// most recently used last
+							statements.delete(bound.query);
+						}
+						statements.set(bound.query, statement);
 
+						// set on every execution, a cached statement carrying those of a previous one otherwise
 						if (bound.resultMode !== "none") {
 							statement.setReadBigInts(bound.integerMode === "bigint");
 							statement.setReturnArrays(bound.rowMode === "tuple");

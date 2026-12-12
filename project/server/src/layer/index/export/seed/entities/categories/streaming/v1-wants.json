@@ -1,0 +1,11 @@
+{
+  "links": [
+    "trait:device:v1-playback-control",
+    "trait:device:v1-casting-protocols",
+    "trait:device:v1-source-select",
+    "trait:device:v1-volume-control"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

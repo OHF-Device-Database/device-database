@@ -1,0 +1,12 @@
+{
+  "links": [
+    "trait:device:v1-cover-kind",
+    "trait:device:v1-cover-set-position",
+    "trait:device:v1-cover-tilt",
+    "trait:device:v1-cover-stop",
+    "trait:device:v1-power-source"
+  ],
+  "source": {
+    "kind": "community"
+  }
+}

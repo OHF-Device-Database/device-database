@@ -6,9 +6,10 @@ import { join } from "node:path";
 import { env, getActiveResourcesInfo } from "node:process";
 import { type TestContext, test } from "node:test";
 
+import type { BoundQuery, Query } from "sql-codegen/types";
+
 import { logger } from "../../logger";
 import { isSome } from "../../type/maybe";
-import { unroll } from "../../utility/iterable";
 import {
 	Database,
 	DatabaseInMemoryReopenError,
@@ -22,8 +23,6 @@ import { bake } from "./base";
 import { DatabaseDomain, peek } from "./domain";
 import { Supervisor } from "./supervisor";
 import { testDatabase } from "./utility";
-
-import type { BoundQuery, Query } from "./query";
 
 logger.silent = true;
 
@@ -417,7 +416,9 @@ test("bound many", async (t: TestContext) => {
 	await using database = await testDatabase(undefined, false);
 
 	{
-		const result = await unroll(database.run(getMany.bind.anonymous([1, 2])));
+		const result = await Array.fromAsync(
+			database.run(getMany.bind.anonymous([1, 2])),
+		);
 		// node:sqlite returns `[Object: null prototype]` objects
 		t.assert.partialDeepStrictEqual(result, [{ one: 1 }, { one: 2 }]);
 	}
@@ -634,7 +635,7 @@ test("attachments", async (t: TestContext) => {
 		});
 
 		t.assert.partialDeepStrictEqual(
-			await unroll(
+			await Array.fromAsync(
 				db2.run({
 					name: "GetFoo",
 					query: "select bar from foo",
@@ -647,6 +648,86 @@ test("attachments", async (t: TestContext) => {
 				}),
 			),
 			[["baz"]],
+		);
+	});
+});
+
+test("statement cache", async (t: TestContext) => {
+	await using database = await testDatabase(undefined, false);
+
+	const bound = (
+		query: string,
+		parameters: (number | string)[],
+		{
+			rowMode = "object",
+			integerMode = "number",
+		}: {
+			rowMode?: "object" | "tuple";
+			integerMode?: "number" | "bigint";
+		} = {},
+	): BoundQuery<undefined, "many", "r", unknown> => ({
+		database: undefined,
+		name: "GetCached",
+		query,
+		parameters,
+		rowMode,
+		integerMode,
+		resultMode: "many",
+		connectionMode: "r",
+	});
+
+	await t.test(
+		"reuses statements with their parameters",
+		async (t: TestContext) => {
+			const query = "select ?1 + 1 as two";
+			for (const one of [1, 2, 3]) {
+				t.assert.partialDeepStrictEqual(
+					await Array.fromAsync(database.run(bound(query, [one]))),
+					[{ two: one + 1 }],
+				);
+			}
+		},
+	);
+
+	await t.test(
+		"applies the modes of each execution",
+		async (t: TestContext) => {
+			// integers rather than parameters, which are bound as reals
+			const query = "select 1 as one";
+			t.assert.partialDeepStrictEqual(
+				await Array.fromAsync(database.run(bound(query, []))),
+				[{ one: 1 }],
+			);
+			// same statement, rows as tuples of bigints
+			t.assert.deepStrictEqual(
+				await Array.fromAsync(
+					database.run(
+						bound(query, [], { rowMode: "tuple", integerMode: "bigint" }),
+					),
+				),
+				[[1n]],
+			);
+			t.assert.partialDeepStrictEqual(
+				await Array.fromAsync(database.run(bound(query, []))),
+				[{ one: 1 }],
+			);
+		},
+	);
+
+	await t.test("keeps working beyond its capacity", async (t: TestContext) => {
+		// distinct texts, more than are cached
+		for (let n = 0; n < 300; n++) {
+			t.assert.partialDeepStrictEqual(
+				await Array.fromAsync(
+					database.run(bound(`select ?1 + ${n} as sum`, [1])),
+				),
+				[{ sum: n + 1 }],
+			);
+		}
+		// evicted first, prepared again
+		t.assert.partialDeepStrictEqual(
+			await Array.fromAsync(database.run(bound("select ?1 + 0 as sum", [2]))),
+			[{ sum: 2 }],
 		);
 	});
 });
@@ -770,7 +851,7 @@ test("respawn", async (t: TestContext) => {
 			const respawned = f.database.respawn();
 
 			const one = f.database.run(getBar);
-			const many = unroll(f.database.run(getBars));
+			const many = Array.fromAsync(f.database.run(getBars));
 
 			await respawned;
 

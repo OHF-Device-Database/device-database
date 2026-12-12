@@ -1,6 +1,8 @@
 # build context is repository root (pnpm workspace)
 
-FROM node:24 AS base
+# node >= 26.12 bundles sqlite >= 3.54, which shipped with a regression for high cursor count queries
+# fixed in 3.55, held back until node applies upgrades
+FROM node:26.11.1 AS base
 
 # keep in sync with `packageManager` in `/package.json`
 RUN npm install --global pnpm@12.6.0
@@ -39,9 +41,11 @@ WORKDIR /repo/project/server
 
 COPY --from=schema-builder /repo/schema/out/schema.json src/
 COPY --from=schema-builder /repo/schema/out/typescript/schema.ts src/
-COPY --from=schema-builder /repo/schema/out/typescript/categories.ts src/
-COPY --from=schema-builder /repo/schema/out/categorized-integrations.json src/
-COPY --from=schema-builder /repo/schema/categorization/categories.json src/
+COPY --from=schema-builder /repo/schema/out/typescript/categories.ts src/data/
+COPY --from=schema-builder /repo/schema/out/categorized-integrations.json src/data/
+COPY --from=schema-builder /repo/schema/out/ha-categories.json src/data/
+COPY --from=schema-builder /repo/schema/out/matter-device-types.json src/data/
+COPY --from=schema-builder /repo/schema/categorization/categories.json src/data/
 
 # also generates queries
 RUN	make --file make/common.mk build
@@ -52,7 +56,7 @@ RUN	make --file make/dev.mk tool
 # was already verified by `pnpm fetch` / `--frozen-lockfile` earlier in this build
 RUN pnpm --filter server deploy --prod --offline --trust-lockfile /deployed/server
 
-FROM node:24
+FROM node:26.11.1
 
 WORKDIR /app
 

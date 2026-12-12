@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../schemas/trait-definition.json",
+  "type": "picker",
+  "resource": { "type": "none" },
+  "options": [
+    {
+      "id": "user-replaceable"
+    },
+    {
+      "id": "requires-disassembly"
+    },
+    {
+      "id": "not-replaceable"
+    }
+  ],
+  "pattern": {
+    "multiple": false
+  }
+}

@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "trait-definition.json",
+  "title": "trait definition",
+  "description": "format of `traits/<entity>/<trait>/definition.jsonc`, the trait's id being its directory name",
+  "type": "object",
+  "required": ["type"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "type": {
+      "enum": ["toggle", "number", "range", "text", "picker"]
+    }
+  },
+  "oneOf": [
+    { "$ref": "#/$defs/toggle" },
+    { "$ref": "#/$defs/number" },
+    { "$ref": "#/$defs/range" },
+    { "$ref": "#/$defs/text" },
+    { "$ref": "#/$defs/picker" }
+  ],
+  "$defs": {
+    "bounds": {
+      "description": "inclusive, either side open when absent",
+      "type": "object",
+      "properties": {
+        "min": { "type": "number" },
+        "max": { "type": "number" }
+      },
+      "additionalProperties": false
+    },
+    "unit": {
+      "description": "si symbol or common abbreviation, e.g. `mm`, `°C`, `%`",
+      "type": "string",
+      "minLength": 1
+    },
+    "toggle": {
+      "description": "boolean",
+      "type": "object",
+      "properties": {
+        "$schema": true,
+        "type": { "const": "toggle" }
+      },
+      "additionalProperties": false
+    },
+    "number": {
+      "description": "single number",
+      "type": "object",
+      "properties": {
+        "$schema": true,
+        "type": { "const": "number" },
+        "unit": { "$ref": "#/$defs/unit" },
+        "pattern": {
+          "type": "object",
+          "properties": {
+            "step": {
+              "description": "e.g. `1` for integers",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "bounds": { "$ref": "#/$defs/bounds" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "range": {
+      "description": "min / max pair, both within bounds",
+      "type": "object",
+      "properties": {
+        "$schema": true,
+        "type": { "const": "range" },
+        "unit": { "$ref": "#/$defs/unit" },
+        "pattern": {
+          "type": "object",
+          "properties": {
+            "bounds": { "$ref": "#/$defs/bounds" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "text": {
+      "description": "free text",
+      "type": "object",
+      "properties": {
+        "$schema": true,
+        "type": { "const": "text" },
+        "translated": {
+          "description": "values laid out per language, i.e. `<trait>/<language>.json`, `<language>` being a canonical bcp 47 tag",
+          "type": "boolean"
+        },
+        "pattern": {
+          "type": "object",
+          "properties": {
+            "multiline": { "type": "boolean" },
+            "regex": {
+              "description": "unanchored, see `kind`",
+              "type": "string",
+              "format": "regex"
+            },
+            "kind": {
+              "description": "`whole`: `regex` has to match the value as a whole",
+              "enum": ["whole"]
+            },
+            "length": {
+              "type": "object",
+              "properties": {
+                "min": { "type": "integer", "minimum": 0 },
+                "max": { "type": "integer", "minimum": 1 }
+              },
+              "additionalProperties": false
+            }
+          },
+          "dependentRequired": { "kind": ["regex"] },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "picker": {
+      "description": "one or more of static options, or of a resource",
+      "type": "object",
+      "required": ["resource"],
+      "properties": {
+        "$schema": true,
+        "type": { "const": "picker" },
+        "resource": {
+          "description": "what is picked from, determining how values are encoded: `none` static `options` (values), `internal` entities or traits living in the tree (links), `external` resources outside the tree picked by id (values)",
+          "oneOf": [
+            {
+              "type": "object",
+              "required": ["type"],
+              "properties": {
+                "type": { "const": "none" }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": ["type", "id"],
+              "properties": {
+                "type": { "const": "internal" },
+                "id": {
+                  "enum": ["entity-brand", "entity-device", "entity-category", "trait-device"]
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": ["type", "id"],
+              "properties": {
+                "type": { "const": "external" },
+                "id": {
+                  "enum": [
+                    "csa-vendor",
+                    "category-ha",
+                    "matter-device-type"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "options": {
+          "description": "titles are kept apart in `translations/<language>.json` under `options.<id>.title`, `<language>` being a canonical bcp 47 tag",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+([-_.][a-z0-9]+)*$"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "pattern": {
+          "type": "object",
+          "properties": {
+            "multiple": { "type": "boolean" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "if": {
+        "properties": {
+          "resource": { "properties": { "type": { "const": "none" } } }
+        }
+      },
+      "then": {
+        "required": ["options"]
+      },
+      "else": {
+        "not": { "required": ["options"] }
+      },
+      "additionalProperties": false
+    }
+  }
+}
