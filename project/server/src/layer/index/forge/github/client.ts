@@ -13,6 +13,10 @@ export type IndexForgeGitHubApp = NonNullable<
 	NonNullable<Config["index"]["github"]>["app"]
 >;
 
+export type IndexForgeGitHubOAuth = NonNullable<
+	NonNullable<Config["index"]["github"]>["oauth"]
+>;
+
 export class IndexGitHubRequestError extends Error {
 	constructor(
 		public path: string,
@@ -60,9 +64,19 @@ export const indexGitHubAppJwt = (
 	return `${unsigned}.${signature.toString("base64url")}`;
 };
 
-/** rest api of a single repository, as installation of the app when configured, unauthenticated otherwise */
+/**
+ * rest api of a single repository
+ *
+ * as installation of the github app when configured, as oauth app otherwise (client credentials, public repositories only, nothing to refresh)
+ *
+ * unauthenticated when both are absent
+ *
+ * https://docs.github.com/en/rest/authentication/authenticating-to-the-rest-api#using-basic-authentication
+ */
 export class IndexForgeGitHubClient {
 	private readonly app: Maybe<{ clientId: string; privateKey: KeyObject }>;
+	/** `authorization` header value of oauth app client credentials */
+	private readonly oauth: Maybe<string>;
 	private token: Maybe<{ value: string; expiresAt: number }> = null;
 	/** shared by requests while refreshing, checked and set without yielding so that only one refresh is in flight */
 	private refreshing: Maybe<Promise<{ value: string; expiresAt: number }>> =
@@ -71,7 +85,7 @@ export class IndexForgeGitHubClient {
 	constructor(
 		private readonly config: Pick<
 			NonNullable<Config["index"]["github"]>,
-			"owner" | "repository" | "app"
+			"owner" | "repository" | "app" | "oauth"
 		>,
 		private readonly fetch: IndexForgeGitHubFetch = (input, init) =>
 			globalThis.fetch(input, init),
@@ -83,8 +97,12 @@ export class IndexForgeGitHubClient {
 					privateKey: createPrivateKey(config.app.privateKey),
 				}
 			: null;
+		this.oauth = isSome(config.oauth)
+			? `Basic ${Buffer.from(`${config.oauth.clientId}:${config.oauth.clientSecret}`).toString("base64")}`
+			: null;
 	}
 
+	/** @param init.authorization `authorization` header value */
 	private async request<A, I>(
 		schema: Schema.Schema<A, I>,
 		path: string,
@@ -95,7 +113,7 @@ export class IndexForgeGitHubClient {
 			headers: {
 				...HEADERS,
 				...(typeof init.authorization === "string"
-					? { authorization: `Bearer ${init.authorization}` }
+					? { authorization: init.authorization }
 					: {}),
 				...(typeof init.body !== "undefined"
 					? { "content-type": "application/json" }
@@ -117,20 +135,20 @@ export class IndexForgeGitHubClient {
 		return Schema.decodeUnknownSync(schema)(await response.json());
 	}
 
-	/** installation access token, refreshed a minute ahead of expiry, `null` without an app */
+	/** `authorization` header value, installation access token refreshed a minute ahead of expiry, `null` when unauthenticated */
 	private async authorization(): Promise<Maybe<string>> {
 		const app = this.app;
 		if (isNone(app)) {
-			return null;
+			return this.oauth;
 		}
 
 		if (isSome(this.token) && this.token.expiresAt - 60_000 > this.now()) {
-			return this.token.value;
+			return `Bearer ${this.token.value}`;
 		}
 
 		if (isNone(this.refreshing)) {
 			this.refreshing = (async () => {
-				const jwt = indexGitHubAppJwt(app.clientId, app.privateKey, this.now());
+				const jwt = `Bearer ${indexGitHubAppJwt(app.clientId, app.privateKey, this.now())}`;
 				const installation = await this.request(
 					Installation,
 					`/repos/${this.repository}/installation`,
@@ -157,7 +175,7 @@ export class IndexForgeGitHubClient {
 			});
 		}
 
-		return (await this.refreshing).value;
+		return `Bearer ${(await this.refreshing).value}`;
 	}
 
 	private get repository(): string {
