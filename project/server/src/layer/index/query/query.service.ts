@@ -334,10 +334,18 @@ export class ServiceIndexQuery {
 			return titles;
 		};
 
-	/** latest commit of history and ledger height of dcl tables, absent until applied / synced */
-	async version(): Promise<{ history: Maybe<string>; dcl: Maybe<number> }> {
+	/** latest commit of history, ledger height of dcl tables and time devices were derived at, absent until applied / synced / derived */
+	async version(): Promise<{
+		history: Maybe<string>;
+		dcl: Maybe<number>;
+		derived: Maybe<number>;
+	}> {
 		const row = await this.db.run(getQueryVersion.bind.named({}));
-		return { history: row?.history ?? null, dcl: row?.dcl ?? null };
+		return {
+			history: row?.history ?? null,
+			dcl: row?.dcl ?? null,
+			derived: row?.derived ?? null,
+		};
 	}
 
 	/** definitions of a kind and trait, any when absent */

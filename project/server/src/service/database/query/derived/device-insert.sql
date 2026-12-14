@@ -505,3 +505,13 @@ select
     end
 from
     filtered_counted_normalized_device fcnd;
+
+-- name: InsertDerivedDeviceDerivation :exec
+-- written in the transaction deriving `derived_device`
+insert or replace into derived_device_derivation (
+    id,
+    derived_at
+) values (
+    1,
+    @derivedAt
+);
