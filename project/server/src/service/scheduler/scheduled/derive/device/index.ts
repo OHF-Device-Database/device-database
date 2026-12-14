@@ -31,7 +31,10 @@ import {
 	getDerivedDevices,
 	getDerivedDevicesFiltersCounted,
 } from "../../../../database/query/derived/device-get";
-import { insertDerivedDevices } from "../../../../database/query/derived/device-insert";
+import {
+	insertDerivedDeviceDerivation,
+	insertDerivedDevices,
+} from "../../../../database/query/derived/device-insert";
 import { SchedulerScheduledDeriveSubject } from "../subject";
 import { alias, literal, pattern } from "./rules";
 
@@ -297,6 +300,10 @@ export class SchedulerScheduledDeriveDevice
 						rulePatternModel: JSON.stringify(pattern.model),
 						ruleAliasManufacturer: JSON.stringify(alias.manufacturer),
 					}),
+				);
+				// along with what was derived, so that it never claims data it doesn't hold
+				await t.run(
+					insertDerivedDeviceDerivation.bind.named({ derivedAt: Date.now() }),
 				);
 			},
 			"RefreshDerivedDevices",

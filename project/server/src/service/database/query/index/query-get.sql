@@ -2146,7 +2146,8 @@ where
 -- name: GetQueryVersion :one
 -- column: history text
 -- column: dcl integer
--- what responses of the index are derived from, absent until history is applied / dcl is synced
+-- column: derived integer
+-- what responses of the index are derived from, absent until history is applied / dcl is synced / devices are derived
 select
     (
         select
@@ -2162,4 +2163,10 @@ select
             height
         from
             external_dcl_sync
-    ) dcl;
+    ) dcl,
+    (
+        select
+            derived_at
+        from
+            derived_device_derivation
+    ) derived;

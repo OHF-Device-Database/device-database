@@ -2,52 +2,55 @@ import { type TestContext, test } from "node:test";
 
 import { firstValueFrom, of } from "rxjs";
 
+import { etagMatches } from "../../etag.interceptor";
 import { executionContext } from "../../test";
-import {
-	InterceptorIndexQueryEtag,
-	indexQueryEtag,
-	indexQueryEtagMatches,
-} from "./etag.interceptor";
+import { InterceptorIndexQueryEtag, indexQueryEtag } from "./etag.interceptor";
 
 import type { ServiceIndexQuery } from "./query.service";
 
 const HISTORY = "5d41402abc4b2a76b9719d911017c592ae0f3a6c";
-const ETAG = `W/"${HISTORY}.42.dev"`;
+const ETAG = `W/"${HISTORY}.42.1765713600000.dev"`;
 
 test("index query etag", async (t: TestContext) => {
 	await t.test("is readable", (t: TestContext) => {
 		t.assert.strictEqual(
-			indexQueryEtag({ history: HISTORY, dcl: 42, build: "dev" }),
+			indexQueryEtag({
+				history: HISTORY,
+				dcl: 42,
+				derived: 1765713600000,
+				build: "dev",
+			}),
 			ETAG,
 		);
 		t.assert.strictEqual(
-			indexQueryEtag({ history: null, dcl: null, build: "dev" }),
-			'W/"none.none.dev"',
+			indexQueryEtag({ history: null, dcl: null, derived: null, build: "dev" }),
+			'W/"none.none.none.dev"',
 		);
 	});
 
 	await t.test("matches weakly", (t: TestContext) => {
-		t.assert.strictEqual(indexQueryEtagMatches(undefined, ETAG), false);
-		t.assert.strictEqual(indexQueryEtagMatches(ETAG, ETAG), true);
+		t.assert.strictEqual(etagMatches(undefined, ETAG), false);
+		t.assert.strictEqual(etagMatches(ETAG, ETAG), true);
 		t.assert.strictEqual(
-			indexQueryEtagMatches(`"${HISTORY}.42.dev"`, ETAG),
+			etagMatches(`"${HISTORY}.42.1765713600000.dev"`, ETAG),
 			true,
 			"strong",
 		);
+		t.assert.strictEqual(etagMatches(`W/"other", ${ETAG}`, ETAG), true, "list");
+		t.assert.strictEqual(etagMatches("*", ETAG), true);
 		t.assert.strictEqual(
-			indexQueryEtagMatches(`W/"other", ${ETAG}`, ETAG),
-			true,
-			"list",
-		);
-		t.assert.strictEqual(indexQueryEtagMatches("*", ETAG), true);
-		t.assert.strictEqual(
-			indexQueryEtagMatches(`W/"${HISTORY}.43.dev"`, ETAG),
+			etagMatches(`W/"${HISTORY}.42.1765713600001.dev"`, ETAG),
 			false,
+			"derived anew",
 		);
 	});
 
 	const interceptor = new InterceptorIndexQueryEtag({
-		version: async () => ({ history: HISTORY, dcl: 42 }),
+		version: async () => ({
+			history: HISTORY,
+			dcl: 42,
+			derived: 1765713600000,
+		}),
 	} as unknown as ServiceIndexQuery);
 
 	const intercepted = async (
