@@ -16,6 +16,7 @@ const config = {
 	repository: "repository",
 	branch: "main",
 	app: null,
+	oauth: null,
 	callback: { secret: "secret" },
 };
 
@@ -80,6 +81,33 @@ test("index forge github", async (t: TestContext) => {
 	});
 
 	await t.test(
+		"authenticates as oauth app through client credentials",
+		async (t: TestContext) => {
+			const github = fake({ "/git/ref/heads/main": { object: { sha: "a" } } });
+			const forge = new IndexForgeGitHub(
+				{
+					...config,
+					oauth: { clientId: "Ov23.client", clientSecret: "secret" },
+				},
+				github.fetch,
+			);
+
+			await forge.head();
+			await forge.head();
+			// basic authentication on every request, nothing exchanged
+			t.assert.deepStrictEqual(github.requests, [
+				"/git/ref/heads/main",
+				"/git/ref/heads/main",
+			]);
+			const basic = `Basic ${Buffer.from("Ov23.client:secret").toString("base64")}`;
+			t.assert.deepStrictEqual(
+				github.headers.map(({ authorization }) => authorization),
+				[basic, basic],
+			);
+		},
+	);
+
+	await t.test(
 		"authenticates as installation of the app",
 		async (t: TestContext) => {
 			const { privateKey, publicKey } = generateKeyPairSync("rsa", {
@@ -101,8 +129,13 @@ test("index forge github", async (t: TestContext) => {
 				},
 				"/git/ref/heads/main": { object: { sha: "a" } },
 			});
+			// github app taking precedence over an oauth app
 			const client = new IndexForgeGitHubClient(
-				{ ...config, app },
+				{
+					...config,
+					app,
+					oauth: { clientId: "Ov23.client", clientSecret: "secret" },
+				},
 				github.fetch,
 				() => now,
 			);

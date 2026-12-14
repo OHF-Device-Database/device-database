@@ -64,6 +64,10 @@ await seeding(database, migrationDirectory, async (db) => {
 					clientId: env.string(required("CLIENT_ID")),
 					privateKey: env.buffer(required("PRIVATE_KEY")),
 				})),
+				oauth: env.unite("INDEX_GITHUB_OAUTH", (env) => ({
+					clientId: env.string(required("CLIENT_ID")),
+					clientSecret: env.string(required("CLIENT_SECRET")),
+				})),
 				callback: { secret: "" },
 			},
 			paced((input, init) => globalThis.fetch(input, init), {

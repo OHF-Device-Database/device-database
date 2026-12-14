@@ -262,19 +262,22 @@ definition types, `$schema` omitted from the examples:
 
 ## github
 
-the repository is read through installation of a github app, pushes reach the server through a webhook
+the repository is read through installation of a github app (or as oauth app), pushes reach the server through a webhook
 
 ```sh
 INDEX_GITHUB_OWNER='<owner>'
 INDEX_GITHUB_REPOSITORY='<repository>'
-INDEX_GITHUB_BRANCH='main'                 # optional, default `main`
-INDEX_GITHUB_CALLBACK_SECRET='<secret>'    # webhook secret
-INDEX_GITHUB_APP_CLIENT_ID='<client id>'   # optional along with the private key
-INDEX_GITHUB_APP_PRIVATE_KEY='<base64>'    # base64 encoded pem
+INDEX_GITHUB_BRANCH='main'                    # optional, default `main`
+INDEX_GITHUB_CALLBACK_SECRET='<secret>'       # webhook secret
+INDEX_GITHUB_APP_CLIENT_ID='<client id>'      # optional along with the private key
+INDEX_GITHUB_APP_PRIVATE_KEY='<base64>'       # base64 encoded pem
+INDEX_GITHUB_OAUTH_CLIENT_ID='<client id>'    # optional along with the client secret
+INDEX_GITHUB_OAUTH_CLIENT_SECRET='<secret>'
 ```
 
-- `INDEX_GITHUB_*` are set together (`INDEX_GITHUB_APP_*` together among themselves), or none of them, in which case the index isn't synced and the webhook answers `500`
-- without `INDEX_GITHUB_APP_*`, requests are unauthenticated and heavily rate-limited (60 per hour)
+- explicitly required `INDEX_GITHUB_*` variables need to be set, otherwise the index isn't synced and the webhook answers `500`
+- `INDEX_GITHUB_APP_*` takes precedence over `INDEX_GITHUB_OAUTH_*`
+- without either, requests are unauthenticated and heavily rate-limited (60 per hour)
 
 ### app
 
@@ -301,6 +304,15 @@ requests authenticate with an installation access token, created through a json 
 
 - `404` looking up the installation → the app isn't installed on the repository
 - `401` → client id and private key don't match
+
+### oauth app
+
+alternative to a github app, requests carry the oauth app's client credentials
+
+1. create: _settings → developer settings → oauth apps → new oauth app_, homepage and callback url are required but unused
+2. credentials, on the app's page
+   - _client id_ → `INDEX_GITHUB_OAUTH_CLIENT_ID`
+   - _generate a new client secret_ → `INDEX_GITHUB_OAUTH_CLIENT_SECRET`
 
 ### webhook
 
@@ -347,7 +359,7 @@ INDEX_GITHUB_APP_PRIVATE_KEY="$(base64 < '<app>.private-key.pem')" \
 ```
 
 - optional: `--branch` (default `main`), `--interval` milliseconds between requests (default `1000`)
-- authenticated as installation of the github app when `INDEX_GITHUB_APP_*` is set (private key base64 encoded, as the server reads it), heavily rate-limited unauthenticated requests otherwise
+- authenticated as installation of the github app when `INDEX_GITHUB_APP_*` is set (private key base64 encoded, as the server reads it), as oauth app when `INDEX_GITHUB_OAUTH_*` is, heavily rate-limited unauthenticated requests otherwise
 - requests are serialized and spaced out, rate limits are waited out (`x-ratelimit-reset`, `retry-after`, exponential backoff otherwise)
 - rerunning against an existing database resumes from its latest indexed commit
 - commits are applied at once at the end of a run, an interrupted run loses its progress

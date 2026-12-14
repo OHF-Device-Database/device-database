@@ -124,6 +124,11 @@ export const config = () => {
 					/** pem encoded private key */
 					privateKey: env.buffer(required("PRIVATE_KEY")),
 				})),
+				/** used in place of github app when not configured */
+				oauth: env.unite("OAUTH", (env) => ({
+					clientId: env.string(required("CLIENT_ID")),
+					clientSecret: env.string(required("CLIENT_SECRET")),
+				})),
 				callback: {
 					/** webhook secret */
 					secret: env.string(required("CALLBACK_SECRET")),
