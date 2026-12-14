@@ -1,4 +1,4 @@
-import { Controller, Inject } from "@nestjs/common";
+import { Controller, Inject, UseInterceptors } from "@nestjs/common";
 import { Schema } from "effect";
 
 import integrations from "../../../../data/categorized-integrations.json";
@@ -6,7 +6,6 @@ import { logger as parentLogger } from "../../../../logger";
 import {
 	DeviceCategoryIdValue,
 	DeviceConnectivityValue,
-	type SchedulerScheduledDeriveDeviceDeviceMono,
 } from "../../../../service/scheduler/scheduled/derive/device";
 import { floor, Integer } from "../../../../type/codec/integer";
 import { Uuid } from "../../../../type/codec/uuid";
@@ -14,7 +13,11 @@ import { isNone, isSome } from "../../../../type/maybe";
 import { RequestPath } from "../../../http";
 import { ServiceIngress } from "../../../ingress/ingress.service";
 import { Route } from "../../../route";
-import { ServiceSchedulerScheduledDeriveDevice } from "./device.service";
+import {
+	type SchedulerScheduledDeriveDeviceIndexed,
+	ServiceSchedulerScheduledDeriveDeviceIndexed,
+} from "./device-indexed.service";
+import { InterceptorSchedulerScheduledDeriveDeviceEtag } from "./etag.interceptor";
 
 type Integration = keyof typeof integrations;
 
@@ -106,16 +109,18 @@ const ParametersDimensions = Schema.Struct({
 type ParametersDimensions = typeof ParametersDimensions.Type;
 
 @Controller()
+@UseInterceptors(InterceptorSchedulerScheduledDeriveDeviceEtag)
 export class ControllerSchedulerScheduledDeriveDevice {
 	constructor(
-		@Inject(ServiceSchedulerScheduledDeriveDevice)
-		private readonly service: ServiceSchedulerScheduledDeriveDevice,
+		// stopgap until these endpoints are retired: values of index counterparts in place of derived ones
+		@Inject(ServiceSchedulerScheduledDeriveDeviceIndexed)
+		private readonly service: ServiceSchedulerScheduledDeriveDeviceIndexed,
 		@Inject(ServiceIngress)
 		private readonly ingress: ServiceIngress,
 	) {}
 
 	private static map(
-		d: Omit<SchedulerScheduledDeriveDeviceDeviceMono, "duplicates">,
+		d: Omit<SchedulerScheduledDeriveDeviceIndexed, "duplicates">,
 	) {
 		const integration = Object.keys(integrations).includes(d.integration)
 			? integrations[d.integration as Integration]
@@ -293,8 +298,9 @@ export class ControllerSchedulerScheduledDeriveDevice {
 			contentType: "application/json",
 			headers: {
 				"access-control-allow-origin": "*",
-				"access-control-expose-headers": "content-range, link",
-				"cache-control": "max-age=1800",
+				"access-control-expose-headers": "content-range, link, etag",
+				// `etag` set by `InterceptorSchedulerScheduledDeriveDeviceEtag`, revalidated through it before reuse
+				"cache-control": "no-cache",
 				...paginated.headers,
 			},
 		} as const;
@@ -355,7 +361,7 @@ export class ControllerSchedulerScheduledDeriveDevice {
 				},
 			},
 			headers: {
-				"cache-control": "max-age=1800",
+				"cache-control": "no-cache",
 			},
 		} as const;
 	}
@@ -407,7 +413,7 @@ export class ControllerSchedulerScheduledDeriveDevice {
 			body: mapped,
 			contentType: "application/json",
 			headers: {
-				"cache-control": "max-age=1800",
+				"cache-control": "no-cache",
 				...paginated.headers,
 			},
 		} as const;
@@ -489,7 +495,8 @@ export class ControllerSchedulerScheduledDeriveDevice {
 			contentType: "application/json",
 			headers: {
 				"access-control-allow-origin": "*",
-				"cache-control": "max-age=1800",
+				"access-control-expose-headers": "etag",
+				"cache-control": "no-cache",
 			},
 		} as const;
 	}
