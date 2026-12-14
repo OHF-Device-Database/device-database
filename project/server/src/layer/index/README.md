@@ -345,7 +345,7 @@ recent deliveries and their responses are listed on the webhook's page, deliveri
 
 ## seeding
 
-walking a repository from scratch through github's rest api, or the dcl ledger through an observer node, requires too many requests to do on demand. an index is therefore seeded offline, the sqlite database itself being the seed. both sources can be seeded into the same database.
+walking a repository from scratch through github's rest api, or the dcl ledger through an observer node, requires too many requests to do on demand. an index is therefore seeded offline into a database domain. both sources can be seeded into the same domain, which is laid out when absent and resumed from when present.
 
 ### github
 
@@ -353,7 +353,7 @@ walking a repository from scratch through github's rest api, or the dcl ledger t
 INDEX_GITHUB_APP_CLIENT_ID='<client id>' \
 INDEX_GITHUB_APP_PRIVATE_KEY="$(base64 < '<app>.private-key.pem')" \
 ./tool.sh index-seed-github \
-  --database '<path>/index.db' \
+  --domain '<path>/index' \
   --owner '<owner>' \
   --repository '<repository>'
 ```
@@ -370,7 +370,7 @@ as github, walking a clone on the filesystem through the `git` binary instead, c
 
 ```sh
 ./tool.sh index-seed-git \
-  --database '<path>/index.db' \
+  --domain '<path>/index' \
   --repository '<clone>'
 ```
 
@@ -379,7 +379,7 @@ as github, walking a clone on the filesystem through the `git` binary instead, c
 ### dcl
 
 ```sh
-./tool.sh index-seed-dcl --database '<path>/index.db'
+./tool.sh index-seed-dcl --domain '<path>/index'
 ```
 
 - optional: `--url` rest endpoint of a node (default public mainnet node `https://on.dcl.csa-iot.org`), `--interval` milliseconds between requests (default `500`)
@@ -390,8 +390,8 @@ as github, walking a clone on the filesystem through the `git` binary instead, c
 
 ### placing
 
-- with the server stopped, place the database at `<DATABASE_DOMAIN_INDEX_PATH>/initial/db` before first start, the domain lays out `current -> initial` around it
-- when `current` already points at a generation, replace the `db` within it instead, and remove stale `db-wal` / `db-shm`
+- with the server stopped, seed into `<DATABASE_DOMAIN_INDEX_PATH>` directly, or replace it with a seeded domain
+- `<domain>/current/db` is left self-contained (checkpointed, without `db-wal`), placed alone at `<DATABASE_DOMAIN_INDEX_PATH>/initial/db` before first start the domain lays out `current -> initial` around it
 
 ### availability
 
@@ -418,7 +418,7 @@ derived devices are mapped onto the structure above, to be contributed to the re
   --output '<directory>'
 ```
 
-- optional: `--index` index database, `--include-indexed` also exports what is indexed already
+- optional: `--index` index database (e.g. `<domain>/current/db` of a seeded domain), `--include-indexed` also exports what is indexed already
 - devices present in the index (as read by `fromIndex`, i.e. carrying at least one trait with a well-formed definition) are left out (without an index nothing counts as indexed)
 - derived device identifiers are stable, used as device identifiers as is
 - trait definitions and categories are seeded from `export/seed` (`traits/`, `entities/categories/`), traits present in `head_trait_definition` are left out

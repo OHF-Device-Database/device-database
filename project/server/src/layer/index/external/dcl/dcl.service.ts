@@ -21,6 +21,7 @@ import {
 	insertExternalDclVendor,
 } from "../../../../service/database/query/index/external-dcl-insert";
 import { isNone, isSome, type Maybe } from "../../../../type/maybe";
+import { exclusively } from "../../../../utility/exclusively";
 import { DatabaseIndex } from "../../../database/database.module";
 import {
 	IndexExternalDclClient,
@@ -227,65 +228,70 @@ export class ServiceIndexExternalDcl {
 		const { latest, height, replace, entries } =
 			pulled[IndexExternalDclPulledSealedSymbol];
 
-		const applied = await this.db.begin("w", async (t) => {
-			const current = await t.run(getExternalDclSync.bind.anonymous([]));
-			if ((current?.height ?? null) !== latest) {
-				return false;
-			}
-
-			if (replace) {
-				await t.run(deleteExternalDclVendorAll.bind.anonymous([]));
-				await t.run(deleteExternalDclModelAll.bind.anonymous([]));
-				await t.run(deleteExternalDclModelVersionAll.bind.anonymous([]));
-				await t.run(deleteExternalDclComplianceAll.bind.anonymous([]));
-			}
-
-			for (const { key, value } of entries) {
-				const json = JSON.stringify(value);
-				switch (key.kind) {
-					case "vendor":
-						await t.run(
-							isNone(value)
-								? deleteExternalDclVendor.bind.named({
-										vid: key.vendorID,
-									})
-								: insertExternalDclVendor.bind.named({ value: json }),
-						);
-						break;
-					case "model":
-						if (isNone(value)) {
-							await t.run(deleteExternalDclModel.bind.named(key));
-							await t.run(deleteExternalDclModelVersionByModel.bind.named(key));
-						} else {
-							await t.run(insertExternalDclModel.bind.named({ value: json }));
-						}
-						break;
-					case "model-version":
-						await t.run(
-							isNone(value)
-								? deleteExternalDclModelVersion.bind.named(key)
-								: insertExternalDclModelVersion.bind.named({ value: json }),
-						);
-						break;
-					case "compliance":
-						await t.run(
-							isNone(value)
-								? deleteExternalDclCompliance.bind.named(key)
-								: insertExternalDclCompliance.bind.named({ value: json }),
-						);
-						break;
+		// the index swaps in copies, writes landing while it copies or before it swaps would be lost
+		const applied = await exclusively(this.db, () =>
+			this.db.begin("w", async (t) => {
+				const current = await t.run(getExternalDclSync.bind.anonymous([]));
+				if ((current?.height ?? null) !== latest) {
+					return false;
 				}
-			}
 
-			await t.run(
-				insertExternalDclSync.bind.named({
-					height,
-					syncedAt: Math.floor(Date.now() / 1000),
-				}),
-			);
+				if (replace) {
+					await t.run(deleteExternalDclVendorAll.bind.anonymous([]));
+					await t.run(deleteExternalDclModelAll.bind.anonymous([]));
+					await t.run(deleteExternalDclModelVersionAll.bind.anonymous([]));
+					await t.run(deleteExternalDclComplianceAll.bind.anonymous([]));
+				}
 
-			return true;
-		});
+				for (const { key, value } of entries) {
+					const json = JSON.stringify(value);
+					switch (key.kind) {
+						case "vendor":
+							await t.run(
+								isNone(value)
+									? deleteExternalDclVendor.bind.named({
+											vid: key.vendorID,
+										})
+									: insertExternalDclVendor.bind.named({ value: json }),
+							);
+							break;
+						case "model":
+							if (isNone(value)) {
+								await t.run(deleteExternalDclModel.bind.named(key));
+								await t.run(
+									deleteExternalDclModelVersionByModel.bind.named(key),
+								);
+							} else {
+								await t.run(insertExternalDclModel.bind.named({ value: json }));
+							}
+							break;
+						case "model-version":
+							await t.run(
+								isNone(value)
+									? deleteExternalDclModelVersion.bind.named(key)
+									: insertExternalDclModelVersion.bind.named({ value: json }),
+							);
+							break;
+						case "compliance":
+							await t.run(
+								isNone(value)
+									? deleteExternalDclCompliance.bind.named(key)
+									: insertExternalDclCompliance.bind.named({ value: json }),
+							);
+							break;
+					}
+				}
+
+				await t.run(
+					insertExternalDclSync.bind.named({
+						height,
+						syncedAt: Math.floor(Date.now() / 1000),
+					}),
+				);
+
+				return true;
+			}),
+		);
 
 		if (!applied) {
 			logger.info(`ledger index changed since pulling <${height}>, skipped`, {

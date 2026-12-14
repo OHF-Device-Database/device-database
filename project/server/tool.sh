@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # builds tools, then runs one of them with the provided parameters
-#   ./tool.sh index-seed-git --repository <clone> --database <index.db>
+#   ./tool.sh index-seed-git --repository <clone> --domain <index domain>
 
 set -eu
 
