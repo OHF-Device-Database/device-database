@@ -214,9 +214,18 @@ paths:
                 const: "*"
             cache-control:
               required: true
+              description: "`no-cache` where revalidated through `etag`, `max-age=1800` otherwise"
               schema:
                 type: string
-                const: "max-age=1800"
+                enum:
+                  - "max-age=1800"
+                  - no-cache
+            etag:
+              required: false
+              description: "`<derivation time>.<index history commit>.<build>`"
+              schema:
+                type: string
+              example: 'W/"1765713600000.5d41402abc4b2a76b9719d911017c592ae0f3a6c.cd4efe1fbbae"'
           content:
             application/json:
               schema:
@@ -247,6 +256,24 @@ paths:
                       $ref: "filter.yaml#/FilterDimensionCategory"
                   connectivity:
                     $ref: "filter.yaml#/FilterDimensionConnectivity"
+        "304":
+          description: "unchanged since the entity tag sent as `if-none-match`"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            etag:
+              required: true
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
 
   /api/unstable/derived/devices:
     get:
@@ -315,7 +342,9 @@ paths:
               required: true
               schema:
                 type: string
-                const: content-range, link
+                enum:
+                  - content-range, link
+                  - content-range, link, etag
             access-control-allow-origin:
               required: true
               schema:
@@ -327,15 +356,42 @@ paths:
               $ref: "snippet.yaml#/SnippetPaginationContentRange"
             cache-control:
               required: true
+              description: "`no-cache` where revalidated through `etag`, `max-age=1800` otherwise"
               schema:
                 type: string
-                const: "max-age=1800"
+                enum:
+                  - "max-age=1800"
+                  - no-cache
+            etag:
+              required: false
+              description: "`<derivation time>.<index history commit>.<build>`"
+              schema:
+                type: string
+              example: 'W/"1765713600000.5d41402abc4b2a76b9719d911017c592ae0f3a6c.cd4efe1fbbae"'
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: "derived/device.yaml#/DerivedDevicePolyCountedDeduplicated"
+        "304":
+          description: "unchanged since the entity tag sent as `if-none-match`"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            etag:
+              required: true
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
 
   /api/unstable/derived/devices/{id}:
     get:
@@ -352,13 +408,40 @@ paths:
           headers:
             cache-control:
               required: true
+              description: "`no-cache` where revalidated through `etag`, `max-age=1800` otherwise"
               schema:
                 type: string
-                const: "max-age=1800"
+                enum:
+                  - "max-age=1800"
+                  - no-cache
+            etag:
+              required: false
+              description: "`<derivation time>.<index history commit>.<build>`"
+              schema:
+                type: string
+              example: 'W/"1765713600000.5d41402abc4b2a76b9719d911017c592ae0f3a6c.cd4efe1fbbae"'
           content:
             application/json:
               schema:
                 $ref: "derived/device.yaml#/DerivedDeviceMonoCountedDeduplicated"
+        "304":
+          description: "unchanged since the entity tag sent as `if-none-match`"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            etag:
+              required: true
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
         "404":
           description: "device not found"
           content:
@@ -396,15 +479,42 @@ paths:
               $ref: "snippet.yaml#/SnippetPaginationContentRange"
             cache-control:
               required: true
+              description: "`no-cache` where revalidated through `etag`, `max-age=1800` otherwise"
               schema:
                 type: string
-                const: "max-age=1800"
+                enum:
+                  - "max-age=1800"
+                  - no-cache
+            etag:
+              required: false
+              description: "`<derivation time>.<index history commit>.<build>`"
+              schema:
+                type: string
+              example: 'W/"1765713600000.5d41402abc4b2a76b9719d911017c592ae0f3a6c.cd4efe1fbbae"'
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: "derived/device.yaml#/DerivedDevicePolyCounted"
+        "304":
+          description: "unchanged since the entity tag sent as `if-none-match`"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            etag:
+              required: true
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
         "404":
           description: "device not found"
           content:

@@ -9,6 +9,8 @@ DerivedDeviceCategorySource:
   enum:
     - integration-manual
     - integration-inferred
+    # `v1-categories` of the device's index counterpart
+    - index
 DerivedDeviceCategory:
   type: object
   required:
@@ -41,6 +43,7 @@ DerivedDeviceMono:
             domain:
               type: string
         manufacturer:
+          description: name of the brand linked by `v1-brand` of the device's index counterpart, as reported otherwise
           type: string
         connectivity:
           $ref: "#/DerivedDeviceConnectivity"

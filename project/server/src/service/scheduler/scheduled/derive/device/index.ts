@@ -82,7 +82,7 @@ type QueryMonoDevice = {
 	id: Uuid;
 };
 
-type QueryPolyDevice = {
+export type QueryPolyDevice = {
 	term?: string | undefined;
 	canonical?: Set<Uuid> | boolean | undefined;
 	include?:
@@ -115,7 +115,7 @@ const DeviceModelCodec = Schema.Union(
 		modelId: Schema.String,
 	}),
 );
-const DeviceCodec = Schema.extend(
+export const DeviceCodec = Schema.extend(
 	Schema.Struct({
 		id: Uuid,
 		integration: Schema.String,
@@ -166,7 +166,7 @@ type FiltersCategories = Partial<
 	>
 >;
 
-type Filters = {
+export type Filters = {
 	manufacturers: { name: string; count: number }[];
 	categories: FiltersCategories;
 	connectivity: Partial<Record<DeviceConnectivityValue, { count: number }>>;
@@ -239,8 +239,10 @@ const categoryAncestors: Map<DeviceCategoryIdValue, DeviceCategoryIdValue[]> =
 }
 
 /** category identifier → all descendant identifiers */
-const categoryDescendants: Map<DeviceCategoryIdValue, DeviceCategoryIdValue[]> =
-	new Map();
+export const categoryDescendants: Map<
+	DeviceCategoryIdValue,
+	DeviceCategoryIdValue[]
+> = new Map();
 {
 	const walk = (
 		children: Partial<Record<DeviceCategoryIdValue, CategoryNode>>,
@@ -265,6 +267,36 @@ const categoryDescendants: Map<DeviceCategoryIdValue, DeviceCategoryIdValue[]> =
 	};
 	walk(categories, []);
 }
+
+/** counts nested along the category hierarchy, ancestors summing up their descendants */
+export const categoryTree = (
+	counted: ReadonlyMap<DeviceCategoryIdValue, number>,
+): FiltersCategories => {
+	const tree: FiltersCategories = {};
+	for (const [id, count] of counted) {
+		// top-level categories don't have ancestors
+		const path = [...(categoryAncestors.get(id) ?? []), id];
+
+		let pointer = tree;
+		for (const id of path) {
+			const found = pointer[id];
+			if (typeof found === "undefined") {
+				pointer[id] = {
+					// biome-ignore lint/style/noNonNullAssertion: all categories have names
+					name: categoryNames.get(id)!,
+					count,
+					children: {},
+				};
+
+				pointer = pointer[id].children;
+			} else {
+				found.count += count;
+				pointer = found.children;
+			}
+		}
+	}
+	return tree;
+};
 
 export const ISchedulerScheduledDeriveDevice =
 	createType<ISchedulerScheduledDeriveDevice>(
@@ -582,53 +614,13 @@ export class SchedulerScheduledDeriveDevice
 			}
 		}
 
-		type Category = {
-			name: string;
-			count: number;
-			children: Partial<Record<DeviceCategoryIdValue, Category>>;
-		};
-		const categories: Partial<Record<DeviceCategoryIdValue, Category>> = {};
-		{
-			const extend = (id: DeviceCategoryIdValue, count: number) => {
-				// top-level categories don't have ancestors
-				let path = categoryAncestors.get(id);
-				if (typeof path === "undefined") {
-					path = [id];
-				} else {
-					path = [...path, id];
-				}
-
-				let pointer = categories;
-				for (const id of path) {
-					const found = pointer[id];
-					if (typeof found === "undefined") {
-						pointer[id] = {
-							// biome-ignore lint/style/noNonNullAssertion: all categories have names
-							name: categoryNames.get(id)!,
-							count,
-							children: {},
-						};
-
-						pointer = pointer[id].children;
-					} else {
-						found.count += count;
-						pointer = found.children;
-					}
-				}
-			};
-
-			for (const [id, count] of countedCategory) {
-				extend(id, count);
-			}
-		}
-
 		return {
 			manufacturers: [
 				...countedManufacturer
 					.entries()
 					.map(([name, count]) => ({ name, count })),
 			].sort((a, b) => b.count - a.count),
-			categories,
+			categories: categoryTree(countedCategory),
 			connectivity: Object.fromEntries(
 				countedConnectivity
 					.entries()
