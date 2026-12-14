@@ -47,6 +47,7 @@ import {
 	insertHistoryChangeTraitTranslation,
 } from "../../service/database/query/index/history-insert";
 import { isNone, isSome, type Maybe } from "../../type/maybe";
+import { exclusively } from "../../utility/exclusively";
 import { formatNs } from "../../utility/format";
 import { DatabaseIndex } from "../database/database.module";
 import { IndexForge, memoize } from "./forge/base";
@@ -61,7 +62,7 @@ import {
 	traitOf,
 } from "./locate";
 
-import type { IDatabase } from "../../service/database";
+import type { IDatabase, IDatabaseSwappable } from "../../service/database";
 import type { IndexForgeCommit, IndexForgeEntry } from "./forge/base";
 
 const logger = parentLogger.child({ label: "index" });
@@ -872,7 +873,7 @@ export class ServiceIndex implements OnApplicationBootstrap {
 	}> = null;
 
 	constructor(
-		@Inject(DatabaseIndex) private readonly db: IDatabase<"index">,
+		@Inject(DatabaseIndex) private readonly db: IDatabaseSwappable<"index">,
 		/** unconfigured → nothing to index */
 		@Inject(IndexForge) private readonly forge: Maybe<IndexForge>,
 	) {}
@@ -1164,90 +1165,103 @@ export class ServiceIndex implements OnApplicationBootstrap {
 		const { latest, head, base, rewritten, commits } =
 			pulled[IndexPulledSealedSymbol];
 
-		const applied = await this.db.begin("w", async (t) => {
-			const current = await t.run(getHistoryLatest.bind.anonymous([]));
-			if (current?.hash !== latest?.hash) {
-				return false;
-			}
-
-			const writing = hrtime.bigint();
-
-			// head is derived from history in its entirety
-			// cleared upfront, as it references history about to be discarded
-			for (const query of Object.values(headDelete)) {
-				await t.run(query.bind.anonymous([]));
-			}
-
-			if (rewritten) {
-				await t.run(
-					deleteHistorySucceeding.bind.named({
-						sequence: base?.sequence ?? 0,
-					}),
-				);
-			}
-
-			let sequence = base?.sequence ?? 0;
-			for (const commit of commits) {
-				sequence += 1;
-
-				await t.run(
-					insertHistory.bind.named({
-						hash: commit.hash,
-						sequence,
-						createdAt: commit.createdAt,
-					}),
-				);
-
-				for (const trait of commit.traits) {
-					const row = {
-						id: randomUUID(),
-						historyHash: commit.hash,
-						entityKind: trait.kind,
-						trait: trait.trait,
-						change: JSON.stringify(trait.change),
-						author: commit.author,
-					};
-					await t.run(
-						isSome(trait.language)
-							? insertHistoryChangeTraitTranslation.bind.named({
-									...row,
-									language: trait.language,
-								})
-							: insertHistoryChangeTraitDefinition.bind.named(row),
-					);
+		const act = (db: IDatabase<"index">) =>
+			db.begin("w", async (t) => {
+				const current = await t.run(getHistoryLatest.bind.anonymous([]));
+				if (current?.hash !== latest?.hash) {
+					return false;
 				}
 
-				for (const change of commit.changes) {
+				const writing = hrtime.bigint();
+
+				// head is derived from history in its entirety
+				// cleared upfront, as it references history about to be discarded
+				for (const query of Object.values(headDelete)) {
+					await t.run(query.bind.anonymous([]));
+				}
+
+				if (rewritten) {
 					await t.run(
-						insertHistoryChangeEntity.bind.named({
-							id: randomUUID(),
-							historyHash: commit.hash,
-							entityKind: change.kind,
-							entityId: change.id,
-							trait: change.trait,
-							language: change.language,
-							change: JSON.stringify(change.change),
-							author: commit.author,
-							source: JSON.stringify(change.source),
+						deleteHistorySucceeding.bind.named({
+							sequence: base?.sequence ?? 0,
 						}),
 					);
 				}
-			}
-			logger.debug(
-				`wrote <${commits.length}> commits to history in ${since(writing)}s, rebuilding head`,
-				{ count: commits.length },
-			);
 
-			const rebuilding = hrtime.bigint();
-			for (const query of [
-				insertHeadTraitDefinition,
-				insertHeadTraitTranslation,
-				...HEAD_ENTITY_INSERTS,
-			]) {
-				await t.run(query.bind.anonymous([]));
-			}
-			logger.debug(`rebuilt head in ${since(rebuilding)}s`);
+				let sequence = base?.sequence ?? 0;
+				for (const commit of commits) {
+					sequence += 1;
 
+					await t.run(
+						insertHistory.bind.named({
+							hash: commit.hash,
+							sequence,
+							createdAt: commit.createdAt,
+						}),
+					);
+
+					for (const trait of commit.traits) {
+						const row = {
+							id: randomUUID(),
+							historyHash: commit.hash,
+							entityKind: trait.kind,
+							trait: trait.trait,
+							change: JSON.stringify(trait.change),
+							author: commit.author,
+						};
+						await t.run(
+							isSome(trait.language)
+								? insertHistoryChangeTraitTranslation.bind.named({
+										...row,
+										language: trait.language,
+									})
+								: insertHistoryChangeTraitDefinition.bind.named(row),
+						);
+					}
+
+					for (const change of commit.changes) {
+						await t.run(
+							insertHistoryChangeEntity.bind.named({
+								id: randomUUID(),
+								historyHash: commit.hash,
+								entityKind: change.kind,
+								entityId: change.id,
+								trait: change.trait,
+								language: change.language,
+								change: JSON.stringify(change.change),
+								author: commit.author,
+								source: JSON.stringify(change.source),
+							}),
+						);
+					}
+				}
+				logger.debug(
+					`wrote <${commits.length}> commits to history in ${since(writing)}s, rebuilding head`,
+					{ count: commits.length },
+				);
+
+				const rebuilding = hrtime.bigint();
+				for (const query of [
+					insertHeadTraitDefinition,
+					insertHeadTraitTranslation,
+					...HEAD_ENTITY_INSERTS,
+				]) {
+					await t.run(query.bind.anonymous([]));
+				}
+				logger.debug(`rebuilt head in ${since(rebuilding)}s`);
+
+				return true;
+			});
+
+		// copying requires the database not to be written to, writes landing between copying and swapping would be lost
+		const applied = await exclusively(this.db, async () => {
+			// discarded unless swapped in
+			await using generation = await this.db.copy();
+			await generation.spawn();
+			if (!(await act(generation))) {
+				return false;
+			}
+			await this.db.swap(generation);
 			return true;
 		});
 

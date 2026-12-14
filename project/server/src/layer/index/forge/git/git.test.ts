@@ -6,7 +6,7 @@ import { type TestContext, test } from "node:test";
 import { promisify } from "node:util";
 
 import { logger } from "../../../../logger";
-import { testDatabase } from "../../../../service/database/utility";
+import { testDatabaseSwappable } from "../../../../service/database/utility";
 import { ServiceIndex } from "../../index.service";
 import { shard } from "../../locate";
 import { IndexForgeGit, IndexForgeGitObjectMissingError } from "./git";
@@ -157,10 +157,11 @@ test("index forge git", { skip: !available }, async (t: TestContext) => {
 	});
 
 	await t.test("builds history", async (t: TestContext) => {
-		await using db = await testDatabase("index", {
+		await using databases = await testDatabaseSwappable("index", {
 			derived: true,
 			index: true,
 		});
+		const db = databases.index;
 		await using forge = new IndexForgeGit({ directory, branch: "main" });
 		await new ServiceIndex(db, forge).sync();
 

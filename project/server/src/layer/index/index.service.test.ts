@@ -1,8 +1,10 @@
 import { createHash } from "node:crypto";
+import { readdir } from "node:fs/promises";
+import { join } from "node:path";
 import { type TestContext, test } from "node:test";
 
 import { logger } from "../../logger";
-import { testDatabase } from "../../service/database/utility";
+import { testDatabaseSwappable } from "../../service/database/utility";
 import { changes } from "./forge/base";
 import { advance, encoding, restore, ServiceIndex } from "./index.service";
 import { shard } from "./locate";
@@ -248,10 +250,11 @@ const rows = (db: IDatabase<"index">, sql: string) =>
 
 test("index", async (t: TestContext) => {
 	await t.test("walks history into head", async (t: TestContext) => {
-		await using db = await testDatabase("index", {
+		await using databases = await testDatabaseSwappable("index", {
 			derived: true,
 			index: true,
 		});
+		const db = databases.index;
 		const forge = new FakeForge();
 		const service = new ServiceIndex(db, forge);
 
@@ -466,10 +469,11 @@ test("index", async (t: TestContext) => {
 	await t.test(
 		"rebuilds history rewritten by force push",
 		async (t: TestContext) => {
-			await using db = await testDatabase("index", {
+			await using databases = await testDatabaseSwappable("index", {
 				derived: true,
 				index: true,
 			});
+			const db = databases.index;
 			const forge = new FakeForge();
 			const service = new ServiceIndex(db, forge);
 
@@ -577,10 +581,11 @@ test("index", async (t: TestContext) => {
 	await t.test(
 		"reads values according to trait definitions",
 		async (t: TestContext) => {
-			await using db = await testDatabase("index", {
+			await using databases = await testDatabaseSwappable("index", {
 				derived: true,
 				index: true,
 			});
+			const db = databases.index;
 			const forge = new FakeForge();
 			const service = new ServiceIndex(db, forge);
 
@@ -691,10 +696,11 @@ test("index", async (t: TestContext) => {
 	);
 
 	await t.test("stores trait translations", async (t: TestContext) => {
-		await using db = await testDatabase("index", {
+		await using databases = await testDatabaseSwappable("index", {
 			derived: true,
 			index: true,
 		});
+		const db = databases.index;
 		const forge = new FakeForge();
 		const service = new ServiceIndex(db, forge);
 
@@ -807,10 +813,11 @@ test("index", async (t: TestContext) => {
 	await t.test(
 		"reads `.jsonc` definitions, `.json` other files",
 		async (t: TestContext) => {
-			await using db = await testDatabase("index", {
+			await using databases = await testDatabaseSwappable("index", {
 				derived: true,
 				index: true,
 			});
+			const db = databases.index;
 			const forge = new FakeForge();
 			const service = new ServiceIndex(db, forge);
 
@@ -1132,10 +1139,11 @@ test("index", async (t: TestContext) => {
 	});
 
 	await t.test("is available once seeded", async (t: TestContext) => {
-		await using db = await testDatabase("index", {
+		await using databases = await testDatabaseSwappable("index", {
 			derived: true,
 			index: true,
 		});
+		const db = databases.index;
 		const forge = new FakeForge();
 		const service = new ServiceIndex(db, forge);
 
@@ -1147,11 +1155,64 @@ test("index", async (t: TestContext) => {
 		t.assert.strictEqual(await service.available(), true);
 	});
 
+	await t.test(
+		"writes swappable databases through a copy swapped in",
+		async (t: TestContext) => {
+			await using databases = await testDatabaseSwappable("index", {
+				derived: true,
+				index: true,
+			});
+			const { index: db } = databases;
+			const forge = new FakeForge();
+			const service = new ServiceIndex(db, forge);
+			const generations = async () =>
+				(await readdir(join(db.domains.get("main")?.root ?? "", "generation")))
+					.length;
+
+			const initially = db.raw.location();
+			forge.commit({ hash: "a", files: initial });
+			await service.sync();
+
+			t.assert.notStrictEqual(db.raw.location(), initially);
+			t.assert.deepStrictEqual(rows(db, "select hash, sequence from history"), [
+				{ hash: "a", sequence: 1 },
+			]);
+			t.assert.ok(
+				Number(rows(db, "select count(*) count from head_entity")[0]?.count) >
+					0,
+			);
+			// replaced generation discarded
+			t.assert.strictEqual(await generations(), 1);
+
+			// stale pulls write nothing, their copy discarded
+			forge.commit({
+				hash: "b",
+				parent: "a",
+				files: {
+					...initial,
+					[`${shard("devices", device)}/name.json`]: value("Cooler 2"),
+				},
+			});
+			const pulled = await service.pull(await service.latest());
+			t.assert.ok(pulled !== null);
+			t.assert.strictEqual(await service.apply(pulled), true);
+			const applied = db.raw.location();
+			t.assert.strictEqual(await service.apply(pulled), false);
+			t.assert.strictEqual(db.raw.location(), applied);
+			t.assert.strictEqual(await generations(), 1);
+			t.assert.deepStrictEqual(rows(db, "select hash, sequence from history"), [
+				{ hash: "a", sequence: 1 },
+				{ hash: "b", sequence: 2 },
+			]);
+		},
+	);
+
 	await t.test("skips stale pulls", async (t: TestContext) => {
-		await using db = await testDatabase("index", {
+		await using databases = await testDatabaseSwappable("index", {
 			derived: true,
 			index: true,
 		});
+		const db = databases.index;
 		const forge = new FakeForge();
 		const service = new ServiceIndex(db, forge);
 
@@ -1169,10 +1230,11 @@ test("index", async (t: TestContext) => {
 	});
 
 	await t.test("skips without forge", async (t: TestContext) => {
-		await using db = await testDatabase("index", {
+		await using databases = await testDatabaseSwappable("index", {
 			derived: true,
 			index: true,
 		});
+		const db = databases.index;
 		const service = new ServiceIndex(db, null);
 
 		t.assert.strictEqual(await service.pull(await service.latest()), null);
@@ -1185,10 +1247,11 @@ test("index", async (t: TestContext) => {
 	await t.test(
 		"logs the outcome of requested syncs",
 		async (t: TestContext) => {
-			await using db = await testDatabase("index", {
+			await using databases = await testDatabaseSwappable("index", {
 				derived: true,
 				index: true,
 			});
+			const db = databases.index;
 
 			// child loggers write through the root logger
 			const written = t.mock.method(logger, "write", () => true);

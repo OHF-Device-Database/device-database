@@ -220,14 +220,25 @@ export const testDatabaseSwappable = async <
 	const shouldMigrate = (name: DatabaseName): boolean =>
 		typeof migrate === "boolean"
 			? migrate
-			: (migrate as Record<DatabaseName, boolean>)[name];
+			: (migrate as Partial<Record<DatabaseName, boolean>>)[name] === true;
 
-	// a connection attaches through the domain of what it attaches, which has to be laid out first
+	// ordered attachment prerequisites
+	const ordered: (DatabaseName | undefined)[] = [];
+	const visit = (name: DatabaseName) => {
+		for (const attached of databaseAttached[name]) {
+			visit(attached);
+		}
+		if (!ordered.includes(name)) {
+			ordered.push(name);
+		}
+	};
+	if (typeof name === "undefined") {
+		ordered.push(undefined);
+	} else {
+		visit(name as DatabaseName);
+	}
 	const domains = new Map<DatabaseName | undefined, DatabaseDomain>(
-		(typeof name === "undefined"
-			? [undefined]
-			: [...databaseAttached[name as DatabaseName], name]
-		).map((name) => [
+		ordered.map((name) => [
 			name,
 			new DatabaseDomain(join(directory, name ?? unnamed)),
 		]),

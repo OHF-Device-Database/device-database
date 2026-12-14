@@ -12,7 +12,7 @@ const options = {
 	owner: { type: "string" },
 	repository: { type: "string" },
 	branch: { type: "string", default: "main" },
-	database: { type: "string" },
+	domain: { type: "string" },
 	// milliseconds between requests
 	interval: { type: "string", default: "1000" },
 	"migration-directory": {
@@ -26,7 +26,7 @@ const {
 		owner,
 		repository,
 		branch,
-		database,
+		domain,
 		interval,
 		"migration-directory": migrationDirectory,
 	},
@@ -40,9 +40,9 @@ if (typeof repository === "undefined") {
 	console.error("required parameter '--repository' missing (repository name)");
 	process.exit(1);
 }
-if (typeof database === "undefined") {
+if (typeof domain === "undefined") {
 	console.error(
-		"required parameter '--database' missing (location of index database, resumed from when present)",
+		"required parameter '--domain' missing (directory of the index database domain, laid out when absent, resumed from when present)",
 	);
 	process.exit(1);
 }
@@ -51,7 +51,7 @@ if (!/^\d+$/.test(interval)) {
 	process.exit(1);
 }
 
-await seeding(database, migrationDirectory, async (db) => {
+await seeding(domain, migrationDirectory, async (db) => {
 	await new ServiceIndex(
 		db,
 		new IndexForgeGitHub(

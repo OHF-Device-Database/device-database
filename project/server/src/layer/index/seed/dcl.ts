@@ -10,7 +10,7 @@ import { seeding } from "./utility";
 const options = {
 	// rest endpoint of a ledger node
 	url: { type: "string", default: "https://on.dcl.csa-iot.org" },
-	database: { type: "string" },
+	domain: { type: "string" },
 	// milliseconds between requests
 	interval: { type: "string", default: "500" },
 	"migration-directory": {
@@ -20,17 +20,12 @@ const options = {
 } as const;
 
 const {
-	values: {
-		url,
-		database,
-		interval,
-		"migration-directory": migrationDirectory,
-	},
+	values: { url, domain, interval, "migration-directory": migrationDirectory },
 } = parseArgs({ options });
 
-if (typeof database === "undefined") {
+if (typeof domain === "undefined") {
 	console.error(
-		"required parameter '--database' missing (location of index database, updated from its ledger height when present)",
+		"required parameter '--domain' missing (directory of the index database domain, laid out when absent, updated from its ledger height when present)",
 	);
 	process.exit(1);
 }
@@ -39,7 +34,7 @@ if (!/^\d+$/.test(interval)) {
 	process.exit(1);
 }
 
-await seeding(database, migrationDirectory, async (db) => {
+await seeding(domain, migrationDirectory, async (db) => {
 	const service = new ServiceIndexExternalDcl(
 		db,
 		new IndexExternalDclClient(

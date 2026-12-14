@@ -12,7 +12,7 @@ import { seeding } from "./utility";
 const options = {
 	repository: { type: "string" },
 	branch: { type: "string", default: "main" },
-	database: { type: "string" },
+	domain: { type: "string" },
 	"migration-directory": {
 		type: "string",
 		default: "src/service/database/migration/index",
@@ -23,7 +23,7 @@ const {
 	values: {
 		repository,
 		branch,
-		database,
+		domain,
 		"migration-directory": migrationDirectory,
 	},
 } = parseArgs({ options });
@@ -34,14 +34,14 @@ if (typeof repository === "undefined") {
 	);
 	process.exit(1);
 }
-if (typeof database === "undefined") {
+if (typeof domain === "undefined") {
 	console.error(
-		"required parameter '--database' missing (location of index database, resumed from when present)",
+		"required parameter '--domain' missing (directory of the index database domain, laid out when absent, resumed from when present)",
 	);
 	process.exit(1);
 }
 
-await seeding(database, migrationDirectory, async (db) => {
+await seeding(domain, migrationDirectory, async (db) => {
 	await using forge = new IndexForgeGit({
 		directory: resolve(repository),
 		branch,

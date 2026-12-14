@@ -6,34 +6,39 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
 import { logger } from "../../../logger";
-import { Database, type IDatabase } from "../../../service/database";
-import { bake } from "../../../service/database/base";
+import {
+	DatabaseSwappable,
+	type IDatabaseSwappable,
+} from "../../../service/database";
+import { DatabaseDomain } from "../../../service/database/domain";
 import { DatabaseMigrate } from "../../../service/database/migrate";
 
 /**
- * opens the index database at `location`, migrated, for the duration of `fn`
+ * opens the index database of the domain at `root`, laid out when absent, migrated, for the duration of `fn`
  *
- * leaves a single self-contained file behind, i.e. without wal
+ * leaves the current generation self-contained, i.e. without wal
  */
 export const seeding = async (
-	location: string,
+	root: string,
 	migrationDirectory: string,
-	fn: (db: IDatabase<"index">) => Promise<void>,
+	fn: (db: IDatabaseSwappable<"index">) => Promise<void>,
 ): Promise<void> => {
 	// progress is logged at debug
 	logger.level = "debug";
+
+	const domain = new DatabaseDomain(root);
+	// discards interrupted runs that were never swapped in
+	for (const orphaned of await domain.orphaned()) {
+		await DatabaseDomain.discard(orphaned);
+	}
 
 	// index attaches derived, which it doesn't depend on
 	const temporary = await mkdtemp(
 		join(tmpdir(), "device-database-index-seed-"),
 	);
 	try {
-		new DatabaseSync(join(temporary, "derived.db")).close();
-		const db = new Database("index", bake({ location }), {
-			derived: bake({
-				location: join(temporary, "derived.db"),
-				readOnly: true,
-			}),
+		const db = new DatabaseSwappable("index", domain, {
+			derived: new DatabaseDomain(temporary, true),
 		});
 
 		{
@@ -57,12 +62,12 @@ export const seeding = async (
 			db.raw.close();
 
 			// checkpoints and removes the wal
-			const raw = new DatabaseSync(location);
+			const raw = new DatabaseSync(join(root, "current", "db"));
 			raw.exec("pragma journal_mode = delete");
 			raw.close();
 		}
 
-		console.log(`seeded <${location}>`);
+		console.log(`seeded <${root}>`);
 	} finally {
 		await rm(temporary, { recursive: true, force: true });
 	}
