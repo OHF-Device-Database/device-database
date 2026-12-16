@@ -44,7 +44,7 @@ export NODE_OPTIONS ?= "--disable-warning=ExperimentalWarning"
 start: build
 	@ \
 		SIGNING_VOUCHER=$(shell $(call secret,voucher,signing-key)) \
-		node --enable-source-maps $(SERVER_OUT_MAIN_NEST)
+		node --enable-source-maps $(SERVER_OUT_MAIN)
 
 start-nest: start
 
@@ -52,7 +52,7 @@ repl: build
 	@ \
 		SIGNING_VOUCHER=$(shell $(call secret,voucher,signing-key)) \
 		SCHEDULER_ENABLE='false' \
-		node --enable-source-maps $(SERVER_OUT_REPL_NEST)
+		node --enable-source-maps $(SERVER_OUT_REPL)
 
 repl-nest: repl
 

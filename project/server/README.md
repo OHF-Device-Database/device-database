@@ -10,7 +10,7 @@
 
 - web framework: [`nest`](https://nestjs.com/) on [`express`](https://expressjs.com/) (`@nestjs/platform-express`)
 
-  replaced [`hono`](https://hono.dev). entrypoint is `src/entrypoint-nest.ts`, root module `src/layer/app.module.ts`, repl through `make repl`
+  replaced [`hono`](https://hono.dev). entrypoint is `src/entrypoint.ts`, root module `src/layer/app.module.ts`, repl through `make repl`
 
   routes are declared through `@Route` (`src/layer/route.ts`), which type-checks handlers against openapi `paths` (`src/schema.ts`). request / response codecs are [`effect`](https://effect.website/) schemas applied by interceptors, not nest pipes or `class-validator`
 
