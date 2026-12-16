@@ -1,4 +1,3 @@
-import { createType, inject } from "@lppedd/di-wise-neo";
 import { Schema } from "effect";
 import { isLeft } from "effect/Either";
 import { parseJson } from "effect/Schema";
@@ -20,11 +19,7 @@ import { DateFromUnixTime } from "../../../../../type/codec/date";
 import { floor, Integer } from "../../../../../type/codec/integer";
 import { Uuid } from "../../../../../type/codec/uuid";
 import { isNone, isSome, type Maybe } from "../../../../../type/maybe";
-import {
-	counted,
-	type IDatabase,
-	IDatabaseDerived,
-} from "../../../../database";
+import { counted, type IDatabase } from "../../../../database";
 import { deleteDerivedDevices } from "../../../../database/query/derived/device-delete";
 import {
 	getDerivedDevice,
@@ -298,11 +293,6 @@ export const categoryTree = (
 	return tree;
 };
 
-export const ISchedulerScheduledDeriveDevice =
-	createType<ISchedulerScheduledDeriveDevice>(
-		"ISchedulerScheduledDeriveDevice",
-	);
-
 export class SchedulerScheduledDeriveDevice
 	implements
 		SchedulerScheduled<typeof SchedulerScheduledDeriveDevice>,
@@ -316,7 +306,7 @@ export class SchedulerScheduledDeriveDevice
 		hour: "0",
 	} as const;
 
-	constructor(private db: IDatabase<"derived"> = inject(IDatabaseDerived)) {}
+	constructor(private db: IDatabase<"derived">) {}
 
 	async run(): Promise<void> {
 		await this.db.begin(

@@ -1,11 +1,9 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-import { createType, inject } from "@lppedd/di-wise-neo";
 import { differenceInSeconds } from "date-fns";
 import { Schema } from "effect";
 import { isLeft } from "effect/Either";
 
-import { ConfigProvider } from "../../config";
 import { DateFromUnixTime } from "../../type/codec/date";
 
 const VoucherSymbol = Symbol("Voucher");
@@ -114,14 +112,8 @@ export interface IVoucher {
 		| DeserializeResultErrorMalformed;
 }
 
-export const IVoucher = createType<IVoucher>("IVoucher");
-
 export class Voucher implements IVoucher {
-	constructor(
-		private signingKey: string = inject(ConfigProvider)(
-			(c) => c.signing.voucher,
-		),
-	) {}
+	constructor(private signingKey: string) {}
 
 	static peek<Role extends string, Payload extends Record<string, unknown>>(
 		sealed: SealedVoucher<Role, Payload>,

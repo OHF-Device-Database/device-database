@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
-import { cpSync, realpathSync } from "node:fs";
+
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve } from "node:path";
 
-import esbuild, { type Plugin } from "esbuild";
+import esbuild from "esbuild";
 
 import { externalDependencies, OUT_DIR } from "./base.ts";
 import { formatNs } from "../src/utility/format.ts";
@@ -16,24 +16,6 @@ const END = "\x1b[0m";
 const BUILD_HASH_PLACEHOLDER = "__build_hash";
 const BUILD_HASH_LENGTH = BUILD_HASH_PLACEHOLDER.length;
 
-export const copyPlugin = (
-  source: string,
-  destination: string,
-): Plugin => ({
-  name: "copy-static",
-  setup(build) {
-    build.onEnd(() => {
-      const outDirectory = build.initialOptions.outdir!;
-
-      const from = source;
-      const to = join(outDirectory, destination);
-
-      const fromDereferenced = realpathSync(from);
-
-      cpSync(fromDereferenced, to, { recursive: true, dereference: true });
-    });
-  },
-});
 
 (async () => {
   console.log(`[${BLUE}server${END}] building...`);
@@ -44,10 +26,10 @@ export const copyPlugin = (
 
   const result = await esbuild.build({
     entryPoints: [
-      { out: "main", in: "src/entrypoint.ts" },
+
       { out: "main-nest", in: "src/entrypoint-nest.ts" },
       { out: "worker-database", in: "src/service/database/worker.ts" },
-      { out: "repl", in: "src/repl.ts" },
+
       { out: "repl-nest", in: "src/repl-nest.ts" }
     ],
     platform: "node",
@@ -59,8 +41,7 @@ export const copyPlugin = (
     outdir: outDirectory,
     outExtension: { ".js": ".mjs" },
     define: { BUILD_HASH: JSON.stringify(BUILD_HASH_PLACEHOLDER) },
-    write: false,
-    plugins: [copyPlugin("src/web/resource", "resource")]
+    write: false
   });
 
   const hasher = createHash("sha256");

@@ -1,10 +1,8 @@
-import { inject } from "@lppedd/di-wise-neo";
-
-import { IDatabaseDerived } from "../../../database";
 import { deleteDerivedMetaEntityStats } from "../../../database/query/derived/meta-delete";
 import { getDerivedMetaEntityStats } from "../../../database/query/derived/meta-get";
-import { IIntrospection } from "../../../introspect";
 
+import type { IDatabase } from "../../../database";
+import type { IIntrospection } from "../../../introspect";
 import type { SchedulerScheduled } from "../../base";
 
 export class SchedulerScheduledDeriveMetaEntityStat
@@ -18,8 +16,8 @@ export class SchedulerScheduledDeriveMetaEntityStat
 	} as const;
 
 	constructor(
-		private db = inject(IDatabaseDerived),
-		introspection: IIntrospection = inject(IIntrospection),
+		private db: IDatabase<"derived">,
+		introspection: IIntrospection,
 	) {
 		introspection.metric.gauge(
 			{

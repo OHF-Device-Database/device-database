@@ -1,11 +1,9 @@
-import { inject } from "@lppedd/di-wise-neo";
-
-import { IDatabaseDerived } from "../../../database";
 import { deleteDerivedSubmissions } from "../../../database/query/derived/submission-delete";
 import { getDerivedSubmissions } from "../../../database/query/derived/submission-get";
 import { insertDerivedSubmission } from "../../../database/query/derived/submission-insert";
-import { IIntrospection } from "../../../introspect";
 
+import type { IDatabase } from "../../../database";
+import type { IIntrospection } from "../../../introspect";
 import type { SchedulerScheduled } from "../../base";
 
 export class SchedulerScheduledDeriveSubmissionFaulty
@@ -16,8 +14,8 @@ export class SchedulerScheduledDeriveSubmissionFaulty
 	static readonly prerequisites = [];
 
 	constructor(
-		private db = inject(IDatabaseDerived),
-		introspection: IIntrospection = inject(IIntrospection),
+		private db: IDatabase<"derived">,
+		introspection: IIntrospection,
 	) {
 		introspection.metric.gauge(
 			{

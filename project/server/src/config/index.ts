@@ -1,4 +1,3 @@
-import { createType } from "@lppedd/di-wise-neo";
 import { Schema } from "effect/index";
 
 import { floor } from "../type/codec/integer";
@@ -149,15 +148,5 @@ export const config = () => {
 	} as const;
 };
 
-type Config = ReturnType<typeof config>;
-
-type ConfigProvider = <T>(fn: (config: Config) => T) => T;
-
-export const ConfigProvider = createType<ConfigProvider>("ConfigProvider");
-export const configProvider =
-	<C extends () => unknown>(
-		config: C,
-	): (<T>(fn: (config: ReturnType<C>) => T) => T) =>
-	<T>(fn: (config: ReturnType<C>) => T) =>
-		fn(config() as ReturnType<C>);
+export type Config = ReturnType<typeof config>;
 /* node:coverage enable */

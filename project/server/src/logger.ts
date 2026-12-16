@@ -2,9 +2,6 @@ import { stringify } from "safe-stable-stringify";
 import * as winston from "winston";
 import { createLogger, format, transports } from "winston";
 
-import { MiddlewareRequestStorageDomain } from "./api/middleware/request-storage";
-import { requestStorage } from "./utility/request-storage";
-
 // logger configuration needs no test coverage
 /* node:coverage disable */
 export const logLevels = {
@@ -28,21 +25,12 @@ winston.addColors(logLevels.colors);
 // https://no-color.org/ (https://web.archive.org/web/20260616201813/https://no-color.org/)
 const noColor = "NO_COLOR" in process.env;
 
-const requestId = () =>
-	requestStorage
-		.getStore()
-		?.scope<string>(MiddlewareRequestStorageDomain)
-		?.get();
-
 const formatPretty = format.combine(
 	...(noColor ? [] : [format.colorize()]),
 	format.printf(({ level, message, label, ...rest }) => {
 		// `JSON.stringify` can't deal with `BigInt`
 		// https://github.com/winstonjs/logform/blob/fdc37d1592d9911d7c34f4bb1bca9eb70476995a/simple.js#L18
-		const stringifiedRest = stringify({
-			...rest,
-			request: rest.request ?? requestId(),
-		});
+		const stringifiedRest = stringify(rest);
 
 		// biome-ignore lint/style/useTemplate: slightly faster
 		const prefix = label ? label + "/" : "";
@@ -59,7 +47,7 @@ const formatJson = format.combine(
 				level,
 				...(label ? { label } : {}),
 				message,
-				request: rest.request ?? requestId(),
+				request: rest.request,
 				...rest,
 			})!,
 	),

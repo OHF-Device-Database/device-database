@@ -1,20 +1,17 @@
-import { createType, inject } from "@lppedd/di-wise-neo";
-
 import { logger as parentLogger } from "../../../logger";
 import { isNone, isSome } from "../../../type/maybe";
-import { injectOrStub } from "../../../utility/dependency-injection";
 import race from "../../../utility/race-as-promised";
-import {
-	IIntrospection,
-	type IntrospectionMetricCounter,
-} from "../../introspect";
 import { StubIntrospection } from "../../introspect/stub";
 import { type ISuspendable, Suspendable } from "../../suspendable";
 import { Voucher } from "../../voucher";
-import { ISnapshot, Snapshot, type SnapshotHandleAttachable } from "..";
-import { ISnapshotDeferTarget } from "./base";
+import { type ISnapshot, Snapshot, type SnapshotHandleAttachable } from "..";
 
+import type {
+	IIntrospection,
+	IntrospectionMetricCounter,
+} from "../../introspect";
 import type { SnapshotRequestTransformOut } from "../stream";
+import type { ISnapshotDeferTarget } from "./base";
 
 type SnapshotDeferIngestIngestStep = "idle" | "acted";
 
@@ -25,10 +22,6 @@ type ConsumeResult = {
 export interface ISnapshotDeferIngest extends ISuspendable {
 	ingest(): AsyncIterable<SnapshotDeferIngestIngestStep>;
 }
-
-export const ISnapshotDeferIngest = createType<ISnapshotDeferIngest>(
-	"ISnapshotDeferIngest",
-);
 
 const logger = parentLogger.child({
 	label: "snapshot-defer-ingest",
@@ -49,16 +42,9 @@ export class SnapshotDeferIngest
 	private acting = false;
 
 	constructor(
-		private snapshot = inject(ISnapshot),
-		// di-wise-neo's optional() only works when there is an injection context
-		private snapshotDeferTarget = injectOrStub(
-			ISnapshotDeferTarget,
-			() => undefined,
-		),
-		introspection: IIntrospection = injectOrStub(
-			IIntrospection,
-			() => new StubIntrospection(),
-		),
+		private snapshot: ISnapshot,
+		private snapshotDeferTarget?: ISnapshotDeferTarget | undefined,
+		introspection: IIntrospection = new StubIntrospection(),
 	) {
 		super();
 
