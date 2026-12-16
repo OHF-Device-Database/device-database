@@ -1,5 +1,3 @@
-import { createType } from "@lppedd/di-wise-neo";
-
 import { ceil, floor, type Integer } from "../../type/codec/integer";
 
 import type { Uuid } from "../../type/codec/uuid";
@@ -41,8 +39,6 @@ export interface IIngress {
 		};
 	};
 }
-
-export const IIngress = createType<IIngress>("IIngress");
 
 export class Ingress implements IIngress {
 	constructor(private external: { authority: string; secure: boolean }) {}

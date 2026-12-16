@@ -10,20 +10,19 @@ import {
 	S3,
 } from "@aws-sdk/client-s3";
 import { Upload } from "@aws-sdk/lib-storage";
-import { inject } from "@lppedd/di-wise-neo";
 import { Schema } from "effect/index";
 
-import { ConfigProvider } from "../../../config";
 import { logger as parentLogger } from "../../../logger";
 import { isNone, type Maybe } from "../../../type/maybe";
 import { LineSplitTransform } from "../../../utility/line-split-transform";
 import { Voucher } from "../../voucher";
-import { ISnapshot, Snapshot, type SnapshotVoucher } from "..";
+import { type ISnapshot, Snapshot, type SnapshotVoucher } from "..";
 import {
 	type SnapshotRequestTransform,
 	SnapshotRequestTransformOut,
 } from "../stream";
 
+import type { Config } from "../../../config";
 import type { Uuid } from "../../../type/codec/uuid";
 import type {
 	ISnapshotDeferTarget,
@@ -140,17 +139,13 @@ export class SnapshotDeferTargetObjectStore implements ISnapshotDeferTarget {
 	private targets: { s3: S3; bucket: string }[];
 
 	constructor(
-		private snapshot = inject(ISnapshot),
-		targets = inject(ConfigProvider)((c) => {
-			const scoped = c.snapshot.defer.objectStore;
-
-			if (scoped.length === 0) {
-				throw new SnapshotDeferTargetObjectStoreTooFewTargetsError();
-			}
-
-			return scoped;
-		}),
+		private snapshot: ISnapshot,
+		targets: Config["snapshot"]["defer"]["objectStore"],
 	) {
+		if (targets.length === 0) {
+			throw new SnapshotDeferTargetObjectStoreTooFewTargetsError();
+		}
+
 		this.targets = targets.map((target) => ({
 			s3: new S3({
 				credentials: {

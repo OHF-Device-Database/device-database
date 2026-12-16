@@ -18,8 +18,8 @@ queries in `project/server/src/service/database/query` are turned into typed que
 
    no environment variables are required for development, all variables are documented in [`project/server/src/config/index.ts`](https://github.com/OHF-Device-Database/device-database/blob/main/project/server/src/config/index.ts)
 
-   when a client is served from another origin (e.g. when doing [frontend](https://github.com/OHF-Device-Database/frontend) development) set `SECURE=false`  
-   this disarms cors, so consider it a reminder that the running configuration is _not_ secure
+   `SECURE=false` exposes introspection (`/metrics`) without a bearer token  
+   consider it a reminder that the running configuration is _not_ secure
 
 ### container
 
@@ -31,8 +31,8 @@ queries in `project/server/src/service/database/query` are turned into typed que
 - adding an endpoint
   1. add your endpoint definition to the OpenAPI schema (`schema/spec/main.yaml`)
   2. build the schema (`make --directory schema`)
-  3. write a handler for your endpoint and prime it (`project/server/src/api/endpoint`)
-  4. import / use your endpoint (`project/server/src/api/index.ts`)
+  3. write a controller method for your endpoint using `@Route` (`project/server/src/layer/route.ts`), and register the controller in a module (`project/server/src/layer/<feature>/<feature>.module.ts`)
+  4. import the module in `project/server/src/layer/app.module.ts`
 
 - writing a database migration
   1. create a new migration file (`make --directory project/server migration-new`)

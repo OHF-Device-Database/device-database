@@ -1,17 +1,14 @@
 import { createHash } from "node:crypto";
 
-import { createType, inject } from "@lppedd/di-wise-neo";
 import { addSeconds } from "date-fns";
 import { Schema } from "effect";
 import { isLeft } from "effect/Either";
 
-import { ConfigProvider } from "../../config";
 import { logger as parentLogger } from "../../logger";
 import { floor, Integer } from "../../type/codec/integer";
 import { Uuid, uuid } from "../../type/codec/uuid";
 import { isNone, isSome, type Maybe } from "../../type/maybe";
 import { cyclicNodes } from "../../utility/cyclic-dfs";
-import { type DatabaseTransaction, IDatabaseStaging } from "../database";
 import {
 	deleteAttributionSubmission,
 	deleteSnapshot,
@@ -54,10 +51,11 @@ import {
 	upsertDevicePermutation,
 	upsertEntity,
 } from "../database/query/staging/snapshot-insert";
-import { IIntrospection } from "../introspect";
-import { IVoucher, type SealedVoucher, Voucher } from "../voucher";
+import { type IVoucher, type SealedVoucher, Voucher } from "../voucher";
 
-import type { IDatabase } from "../database";
+import type { Config } from "../../config";
+import type { DatabaseTransaction, IDatabase } from "../database";
+import type { IIntrospection } from "../introspect";
 import type { SnapshotRequestTransformHash } from "./stream";
 
 const logger = parentLogger.child({ label: "snapshot" });
@@ -424,20 +422,17 @@ export class SnapshotMalformedIdentifierError extends Error {
 	}
 }
 
-export const ISnapshot = createType<ISnapshot>("ISnapshot");
-
 export class Snapshot implements ISnapshot {
 	constructor(
-		private database: IDatabase<"staging"> = inject(IDatabaseStaging),
-		introspection: IIntrospection = inject(IIntrospection),
-		private voucher_ = inject(IVoucher),
-		private configuration = inject(ConfigProvider)((c) => ({
-			voucher: {
-				expectedAfter: c.snapshot.voucher.expectedAfter,
-				ttl: c.snapshot.voucher.ttl,
-				minSeq: c.snapshot.voucher.minSeq,
-			},
-		})),
+		private database: IDatabase<"staging">,
+		introspection: IIntrospection,
+		private voucher_: IVoucher,
+		private configuration: {
+			voucher: Pick<
+				Config["snapshot"]["voucher"],
+				"expectedAfter" | "ttl" | "minSeq"
+			>;
+		},
 	) {
 		introspection.metric.gauge(
 			{

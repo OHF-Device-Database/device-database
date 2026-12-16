@@ -1,6 +1,6 @@
 include make/common.mk
 
-.PHONY: start repl start-container test test-coverage migration-new migration-diff migration-lint lint tool service-object-store
+.PHONY: start start-nest repl repl-nest start-container test test-coverage migration-new migration-diff migration-lint lint tool service-object-store
 
 EPHEMERAL_DIR := .ephemeral
 
@@ -40,28 +40,21 @@ export SNAPSHOT_DEFER_OBJECT_STORE_ENDPOINT ?= http://127.0.0.1:$(SNAPSHOT_DEFER
 secret = node --experimental-strip-types script/secret.ts --name '$(1)' --kind '$(2)'
 
 export NODE_OPTIONS ?= "--disable-warning=ExperimentalWarning"
-NODE_ENTRYPOINT ?= default
 
 start: build
 	@ \
 		SIGNING_VOUCHER=$(shell $(call secret,voucher,signing-key)) \
-		node --enable-source-maps $(SERVER_OUT_MAIN)
-
-start-nest: build
-	@ \
-		SIGNING_VOUCHER=$(shell $(call secret,voucher,signing-key)) \
 		node --enable-source-maps $(SERVER_OUT_MAIN_NEST)
+
+start-nest: start
 
 repl: build
 	@ \
 		SIGNING_VOUCHER=$(shell $(call secret,voucher,signing-key)) \
-		node --enable-source-maps --import='./$(SERVER_OUT_REPL)' $(NODE_ARGS) $(SCRIPT) $(SCRIPT_ARGS)
-
-repl-nest: build
-	@ \
-		SIGNING_VOUCHER=$(shell $(call secret,voucher,signing-key)) \
 		SCHEDULER_ENABLE='false' \
 		node --enable-source-maps $(SERVER_OUT_REPL_NEST)
+
+repl-nest: repl
 
 start-container:
 	@:$(call check_defined, EXTERNAL_AUTHORITY)
@@ -74,7 +67,6 @@ start-container:
 		-e DATABASE_DOMAIN_INDEX_PATH='$(CONTAINER_DATABASE_DOMAIN_INDEX)' \
 		-e INITIALLY_CONCURRENT='true' \
 		-e NODE_OPTIONS='$(NODE_OPTIONS)' \
-		-e NODE_ENTRYPOINT='$(NODE_ENTRYPOINT)' \
 		-e EXTERNAL_AUTHORITY='$(EXTERNAL_AUTHORITY)' \
 		-e SIGNING_VOUCHER='$(shell $(call secret,voucher,signing-key))' \
 		-e SNAPSHOT_DEFER_OBJECT_STORE_BUCKET='none' \

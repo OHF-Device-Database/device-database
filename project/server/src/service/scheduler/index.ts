@@ -1,14 +1,12 @@
 import { hrtime } from "node:process";
 
-import { createType } from "@lppedd/di-wise-neo";
 import { type CronExpression, CronExpressionParser } from "cron-parser";
 
 import { logger as parentLogger } from "../../logger";
 import { isSome, type Maybe } from "../../type/maybe";
-import { injectOrStub } from "../../utility/dependency-injection";
-import { IIntrospection } from "../introspect";
 import { StubIntrospection } from "../introspect/stub";
 
+import type { IIntrospection } from "../introspect";
 import type {
 	SchedulerSchedule,
 	SchedulerScheduledInstance,
@@ -113,8 +111,6 @@ export type IScheduler = {
 
 const logger = parentLogger.child({ label: "scheduler" });
 
-export const IScheduler = createType<Scheduler>("IScheduler");
-
 const metrics = (introspection: IIntrospection) =>
 	({
 		runs: introspection.metric.counter({
@@ -141,7 +137,7 @@ export class Scheduler implements IScheduler {
 
 	constructor(
 		scheduled: readonly SchedulerScheduledInstance[],
-		introspect = injectOrStub(IIntrospection, () => new StubIntrospection()),
+		introspect: IIntrospection = new StubIntrospection(),
 	) {
 		outer: for (const s of scheduled) {
 			if (!("id" in s.constructor && typeof s.constructor.id === "symbol")) {

@@ -2,7 +2,6 @@ import { ENOENT } from "node:constants";
 import { stat, statfs } from "node:fs/promises";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 
-import { createType } from "@lppedd/di-wise-neo";
 import type {
 	BoundQuery,
 	ConnectionMode,
@@ -12,8 +11,6 @@ import type {
 
 import { logger as parentLogger } from "../../logger";
 import { isNone, type Maybe } from "../../type/maybe";
-import { injectOrStub } from "../../utility/dependency-injection";
-import { IIntrospection } from "../introspect";
 import { StubIntrospection } from "../introspect/stub";
 import {
 	type DatabaseAttached,
@@ -26,6 +23,7 @@ import { DatabaseDomain, peek as peekGeneration } from "./domain";
 import { stdLoad } from "./std";
 import { Supervisor } from "./supervisor";
 
+import type { IIntrospection } from "../introspect";
 import type { DatabaseDomainGeneration } from "./domain";
 
 const logger = parentLogger.child({ label: "db" });
@@ -250,11 +248,6 @@ type DatabaseOptions = {
 		| undefined;
 };
 
-export const IDatabaseDerived =
-	createType<IDatabase<"derived">>("IDatabaseDerived");
-export const IDatabaseStaging =
-	createType<IDatabase<"staging">>("IDatabaseStaging");
-
 export class Database<DB extends DatabaseName | undefined>
 	implements IDatabase<DB>
 {
@@ -279,10 +272,7 @@ export class Database<DB extends DatabaseName | undefined>
 			pragmas = DATABASE_PRAGMAS,
 			defensive = true,
 		}: DatabaseOptions = {},
-		private introspection: IIntrospection = injectOrStub(
-			IIntrospection,
-			() => new StubIntrospection(),
-		),
+		private introspection: IIntrospection = new StubIntrospection(),
 	) {
 		this.descriptor = descriptor;
 		this.connection = { workerCount, pragmas: { ...pragmas }, defensive };

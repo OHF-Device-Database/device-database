@@ -1,5 +1,3 @@
-import { createType } from "@lppedd/di-wise-neo";
-
 /** drops elements of `T` assignable to `U` */
 type Filter<T extends readonly unknown[], U> = T extends readonly [
 	infer Head,
@@ -111,7 +109,3 @@ export type SchedulerScheduledRunContext = Readonly<Record<symbol, unknown>>;
 export interface SchedulerScheduledInstance {
 	run(context: SchedulerScheduledRunContext): Promise<unknown> | unknown;
 }
-
-export const ISchedulerScheduled = createType<SchedulerScheduledInstance>(
-	"ISchedulerScheduled",
-);

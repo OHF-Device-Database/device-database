@@ -1,8 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-import { createType, inject } from "@lppedd/di-wise-neo";
-
-import { ISnapshotDeferIngest } from "../../../snapshot/defer/ingest";
 import { CallbackVendorSlackBase } from "./base";
 import { blockMrkdwn } from "./block";
 import { ephemeral } from "./command/base";
@@ -23,6 +20,7 @@ import { parseCommandText } from "./parse";
 import type { IDatabase } from "../../../database";
 import type { DatabaseName } from "../../../database/base";
 import type { ISchedulerCoordinator } from "../../../scheduler/coordinator";
+import type { ISnapshotDeferIngest } from "../../../snapshot/defer/ingest";
 import type { HandleContext, Handled } from "./command/base";
 
 type GenuineResult =
@@ -39,10 +37,6 @@ export interface ICallbackVendorSlack {
 	handle(command: string, text: string, ctx: HandleContext): Promise<Handled>;
 }
 
-export const ICallbackVendorSlack = createType<ICallbackVendorSlack>(
-	"ICallbackVendorSlack",
-);
-
 /** every command this vendor answers, folded onto the shared base */
 const CallbackVendorSlackCommands = mixinCommandDatabaseQuery(
 	mixinCommandDatabaseScheduler(
@@ -57,7 +51,7 @@ export class CallbackVendorSlack
 	// mixins erase the base's signature to a variadic rest, so it is restated here
 	constructor(
 		secrets: { signingKey: string; botToken: string },
-		ingest = inject(ISnapshotDeferIngest),
+		ingest: ISnapshotDeferIngest,
 		scheduler?: ISchedulerCoordinator | undefined,
 		databases?:
 			| Partial<Record<DatabaseName, IDatabase<DatabaseName>>>

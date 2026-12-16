@@ -1,10 +1,6 @@
-import { createType, inject } from "@lppedd/di-wise-neo";
-
-import { IDispatchReporter } from "./base";
+import type { IDispatchReporter } from "./base";
 
 type BoundPromise = () => Promise<unknown>;
-
-export const IDispatch = createType<IDispatch>("IDispatch");
 
 export type IDispatch = {
 	now(bound: BoundPromise): void;
@@ -18,7 +14,7 @@ export const coerceError = (error: unknown): Error => {
 };
 
 export class Dispatch implements IDispatch {
-	constructor(private reporter = inject(IDispatchReporter)) {}
+	constructor(private reporter: IDispatchReporter) {}
 
 	now(bound: BoundPromise): void {
 		bound().catch((e) => this.reporter.error(coerceError(e)));

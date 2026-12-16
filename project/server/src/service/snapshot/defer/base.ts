@@ -1,5 +1,3 @@
-import { createType } from "@lppedd/di-wise-neo";
-
 import type { Uuid } from "../../../type/codec/uuid";
 import type { Maybe } from "../../../type/maybe";
 import type { SnapshotHash, SnapshotVoucher } from "..";
@@ -38,7 +36,3 @@ export type ISnapshotDeferTarget = {
 	pending(): Promise<number>;
 	archived(): Promise<number>;
 };
-
-export const ISnapshotDeferTarget = createType<ISnapshotDeferTarget>(
-	"ISnapshotDeferTarget",
-);

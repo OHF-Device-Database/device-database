@@ -1,4 +1,3 @@
-import { createType } from "@lppedd/di-wise-neo";
 import {
 	Counter,
 	collectDefaultMetrics,
@@ -99,8 +98,6 @@ export interface IIntrospection {
 	 */
 	scope(prefix?: string | undefined): IIntrospection & IIntrospectionScope;
 }
-
-export const IIntrospection = createType<IIntrospection>("IIntrospection");
 
 type IntrospectionContext = Record<IntrospectionRegistry, Registry>;
 

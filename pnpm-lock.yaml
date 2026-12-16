@@ -174,12 +174,6 @@ importers:
       '@aws-sdk/lib-storage':
         specifier: ^3.893.0
         version: 3.997.0(@aws-sdk/client-s3@3.1000.0)
-      '@hono/node-server':
-        specifier: ^1.19.1
-        version: 1.19.17(hono@4.13.4)
-      '@lppedd/di-wise-neo':
-        specifier: ^0.11.1
-        version: 0.11.1
       '@nestjs/cli':
         specifier: ^11.0.24
         version: 11.0.24(@types/node@26.6.11)(esbuild@0.25.9)(postcss@8.4.49)(uglify-js@3.19.3)
@@ -201,9 +195,6 @@ importers:
       effect:
         specifier: ^3.17.13
         version: 3.22.1
-      hono:
-        specifier: ^4.9.6
-        version: 4.13.4
       jsonc-morph:
         specifier: ^0.4.0
         version: 0.4.0
@@ -912,12 +903,6 @@ packages:
     resolution: {integrity: sha512-XK6BTq1NDMo9Xqw/YkYyGjSsg44fbNwYRx7QK2CuoQgyy+f1rrTDHoExVM5PsyXCtfl2vs2vVJ0MN0yN6LppRw==}
     engines: {node: '>=14.0.0', npm: '>=6.0.0'}
 
-  '@hono/node-server@1.19.17':
-    resolution: {integrity: sha512-dSneS5qhiauZWGDCeK4o695Xd9nUNjviSZCMQrj10eetr8Uln1ucn6bbphOM6UynAMMtNIzZNSpL9vnASJwrPQ==}
-    engines: {node: '>=18.14.1'}
-    peerDependencies:
-      hono: ^4
-
   '@humanwhocodes/momoa@2.0.4':
     resolution: {integrity: sha512-RE815I4arJFtt+FVeU1Tgp9/Xvecacji8w/V6XtXsWWH/wz/eNkNbhb+ny/+PlVZjV0rxQpRSQKNKE3lcktHEA==}
     engines: {node: '>=10.10.0'}
@@ -1100,9 +1085,6 @@ packages:
     engines: {node: '>= 10.16.0'}
     peerDependencies:
       jsep: ^0.4.0||^1.0.0
-
-  '@lppedd/di-wise-neo@0.11.1':
-    resolution: {integrity: sha512-Z4gNiiZWjjE0X8rfu6ce1ip82JQIhWjwp/9Of0o/sOj4oQUKLAWlxxsHejE1cR4UdGTs/MjAJ14P4Bgv80J/JA==}
 
   '@lukeed/csprng@1.1.0':
     resolution: {integrity: sha512-Z7C/xXCiGWsg0KuKsHTKJxbWhpI3Vs5GwLfOean7MGyVFGqdRgBbAjOCh6u4bbjPc/8MJ2pZmK/0DLdCbivLDA==}
@@ -2291,10 +2273,6 @@ packages:
   hasown@2.0.4:
     resolution: {integrity: sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A==}
     engines: {node: '>= 0.4'}
-
-  hono@4.13.4:
-    resolution: {integrity: sha512-AGEwKIyRMHRv1t8Wjwa3LHxQ61X5CqrdFT+4BRNTpqS5aJNnpl5WLjADb7vFlJzI/8uK7T5QLVApCMQKNa3LgQ==}
-    engines: {node: '>=16.9.0'}
 
   http-errors@2.0.1:
     resolution: {integrity: sha512-4FbRdAX+bSdmo4AUFuS0WNiPz8NgFt+r8ThgNWmlrjQjt1Q7ZR9+zTlce2859x4KSXrwIsaeTqDoKQmtP8pLmQ==}
@@ -4133,10 +4111,6 @@ snapshots:
 
   '@faker-js/faker@7.6.0': {}
 
-  '@hono/node-server@1.19.17(hono@4.13.4)':
-    dependencies:
-      hono: 4.13.4
-
   '@humanwhocodes/momoa@2.0.4': {}
 
   '@inquirer/ansi@1.0.2': {}
@@ -4318,8 +4292,6 @@ snapshots:
   '@jsep-plugin/regex@1.0.4(jsep@1.4.0)':
     dependencies:
       jsep: 1.4.0
-
-  '@lppedd/di-wise-neo@0.11.1': {}
 
   '@lukeed/csprng@1.1.0': {}
 
@@ -5804,8 +5776,6 @@ snapshots:
   hasown@2.0.4:
     dependencies:
       function-bind: 1.1.2
-
-  hono@4.13.4: {}
 
   http-errors@2.0.1:
     dependencies:
