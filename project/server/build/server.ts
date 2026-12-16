@@ -26,11 +26,9 @@ const BUILD_HASH_LENGTH = BUILD_HASH_PLACEHOLDER.length;
 
   const result = await esbuild.build({
     entryPoints: [
-
-      { out: "main-nest", in: "src/entrypoint-nest.ts" },
+      { out: "main", in: "src/entrypoint.ts" },
       { out: "worker-database", in: "src/service/database/worker.ts" },
-
-      { out: "repl-nest", in: "src/repl-nest.ts" }
+      { out: "repl", in: "src/repl.ts" }
     ],
     platform: "node",
     format: "esm",

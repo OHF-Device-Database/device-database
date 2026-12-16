@@ -112,7 +112,7 @@ if (isMainThread) {
 
 	const spawned = spawn(
 		"make",
-		["--directory", join(import.meta.dirname, "..", ".."), "start-nest"],
+		["--directory", join(import.meta.dirname, "..", ".."), "start"],
 		{
 			env: {
 				PORT: String(port),
