@@ -5,21 +5,10 @@ import { InterceptorEtag } from "../../../etag.interceptor.ts";
 import { ServiceSchedulerScheduledDeriveDeviceIndexed } from "./device-indexed.service.ts";
 
 /**
- * weak entity tag of derived device responses, readable as `<derivation time>.<history commit>.<build>`
+ * tags successful responses of derived devices, answers requests already holding the current version with `304` before the handler runs
  *
  * history is part of it as long as responses carry values of index counterparts
  */
-export const deriveDeviceEtag = ({
-	derived,
-	history,
-	build,
-}: {
-	derived: number | null;
-	history: string | null;
-	build: string;
-}): string => `W/"${derived ?? "none"}.${history ?? "none"}.${build}"`;
-
-/** tags successful responses of derived devices, answers requests already holding the current version with `304` before the handler runs */
 @Injectable()
 export class InterceptorSchedulerScheduledDeriveDeviceEtag extends InterceptorEtag {
 	constructor(
@@ -29,10 +18,7 @@ export class InterceptorSchedulerScheduledDeriveDeviceEtag extends InterceptorEt
 		super();
 	}
 
-	protected async etag(): Promise<string> {
-		return deriveDeviceEtag({
-			...(await this.service.version()),
-			build: BUILD,
-		});
+	protected async etag() {
+		return { ...(await this.service.version()), build: BUILD };
 	}
 }
