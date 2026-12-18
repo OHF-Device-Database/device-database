@@ -1,6 +1,9 @@
 import { type TestContext, test } from "node:test";
 
-import { BadRequestException } from "@nestjs/common";
+import {
+	BadRequestException,
+	UnsupportedMediaTypeException,
+} from "@nestjs/common";
 import { PATH_METADATA } from "@nestjs/common/constants.js";
 import { Reflector } from "@nestjs/core";
 import { Schema } from "effect";
@@ -149,6 +152,25 @@ test("an operation declaring parameters and a request body", (t: TestContext) =>
 					error instanceof BadRequestException &&
 					error.getStatus() === 400 &&
 					error.message.startsWith("invalid request body:"),
+			);
+			t.assert.deepStrictEqual(controller.received, []);
+		},
+	);
+
+	t.test(
+		"rejects a request body no parser took on as unsupported",
+		(t: TestContext) => {
+			const controller = new Controller();
+
+			t.assert.throws(
+				() =>
+					invoke(controller, "post", {
+						headers: { ...request.headers, "content-type": "text/plain" },
+						body: undefined,
+					}),
+				(error: unknown) =>
+					error instanceof UnsupportedMediaTypeException &&
+					error.getStatus() === 415,
 			);
 			t.assert.deepStrictEqual(controller.received, []);
 		},

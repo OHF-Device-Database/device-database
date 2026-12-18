@@ -1,0 +1,144 @@
+diff --git a/dist/index.d.cts b/dist/index.d.cts
+index be9d8f0..efad952 100644
+--- a/dist/index.d.cts
++++ b/dist/index.d.cts
+@@ -80,6 +80,8 @@ interface PathItemObject extends Extensable {
+     head?: OperationObject | ReferenceObject;
+     patch?: OperationObject | ReferenceObject;
+     trace?: OperationObject | ReferenceObject;
++    /** A definition of a QUERY operation on this path. */
++    query?: OperationObject | ReferenceObject;
+     servers?: ServerObject[];
+     parameters?: (ParameterObject | ReferenceObject)[];
+ }
+@@ -494,7 +496,7 @@ declare function injectOperationObject(operationId: string, operationObject: Ope
+ 
+ declare function transformParameterObject(parameterObject: ParameterObject, options: TransformNodeOptions): ts.TypeNode;
+ 
+-type Method = "get" | "put" | "post" | "delete" | "options" | "head" | "patch" | "trace";
++type Method = "get" | "put" | "post" | "delete" | "options" | "head" | "patch" | "trace" | "query";
+ declare function transformPathItemObject(pathItem: PathItemObject, options: TransformNodeOptions): ts.TypeNode;
+ 
+ declare function transformPathsObject(pathsObject: PathsObject, ctx: GlobalContext): ts.TypeNode;
+diff --git a/dist/index.d.mts b/dist/index.d.mts
+index 2af2cee..1a9d6e9 100644
+--- a/dist/index.d.mts
++++ b/dist/index.d.mts
+@@ -80,6 +80,8 @@ interface PathItemObject extends Extensable {
+     head?: OperationObject | ReferenceObject;
+     patch?: OperationObject | ReferenceObject;
+     trace?: OperationObject | ReferenceObject;
++    /** A definition of a QUERY operation on this path. */
++    query?: OperationObject | ReferenceObject;
+     servers?: ServerObject[];
+     parameters?: (ParameterObject | ReferenceObject)[];
+ }
+@@ -494,7 +496,7 @@ declare function injectOperationObject(operationId: string, operationObject: Ope
+ 
+ declare function transformParameterObject(parameterObject: ParameterObject, options: TransformNodeOptions): ts.TypeNode;
+ 
+-type Method = "get" | "put" | "post" | "delete" | "options" | "head" | "patch" | "trace";
++type Method = "get" | "put" | "post" | "delete" | "options" | "head" | "patch" | "trace" | "query";
+ declare function transformPathItemObject(pathItem: PathItemObject, options: TransformNodeOptions): ts.TypeNode;
+ 
+ declare function transformPathsObject(pathsObject: PathsObject, ctx: GlobalContext): ts.TypeNode;
+diff --git a/dist/index.d.ts b/dist/index.d.ts
+index be9d8f0..efad952 100644
+--- a/dist/index.d.ts
++++ b/dist/index.d.ts
+@@ -80,6 +80,8 @@ interface PathItemObject extends Extensable {
+     head?: OperationObject | ReferenceObject;
+     patch?: OperationObject | ReferenceObject;
+     trace?: OperationObject | ReferenceObject;
++    /** A definition of a QUERY operation on this path. */
++    query?: OperationObject | ReferenceObject;
+     servers?: ServerObject[];
+     parameters?: (ParameterObject | ReferenceObject)[];
+ }
+@@ -494,7 +496,7 @@ declare function injectOperationObject(operationId: string, operationObject: Ope
+ 
+ declare function transformParameterObject(parameterObject: ParameterObject, options: TransformNodeOptions): ts.TypeNode;
+ 
+-type Method = "get" | "put" | "post" | "delete" | "options" | "head" | "patch" | "trace";
++type Method = "get" | "put" | "post" | "delete" | "options" | "head" | "patch" | "trace" | "query";
+ declare function transformPathItemObject(pathItem: PathItemObject, options: TransformNodeOptions): ts.TypeNode;
+ 
+ declare function transformPathsObject(pathsObject: PathsObject, ctx: GlobalContext): ts.TypeNode;
+diff --git a/dist/transform/path-item-object.cjs b/dist/transform/path-item-object.cjs
+index 574ffcd..1a63a51 100644
+--- a/dist/transform/path-item-object.cjs
++++ b/dist/transform/path-item-object.cjs
+@@ -18,7 +18,7 @@ function transformPathItemObject(pathItem, options) {
+       path: utils.createRef([options.path, "parameters"])
+     })
+   );
+-  for (const method of ["get", "put", "post", "delete", "options", "head", "patch", "trace"]) {
++  for (const method of ["get", "put", "post", "delete", "options", "head", "patch", "trace", "query"]) {
+     const operationObject$1 = pathItem[method];
+     if (!operationObject$1 || options.ctx.excludeDeprecated && ("$ref" in operationObject$1 ? options.ctx.resolve(operationObject$1.$ref) : operationObject$1)?.deprecated) {
+       type.push(
+diff --git a/dist/transform/path-item-object.mjs b/dist/transform/path-item-object.mjs
+index 1c449b5..e9c1a6b 100644
+--- a/dist/transform/path-item-object.mjs
++++ b/dist/transform/path-item-object.mjs
+@@ -12,7 +12,7 @@ function transformPathItemObject(pathItem, options) {
+       path: createRef([options.path, "parameters"])
+     })
+   );
+-  for (const method of ["get", "put", "post", "delete", "options", "head", "patch", "trace"]) {
++  for (const method of ["get", "put", "post", "delete", "options", "head", "patch", "trace", "query"]) {
+     const operationObject = pathItem[method];
+     if (!operationObject || options.ctx.excludeDeprecated && ("$ref" in operationObject ? options.ctx.resolve(operationObject.$ref) : operationObject)?.deprecated) {
+       type.push(
+diff --git a/dist/transform/paths-enum.cjs b/dist/transform/paths-enum.cjs
+index eafc88f..368b3e6 100644
+--- a/dist/transform/paths-enum.cjs
++++ b/dist/transform/paths-enum.cjs
+@@ -8,7 +8,7 @@ function makeApiPathsEnum(pathsObject) {
+   const enumMetaData = [];
+   for (const [url, pathItemObject] of utils.getEntries(pathsObject)) {
+     for (const [method, operation] of Object.entries(pathItemObject)) {
+-      if (!["get", "put", "post", "delete", "options", "head", "patch", "trace"].includes(method)) {
++      if (!["get", "put", "post", "delete", "options", "head", "patch", "trace", "query"].includes(method)) {
+         continue;
+       }
+       let pathName;
+diff --git a/dist/transform/paths-enum.mjs b/dist/transform/paths-enum.mjs
+index 0c13c74..34d969d 100644
+--- a/dist/transform/paths-enum.mjs
++++ b/dist/transform/paths-enum.mjs
+@@ -6,7 +6,7 @@ function makeApiPathsEnum(pathsObject) {
+   const enumMetaData = [];
+   for (const [url, pathItemObject] of getEntries(pathsObject)) {
+     for (const [method, operation] of Object.entries(pathItemObject)) {
+-      if (!["get", "put", "post", "delete", "options", "head", "patch", "trace"].includes(method)) {
++      if (!["get", "put", "post", "delete", "options", "head", "patch", "trace", "query"].includes(method)) {
+         continue;
+       }
+       let pathName;
+diff --git a/dist/transform/paths-object.cjs b/dist/transform/paths-object.cjs
+index 048e111..f1b7f5b 100644
+--- a/dist/transform/paths-object.cjs
++++ b/dist/transform/paths-object.cjs
+@@ -113,7 +113,7 @@ function extractPathParams(pathItemObject, ctx) {
+       params[resolved.name] = resolved;
+     }
+   }
+-  for (const method of ["get", "put", "post", "delete", "options", "head", "patch", "trace"]) {
++  for (const method of ["get", "put", "post", "delete", "options", "head", "patch", "trace", "query"]) {
+     if (!(method in pathItemObject)) {
+       continue;
+     }
+diff --git a/dist/transform/paths-object.mjs b/dist/transform/paths-object.mjs
+index 5e898c3..45fd121 100644
+--- a/dist/transform/paths-object.mjs
++++ b/dist/transform/paths-object.mjs
+@@ -107,7 +107,7 @@ function extractPathParams(pathItemObject, ctx) {
+       params[resolved.name] = resolved;
+     }
+   }
+-  for (const method of ["get", "put", "post", "delete", "options", "head", "patch", "trace"]) {
++  for (const method of ["get", "put", "post", "delete", "options", "head", "patch", "trace", "query"]) {
+     if (!(method in pathItemObject)) {
+       continue;
+     }

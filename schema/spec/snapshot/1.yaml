@@ -9,21 +9,17 @@ SnapshotV1Entity:
     - unit_of_measurement
   properties:
     assumed_state:
-      type: boolean
-      nullable: true
+      type: [boolean, "null"]
     domain:
       type: string
     entity_category:
-      type: string
-      nullable: true
+      type: [string, "null"]
     has_entity_name:
       type: boolean
     original_device_class:
-      type: string
-      nullable: true
+      type: [string, "null"]
     unit_of_measurement:
-      type: string
-      nullable: true
+      type: [string, "null"]
 
 SnapshotV1Device:
   type: object
@@ -43,28 +39,21 @@ SnapshotV1Device:
       items:
         $ref: "#/SnapshotV1Entity"
     entry_type:
-      type: string
-      nullable: true
+      type: [string, "null"]
     has_configuration_url:
       type: boolean
     sw_version:
-      type: string
-      nullable: true
+      type: [string, "null"]
     hw_version:
-      type: string
-      nullable: true
+      type: [string, "null"]
     manufacturer:
-      type: string
-      nullable: true
+      type: [string, "null"]
     model_id:
-      type: string
-      nullable: true
+      type: [string, "null"]
     model:
-      type: string
-      nullable: true
+      type: [string, "null"]
     via_device:
-      type: array
-      nullable: true
+      type: [array, "null"]
       minItems: 2
       maxItems: 2
       prefixItems:

@@ -16,6 +16,11 @@ import type { RouteSchema } from "./schema.ts";
 /** the largest request body a route accepts, in bytes */
 export const REQUEST_BODY_LIMIT = 5120 * 1024;
 
+/** whether a `content-type` is json, parameters (e.g. `charset`) aside */
+export const isJsonContentType = (contentType: string | undefined): boolean =>
+	typeof contentType === "string" &&
+	/^application\/json\s*(;|$)/iu.test(contentType);
+
 /**
  * the route consumes the request body itself
  *

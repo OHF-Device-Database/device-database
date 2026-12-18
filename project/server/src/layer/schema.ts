@@ -2,7 +2,7 @@ import type { Schema } from "effect";
 
 import type { paths } from "../schema.ts";
 
-export type HttpMethod = "get" | "put" | "post" | "patch" | "delete";
+export type HttpMethod = "get" | "put" | "post" | "patch" | "delete" | "query";
 
 /** http methods a path actually declares in schema */
 export type _MethodOf<Paths, Path extends keyof Paths> = Exclude<

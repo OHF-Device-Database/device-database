@@ -6,6 +6,7 @@ import {
 	Patch,
 	Post,
 	Put,
+	QueryMethod,
 } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import type { Schema } from "effect";
@@ -58,6 +59,7 @@ const NEST_ROUTE = {
 	post: Post,
 	patch: Patch,
 	delete: Delete,
+	query: QueryMethod,
 } as const satisfies Record<HttpMethod, (path?: string) => MethodDecorator>;
 
 /** `{id}` → `:id` */
