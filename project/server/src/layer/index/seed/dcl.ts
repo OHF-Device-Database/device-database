@@ -2,10 +2,10 @@
 
 import { parseArgs } from "node:util";
 
-import { IndexExternalDclClient } from "../external/dcl/client";
-import { ServiceIndexExternalDcl } from "../external/dcl/dcl.service";
-import { paced } from "../paced";
-import { seeding } from "./utility";
+import { IndexExternalDclClient } from "../external/dcl/client.ts";
+import { ServiceIndexExternalDcl } from "../external/dcl/dcl.service.ts";
+import { paced } from "../paced.ts";
+import { seeding } from "./utility.ts";
 
 const options = {
 	// rest endpoint of a ledger node

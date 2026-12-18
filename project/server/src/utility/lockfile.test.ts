@@ -9,7 +9,7 @@ import {
 	LockFile,
 	LockFileAcquiredByOtherProcessError,
 	LockFileAlreadyReleasedError,
-} from "./lockfile";
+} from "./lockfile.ts";
 
 async function exists(path: string) {
 	try {

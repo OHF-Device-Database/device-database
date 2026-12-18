@@ -9,9 +9,9 @@ import { Schema } from "effect";
 import { isLeft } from "effect/Either";
 import type { Observable } from "rxjs";
 
-import { ROUTE_DECODED, RouteCodecMetadata } from "./route";
+import { ROUTE_DECODED, RouteCodecMetadata } from "./route.ts";
 
-import type { RouteCodec } from "./schema";
+import type { RouteCodec } from "./schema.ts";
 
 /** the parts of the platform request a codec is applied to */
 type RequestLike = {

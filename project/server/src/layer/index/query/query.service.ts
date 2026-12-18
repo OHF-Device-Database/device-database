@@ -8,7 +8,7 @@ import haCategories from "../../../data/ha-categories.json" with {
 import matterDeviceTypes from "../../../data/matter-device-types.json" with {
 	type: "json",
 };
-import { counted } from "../../../service/database";
+import { counted } from "../../../service/database/index.ts";
 import {
 	getQueryBrands,
 	getQueryBrandsPaged,
@@ -25,19 +25,22 @@ import {
 	getQueryTraitTranslations,
 	getQueryVendorTitles,
 	getQueryVersion,
-} from "../../../service/database/query/index/query-get";
-import { floor } from "../../../type/codec/integer";
-import { isNone, isSome, type Maybe } from "../../../type/maybe";
-import { DatabaseIndex } from "../../database/database.module";
+} from "../../../service/database/query/index/query-get.ts";
+import { floor } from "../../../type/codec/integer.ts";
+import { isNone, isSome, type Maybe } from "../../../type/maybe.ts";
+import { DatabaseIndex } from "../../database/database.module.ts";
 import {
 	type Encoding,
 	TraitDefinitionResource,
 	TraitValueSource,
-} from "../index.service";
-import { EntityKind } from "../locate";
+} from "../index.service.ts";
+import { EntityKind } from "../locate.ts";
 
-import type { DatabaseTransaction, IDatabase } from "../../../service/database";
-import type { IndexQueryTraitFilter, IndexQueryTraitType } from "./filter";
+import type {
+	DatabaseTransaction,
+	IDatabase,
+} from "../../../service/database/index.ts";
+import type { IndexQueryTraitFilter, IndexQueryTraitType } from "./filter.ts";
 
 export type IndexQueryTranslation = {
 	label: string;

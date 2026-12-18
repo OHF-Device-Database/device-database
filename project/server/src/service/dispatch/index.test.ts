@@ -1,6 +1,6 @@
 import { type TestContext, test } from "node:test";
 
-import { coerceError } from ".";
+import { coerceError } from "./index.ts";
 
 test("coerce error", (t: TestContext) => {
 	t.assert.deepStrictEqual(coerceError("foo"), new Error("foo"));

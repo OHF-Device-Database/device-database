@@ -2,10 +2,10 @@ import { createPrivateKey, type KeyObject, sign } from "node:crypto";
 
 import { Schema } from "effect";
 
-import { isNone, isSome, type Maybe } from "../../../../type/maybe";
+import { isNone, isSome, type Maybe } from "../../../../type/maybe.ts";
 
-import type { Config } from "../../../config/config.module";
-import type { IndexFetch } from "../../paced";
+import type { Config } from "../../../config/config.module.ts";
+import type { IndexFetch } from "../../paced.ts";
 
 export type IndexForgeGitHubFetch = IndexFetch;
 

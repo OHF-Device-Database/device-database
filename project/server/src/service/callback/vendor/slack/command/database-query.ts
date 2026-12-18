@@ -1,22 +1,25 @@
 import type { BoundQuery, ConnectionMode, ResultMode } from "sql-codegen/types";
 
-import { type DatabaseName, isDatabaseName } from "../../../../database/base";
-import { insertDerivedDevices } from "../../../../database/query/derived/device-insert";
+import {
+	type DatabaseName,
+	isDatabaseName,
+} from "../../../../database/base.ts";
+import { insertDerivedDevices } from "../../../../database/query/derived/device-insert.ts";
 import {
 	alias,
 	literal,
 	pattern,
-} from "../../../../scheduler/scheduled/derive/device/rules";
-import { blockMrkdwn, blocksCode } from "../block";
-import { ephemeral, reason, words } from "./base";
+} from "../../../../scheduler/scheduled/derive/device/rules.ts";
+import { blockMrkdwn, blocksCode } from "../block.ts";
+import { ephemeral, reason, words } from "./base.ts";
 
-import type { CallbackVendorSlackBase } from "../base";
+import type { CallbackVendorSlackBase } from "../base.ts";
 import type {
 	Constructor,
 	Handled,
 	ParsedCommandTextError,
 	ParsedCommandTextParsed,
-} from "./base";
+} from "./base.ts";
 
 export const parseableCommandDatabaseQuery = "/database-query" as const;
 export type ParseableCommandDatabaseQuery =

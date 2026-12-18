@@ -1,7 +1,7 @@
 import { type TestContext, test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 
-import { interleaved } from "./interleaved";
+import { interleaved } from "./interleaved.ts";
 
 async function* timed<T>(
 	values: readonly (readonly [delay: number, value: T])[],

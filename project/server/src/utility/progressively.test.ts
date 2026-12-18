@@ -1,7 +1,7 @@
 import { type TestContext, test } from "node:test";
 
-import { unroll } from "./iterable";
-import { progressively } from "./progressively";
+import { unroll } from "./iterable.ts";
+import { progressively } from "./progressively.ts";
 
 test("progressively", async (t: TestContext) => {
 	{

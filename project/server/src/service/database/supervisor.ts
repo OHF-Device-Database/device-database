@@ -5,19 +5,22 @@ import { type MessagePort, Worker } from "node:worker_threads";
 
 import type { BoundQuery, ConnectionMode, ResultMode } from "sql-codegen/types";
 
-import { logger as parentLogger } from "../../logger";
-import { type Uuid, uuid } from "../../type/codec/uuid";
-import { isNone, type Maybe } from "../../type/maybe";
-import { formatNs } from "../../utility/format";
+import { logger as parentLogger } from "../../logger.ts";
+import { type Uuid, uuid } from "../../type/codec/uuid.ts";
+import { isNone, type Maybe } from "../../type/maybe.ts";
+import { formatNs } from "../../utility/format.ts";
+import { type DatabaseDescriptorBaked, peek } from "./base.ts";
 import {
 	type DatabaseConnectionOptions,
 	DatabaseMoreThanOneError,
 	type DatabaseTransaction,
-} from ".";
-import { type DatabaseDescriptorBaked, peek } from "./base";
+} from "./index.ts";
 
-import type { IIntrospection, IIntrospectionScope } from "../introspect";
-import type { TransactionPortMessageRequest, WorkerData } from "./worker";
+import type {
+	IIntrospection,
+	IIntrospectionScope,
+} from "../introspect/index.ts";
+import type { TransactionPortMessageRequest, WorkerData } from "./worker.ts";
 
 const testing = "NODE_TEST_CONTEXT" in env;
 

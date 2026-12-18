@@ -3,22 +3,25 @@ import { hrtime } from "node:process";
 import { Inject, Injectable, type OnApplicationShutdown } from "@nestjs/common";
 import type { PickDeep } from "type-fest";
 
-import { logger as parentLogger } from "../../logger";
-import { Suspendable, SuspendableHandle } from "../../service/suspendable";
-import { AbortedSymbol, aborted } from "../../utility/aborted";
-import { formatNs } from "../../utility/format";
-import race from "../../utility/race-as-promised";
-import { Config } from "../config/config.module";
-import { ServiceLockfileCoordinator } from "../database/lockfile-coordinator.service";
-import { ServiceSnapshotDeferIngest } from "../snapshot/defer/ingest.service";
-import { ServiceScheduler } from "./scheduler.service";
+import { logger as parentLogger } from "../../logger.ts";
+import {
+	Suspendable,
+	SuspendableHandle,
+} from "../../service/suspendable/index.ts";
+import { AbortedSymbol, aborted } from "../../utility/aborted.ts";
+import { formatNs } from "../../utility/format.ts";
+import race from "../../utility/race-as-promised.js";
+import { Config } from "../config/config.module.ts";
+import { ServiceLockfileCoordinator } from "../database/lockfile-coordinator.service.ts";
+import { ServiceSnapshotDeferIngest } from "../snapshot/defer/ingest.service.ts";
+import { ServiceScheduler } from "./scheduler.service.ts";
 
+import type { ISchedulerCoordinator } from "../../service/scheduler/coordinator.ts";
 import type {
 	SchedulerActStatus,
 	SchedulerPlan,
 	SchedulerPlanStrategy,
-} from "../../service/scheduler";
-import type { ISchedulerCoordinator } from "../../service/scheduler/coordinator";
+} from "../../service/scheduler/index.ts";
 
 const logger = parentLogger.child({ label: "scheduler-coordinator" });
 

@@ -6,7 +6,7 @@ import { Schema } from "effect";
 import { isLeft } from "effect/Either";
 import type { RootNode } from "jsonc-morph";
 
-import { logger as parentLogger } from "../../../logger";
+import { logger as parentLogger } from "../../../logger.ts";
 import {
 	getExportDevices,
 	getExportHeadBrands,
@@ -14,12 +14,16 @@ import {
 	getExportHeadDevices,
 	getExportHeadTraitDefinitions,
 	getExportHeadTraitTranslations,
-} from "../../../service/database/query/index/export-get";
-import { isNone, isSome } from "../../../type/maybe";
-import { interleaved } from "../../../utility/interleaved";
-import { DatabaseIndex } from "../../database/database.module";
-import { encoding, TraitDefinition, TraitValueSource } from "../index.service";
-import { parseIndexJsonTree } from "../json";
+} from "../../../service/database/query/index/export-get.ts";
+import { isNone, isSome } from "../../../type/maybe.ts";
+import { interleaved } from "../../../utility/interleaved.ts";
+import { DatabaseIndex } from "../../database/database.module.ts";
+import {
+	encoding,
+	TraitDefinition,
+	TraitValueSource,
+} from "../index.service.ts";
+import { parseIndexJsonTree } from "../json.ts";
 import {
 	categoryDirectory,
 	type LinkResource,
@@ -27,17 +31,17 @@ import {
 	locate,
 	shard,
 	traitOf,
-} from "../locate";
-import { IndexExportCorrelateCategory } from "./correlate/category";
-import { ServiceIndexExportCorrelateDcl } from "./correlate/dcl.service";
-import { IndexExportDeviceAccessor } from "./derive/accessor";
-import { IndexExportDeriveDcl } from "./derive/dcl";
-import { IndexExportDeriveDevice } from "./derive/device";
-import { IndexExportDeriveIntegration } from "./derive/integration";
-import { IndexExportTraitValueLookup } from "./lookup";
-import { IndexExportTree, type ReadonlyIndexExportTree } from "./tree";
+} from "../locate.ts";
+import { IndexExportCorrelateCategory } from "./correlate/category.ts";
+import { ServiceIndexExportCorrelateDcl } from "./correlate/dcl.service.ts";
+import { IndexExportDeviceAccessor } from "./derive/accessor.ts";
+import { IndexExportDeriveDcl } from "./derive/dcl.ts";
+import { IndexExportDeriveDevice } from "./derive/device.ts";
+import { IndexExportDeriveIntegration } from "./derive/integration.ts";
+import { IndexExportTraitValueLookup } from "./lookup.ts";
+import { IndexExportTree, type ReadonlyIndexExportTree } from "./tree.ts";
 
-import type { IDatabase } from "../../../service/database";
+import type { IDatabase } from "../../../service/database/index.ts";
 
 const logger = parentLogger.child({ label: "index-export" });
 

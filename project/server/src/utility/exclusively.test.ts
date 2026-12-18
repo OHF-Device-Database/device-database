@@ -1,6 +1,6 @@
 import { type TestContext, test } from "node:test";
 
-import { exclusively } from "./exclusively";
+import { exclusively } from "./exclusively.ts";
 
 test("exclusively", async (t: TestContext) => {
 	await t.test("serializes runs per key", async (t: TestContext) => {

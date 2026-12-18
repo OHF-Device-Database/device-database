@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 
-import type { Maybe } from "../../type/maybe";
+import type { Maybe } from "../../type/maybe.ts";
 
 export const EntityKind = Schema.Literal("brand", "device", "category");
 export type EntityKind = typeof EntityKind.Type;

@@ -1,9 +1,9 @@
 import { Module } from "@nestjs/common";
 
-import { ModuleLockfileCoordinator } from "../database/lockfile-corrdinator.module";
-import { ModuleSnapshotDeferIngest } from "../snapshot/defer/ingest.module";
-import { ModuleScheduler } from "./scheduler.module";
-import { ServiceSchedulerCoordinator } from "./scheduler-coordinator.service";
+import { ModuleLockfileCoordinator } from "../database/lockfile-corrdinator.module.ts";
+import { ModuleSnapshotDeferIngest } from "../snapshot/defer/ingest.module.ts";
+import { ModuleScheduler } from "./scheduler.module.ts";
+import { ServiceSchedulerCoordinator } from "./scheduler-coordinator.service.ts";
 
 @Module({
 	imports: [

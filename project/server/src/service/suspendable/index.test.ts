@@ -1,7 +1,7 @@
 import { type TestContext, test } from "node:test";
 
-import race from "../../utility/race-as-promised";
-import { Suspendable, SuspendableHandle } from ".";
+import race from "../../utility/race-as-promised.js";
+import { Suspendable, SuspendableHandle } from "./index.ts";
 
 class TestSuspendable extends Suspendable {
 	drained = 0;

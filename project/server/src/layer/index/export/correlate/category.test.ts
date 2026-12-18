@@ -4,7 +4,7 @@ import {
 	IndexExportCategoryHaId,
 	IndexExportCategoryId,
 	IndexExportCorrelateCategory,
-} from "./category";
+} from "./category.ts";
 
 const idHa = (id: string) => IndexExportCategoryHaId.make(id);
 const id = (id: string) => IndexExportCategoryId.make(id);

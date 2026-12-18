@@ -13,14 +13,14 @@ import {
 	integrationCategories,
 	integrationConnectivity,
 	isDeviceCategoryIdValue,
-} from "../../../../data/integration";
+} from "../../../../data/integration.ts";
 import {
 	getDerivedDeviceIndexed,
 	getDerivedDevicesIndexed,
 	getDerivedDevicesIndexedCount,
 	getDerivedDevicesIndexedFiltersCounted,
 	getDerivedDevicesIndexedVersion,
-} from "../../../../service/database/query/index/derived-device-get";
+} from "../../../../service/database/query/index/derived-device-get.ts";
 import {
 	categoryDescendants,
 	categoryTree,
@@ -28,13 +28,13 @@ import {
 	type Filters,
 	type QueryPolyDevice,
 	type SchedulerScheduledDeriveDeviceDeviceMono,
-} from "../../../../service/scheduler/scheduled/derive/device";
-import { floor, type Integer } from "../../../../type/codec/integer";
-import { isNone, isSome, type Maybe } from "../../../../type/maybe";
-import { DatabaseIndex } from "../../../database/database.module";
+} from "../../../../service/scheduler/scheduled/derive/device/index.ts";
+import { floor, type Integer } from "../../../../type/codec/integer.ts";
+import { isNone, isSome, type Maybe } from "../../../../type/maybe.ts";
+import { DatabaseIndex } from "../../../database/database.module.ts";
 
-import type { IDatabase } from "../../../../service/database";
-import type { Uuid } from "../../../../type/codec/uuid";
+import type { IDatabase } from "../../../../service/database/index.ts";
+import type { Uuid } from "../../../../type/codec/uuid.ts";
 
 /**
  * derived device, values of its index counterpart in place of derived ones where present

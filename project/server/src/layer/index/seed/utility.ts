@@ -5,13 +5,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-import { logger } from "../../../logger";
+import { logger } from "../../../logger.ts";
+import { DatabaseDomain } from "../../../service/database/domain.ts";
 import {
 	DatabaseSwappable,
 	type IDatabaseSwappable,
-} from "../../../service/database";
-import { DatabaseDomain } from "../../../service/database/domain";
-import { DatabaseMigrate } from "../../../service/database/migrate";
+} from "../../../service/database/index.ts";
+import { DatabaseMigrate } from "../../../service/database/migrate/index.ts";
 
 /**
  * opens the index database of the domain at `root`, laid out when absent, migrated, for the duration of `fn`

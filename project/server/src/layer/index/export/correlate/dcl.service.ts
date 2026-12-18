@@ -4,14 +4,14 @@ import { Schema } from "effect";
 import {
 	getExportDclModels,
 	getExportDclVendors,
-} from "../../../../service/database/query/index/export-get";
-import { Url } from "../../../../type/codec/url";
-import { isNone, isSome, type Maybe } from "../../../../type/maybe";
-import { agreed } from "../../../../utility/agreed";
-import { corporateDesignator } from "../../../../utility/corporate-designator";
-import { DatabaseIndex } from "../../../database/database.module";
+} from "../../../../service/database/query/index/export-get.ts";
+import { Url } from "../../../../type/codec/url.ts";
+import { isNone, isSome, type Maybe } from "../../../../type/maybe.ts";
+import { agreed } from "../../../../utility/agreed.ts";
+import { corporateDesignator } from "../../../../utility/corporate-designator.ts";
+import { DatabaseIndex } from "../../../database/database.module.ts";
 
-import type { IDatabase } from "../../../../service/database";
+import type { IDatabase } from "../../../../service/database/index.ts";
 
 /** csa vendor id */
 export const IndexExportCorrelateDclVid = Schema.Number.pipe(

@@ -1,6 +1,6 @@
 import { type TestContext, test } from "node:test";
 
-import { cyclicNodes } from "./cyclic-dfs";
+import { cyclicNodes } from "./cyclic-dfs.ts";
 
 test("cyclic nodes", (t: TestContext) => {
 	t.test("empty graph", (t: TestContext) => {

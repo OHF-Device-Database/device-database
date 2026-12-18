@@ -1,23 +1,23 @@
 import { Module } from "@nestjs/common";
 import { APP_INTERCEPTOR, DiscoveryModule } from "@nestjs/core";
 
-import { config, SnapshotDeferTarget } from "../config";
-import { InterceptorRouteBody } from "./body.interceptor";
-import { ModuleCallbackVendorSlack } from "./callback/vendor/slack/slack.module";
-import { ModuleDatabaseCoordinator } from "./database/database-coordinator.module";
-import { ModuleLockfileCoordinator } from "./database/lockfile-corrdinator.module";
-import { ModuleHealth } from "./health/health.module";
-import { ModuleIndex } from "./index/index.module";
-import { ModuleIndexQuery } from "./index/query/query.module";
-import { ModuleIntrospection } from "./introspection/introspection.module";
-import { ModuleOpenapiExplorer } from "./openapi/explorer/explorer.module";
-import { InterceptorRouteRequest } from "./request.interceptor";
-import { InterceptorEndpointResponse } from "./response.interceptor";
-import { ModuleSchedulerCoordinator } from "./scheduler/scheduler-coordinator.module";
-import { ModuleSnapshotDeferIngestCoordinator } from "./snapshot/defer/ingest-coordinator.module";
-import { ModuleSnapshotDeferTarget } from "./snapshot/defer/target.module";
-import { ModuleSnapshotDeferTargetObjectStore } from "./snapshot/defer/target-object-store.module";
-import { ModuleSnapshot } from "./snapshot/snapshot.module";
+import { config, SnapshotDeferTarget } from "../config/index.ts";
+import { InterceptorRouteBody } from "./body.interceptor.ts";
+import { ModuleCallbackVendorSlack } from "./callback/vendor/slack/slack.module.ts";
+import { ModuleDatabaseCoordinator } from "./database/database-coordinator.module.ts";
+import { ModuleLockfileCoordinator } from "./database/lockfile-corrdinator.module.ts";
+import { ModuleHealth } from "./health/health.module.ts";
+import { ModuleIndex } from "./index/index.module.ts";
+import { ModuleIndexQuery } from "./index/query/query.module.ts";
+import { ModuleIntrospection } from "./introspection/introspection.module.ts";
+import { ModuleOpenapiExplorer } from "./openapi/explorer/explorer.module.ts";
+import { InterceptorRouteRequest } from "./request.interceptor.ts";
+import { InterceptorEndpointResponse } from "./response.interceptor.ts";
+import { ModuleSchedulerCoordinator } from "./scheduler/scheduler-coordinator.module.ts";
+import { ModuleSnapshotDeferIngestCoordinator } from "./snapshot/defer/ingest-coordinator.module.ts";
+import { ModuleSnapshotDeferTarget } from "./snapshot/defer/target.module.ts";
+import { ModuleSnapshotDeferTargetObjectStore } from "./snapshot/defer/target-object-store.module.ts";
+import { ModuleSnapshot } from "./snapshot/snapshot.module.ts";
 
 // resolved eagerly because module metadata is evaluated before the injector exists
 const c = config();

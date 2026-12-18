@@ -3,7 +3,7 @@ import { type TestContext, test } from "node:test";
 import {
 	type IndexQueryTraitType,
 	parseIndexQueryTraitFilters,
-} from "./filter";
+} from "./filter.ts";
 
 const types = new Map<string, IndexQueryTraitType>([
 	["v1-connectivity", "picker"],

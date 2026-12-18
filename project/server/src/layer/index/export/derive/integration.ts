@@ -1,8 +1,8 @@
-import { shard } from "../../locate";
-import { IndexExportTree } from "../tree";
-import { linkedAll } from "./base";
+import { shard } from "../../locate.ts";
+import { IndexExportTree } from "../tree.ts";
+import { linkedAll } from "./base.ts";
 
-import type { IndexExportCorrelateCategory } from "../correlate/category";
+import type { IndexExportCorrelateCategory } from "../correlate/category.ts";
 
 /** traits of devices as implied by the integration reporting them */
 export class IndexExportDeriveIntegration {

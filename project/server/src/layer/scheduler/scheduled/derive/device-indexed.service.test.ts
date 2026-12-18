@@ -2,16 +2,16 @@ import { type TestContext, test } from "node:test";
 
 import { Schema } from "effect";
 
-import { testDatabaseSwappable } from "../../../../service/database/utility";
+import { testDatabaseSwappable } from "../../../../service/database/utility.ts";
 import {
 	DeviceCategoryIdValue,
 	DeviceConnectivityValue,
-} from "../../../../service/scheduler/scheduled/derive/device";
-import { floor } from "../../../../type/codec/integer";
-import { Uuid } from "../../../../type/codec/uuid";
-import { ServiceSchedulerScheduledDeriveDeviceIndexed } from "./device-indexed.service";
+} from "../../../../service/scheduler/scheduled/derive/device/index.ts";
+import { floor } from "../../../../type/codec/integer.ts";
+import { Uuid } from "../../../../type/codec/uuid.ts";
+import { ServiceSchedulerScheduledDeriveDeviceIndexed } from "./device-indexed.service.ts";
 
-import type { QueryPolyDevice } from "../../../../service/scheduler/scheduled/derive/device";
+import type { QueryPolyDevice } from "../../../../service/scheduler/scheduled/derive/device/index.ts";
 
 const uuid = Schema.decodeSync(Uuid);
 const category = Schema.decodeUnknownSync(DeviceCategoryIdValue);

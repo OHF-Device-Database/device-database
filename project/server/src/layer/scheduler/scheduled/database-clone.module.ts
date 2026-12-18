@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 
-import { ModuleDatabase } from "../../database/database.module";
-import { ServiceSchedulerScheduledDatabaseClone } from "./database-clone.service";
+import { ModuleDatabase } from "../../database/database.module.ts";
+import { ServiceSchedulerScheduledDatabaseClone } from "./database-clone.service.ts";
 
 @Module({
 	imports: [ModuleDatabase],

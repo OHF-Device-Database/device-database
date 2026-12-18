@@ -6,10 +6,10 @@ import {
 } from "@nestjs/common";
 import type { PickDeep } from "type-fest";
 
-import race from "../../../utility/race-as-promised";
-import { Config } from "../../config/config.module";
-import { ServiceLockfileCoordinator } from "../../database/lockfile-coordinator.service";
-import { ServiceSnapshotDeferIngest } from "./ingest.service";
+import race from "../../../utility/race-as-promised.js";
+import { Config } from "../../config/config.module.ts";
+import { ServiceLockfileCoordinator } from "../../database/lockfile-coordinator.service.ts";
+import { ServiceSnapshotDeferIngest } from "./ingest.service.ts";
 
 @Injectable()
 export class ServiceSnapshotDeferIngestCoordinator

@@ -1,13 +1,13 @@
 import { Schema } from "effect";
 
-import { isSome, type Maybe } from "../../../../type/maybe";
-import { IndexExportTraitValueLookupEntity } from "../lookup";
+import { isSome, type Maybe } from "../../../../type/maybe.ts";
+import { IndexExportTraitValueLookupEntity } from "../lookup.ts";
 import {
 	CONNECTIVITY,
 	type IndexExportableDevice,
 	LOCAL_OPERATION,
-} from "./base";
-import { IndexExportDeriveDevice } from "./device";
+} from "./base.ts";
+import { IndexExportDeriveDevice } from "./device.ts";
 
 /**
  * device as either derived from telemetry or present in a tree, traits of the former are derived as by {@link IndexExportDeriveDevice.traits}

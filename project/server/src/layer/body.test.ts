@@ -8,6 +8,7 @@ import { PayloadTooLargeException } from "@nestjs/common";
 import { DiscoveryService, MetadataScanner, Reflector } from "@nestjs/core";
 import { firstValueFrom, from, of, throwError } from "rxjs";
 
+import { InterceptorRouteBody } from "./body.interceptor.ts";
 import {
 	REQUEST_BODY_LIMIT,
 	ROUTE_BODY_STREAM,
@@ -15,12 +16,11 @@ import {
 	type StreamedRequest,
 	streamedRouteMatcher,
 	streamedRoutes,
-} from "./body";
-import { InterceptorRouteBody } from "./body.interceptor";
-import { _Route } from "./route";
-import { executionContext } from "./test";
+} from "./body.ts";
+import { _Route } from "./route.ts";
+import { executionContext } from "./test.ts";
 
-import type { RequestStreamStub } from "./test";
+import type { RequestStreamStub } from "./test.ts";
 
 type Paths = {
 	readonly "/upload": {

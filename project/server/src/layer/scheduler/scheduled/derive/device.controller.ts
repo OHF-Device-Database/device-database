@@ -1,23 +1,25 @@
 import { Controller, Inject, UseInterceptors } from "@nestjs/common";
 import { Schema } from "effect";
 
-import integrations from "../../../../data/categorized-integrations.json";
-import { logger as parentLogger } from "../../../../logger";
+import integrations from "../../../../data/categorized-integrations.json" with {
+	type: "json",
+};
+import { logger as parentLogger } from "../../../../logger.ts";
 import {
 	DeviceCategoryIdValue,
 	DeviceConnectivityValue,
-} from "../../../../service/scheduler/scheduled/derive/device";
-import { floor, Integer } from "../../../../type/codec/integer";
-import { Uuid } from "../../../../type/codec/uuid";
-import { isNone, isSome } from "../../../../type/maybe";
-import { RequestPath } from "../../../http";
-import { ServiceIngress } from "../../../ingress/ingress.service";
-import { Route } from "../../../route";
+} from "../../../../service/scheduler/scheduled/derive/device/index.ts";
+import { floor, Integer } from "../../../../type/codec/integer.ts";
+import { Uuid } from "../../../../type/codec/uuid.ts";
+import { isNone, isSome } from "../../../../type/maybe.ts";
+import { RequestPath } from "../../../http.ts";
+import { ServiceIngress } from "../../../ingress/ingress.service.ts";
+import { Route } from "../../../route.ts";
 import {
 	type SchedulerScheduledDeriveDeviceIndexed,
 	ServiceSchedulerScheduledDeriveDeviceIndexed,
-} from "./device-indexed.service";
-import { InterceptorSchedulerScheduledDeriveDeviceEtag } from "./etag.interceptor";
+} from "./device-indexed.service.ts";
+import { InterceptorSchedulerScheduledDeriveDeviceEtag } from "./etag.interceptor.ts";
 
 type Integration = keyof typeof integrations;
 

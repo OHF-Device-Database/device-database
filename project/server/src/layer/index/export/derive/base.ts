@@ -1,10 +1,10 @@
 import categorizedIntegrations from "../../../../data/categorized-integrations.json" with {
 	type: "json",
 };
-import { parseIndexJsonTree } from "../../json";
-import { type LinkResource, linkUri } from "../../locate";
+import { parseIndexJsonTree } from "../../json.ts";
+import { type LinkResource, linkUri } from "../../locate.ts";
 
-import type { IndexExportNode } from "../tree";
+import type { IndexExportNode } from "../tree.ts";
 
 /** derived device as read by the export */
 export type IndexExportableDevice = {

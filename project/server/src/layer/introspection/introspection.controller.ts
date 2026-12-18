@@ -10,11 +10,11 @@ import {
 } from "@nestjs/common";
 import { HttpAdapterHost } from "@nestjs/core";
 
-import { GuardIntrospection } from "./introspection.guard";
-import { ServiceIntrospection } from "./introspection.service";
+import { GuardIntrospection } from "./introspection.guard.ts";
+import { ServiceIntrospection } from "./introspection.service.ts";
 
-import type { IntrospectionRegistry } from "../../service/introspect";
-import type { HttpResponse } from "../http";
+import type { IntrospectionRegistry } from "../../service/introspect/index.ts";
+import type { HttpResponse } from "../http.ts";
 
 /** assumes that all registries emit prometheus-style metrics */
 const CONTENT_TYPE_COMBINED = "text/plain; version=0.0.4; charset=utf-8";

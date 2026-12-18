@@ -4,17 +4,17 @@ import { join } from "node:path";
 
 import { Schema } from "effect";
 
-import { logger as parentLogger } from "../../../logger";
-import { isNone, isSome } from "../../../type/maybe";
+import { logger as parentLogger } from "../../../logger.ts";
+import { isNone, isSome } from "../../../type/maybe.ts";
 import {
 	POSTFLIGHT_BEGIN,
 	POSTFLIGHT_END,
 	PREFLIGHT_BEGIN,
 	PREFLIGHT_END,
-} from "./base";
+} from "./base.ts";
 
-import type { IDatabase } from "..";
-import type { DatabaseName } from "../base";
+import type { DatabaseName } from "../base.ts";
+import type { IDatabase } from "../index.ts";
 
 const logger = parentLogger.child({ label: "database-migrate" });
 

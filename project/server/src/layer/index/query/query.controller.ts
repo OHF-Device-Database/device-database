@@ -4,19 +4,19 @@ import { Schema } from "effect";
 import integrations from "../../../data/categorized-integrations.json" with {
 	type: "json",
 };
-import { floor, Integer } from "../../../type/codec/integer";
-import { Uuid } from "../../../type/codec/uuid";
-import { isNone, type Maybe } from "../../../type/maybe";
-import { RequestPath } from "../../http";
-import { ServiceIngress } from "../../ingress/ingress.service";
-import { Route } from "../../route";
-import { ServiceSchedulerScheduledDeriveDevice } from "../../scheduler/scheduled/derive/device.service";
-import { EntityKind } from "../locate";
-import { InterceptorIndexQueryEtag } from "./etag.interceptor";
+import { floor, Integer } from "../../../type/codec/integer.ts";
+import { Uuid } from "../../../type/codec/uuid.ts";
+import { isNone, type Maybe } from "../../../type/maybe.ts";
+import { RequestPath } from "../../http.ts";
+import { ServiceIngress } from "../../ingress/ingress.service.ts";
+import { Route } from "../../route.ts";
+import { ServiceSchedulerScheduledDeriveDevice } from "../../scheduler/scheduled/derive/device.service.ts";
+import { EntityKind } from "../locate.ts";
+import { InterceptorIndexQueryEtag } from "./etag.interceptor.ts";
 import {
 	type IndexQueryTraitFilter,
 	parseIndexQueryTraitFilters,
-} from "./filter";
+} from "./filter.ts";
 import {
 	INDEX_QUERY_VALUES_SIZE,
 	type IndexQueryDefinition,
@@ -25,8 +25,8 @@ import {
 	type IndexQueryValues,
 	indexQueryTerms,
 	ServiceIndexQuery,
-} from "./query.service";
-import { IndexQueryRender } from "./render";
+} from "./query.service.ts";
+import { IndexQueryRender } from "./render.ts";
 
 const Page = Schema.compose(Schema.NumberFromString, Integer);
 const Size = Schema.compose(

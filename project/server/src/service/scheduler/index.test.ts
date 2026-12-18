@@ -1,15 +1,15 @@
 import { type TestContext, test } from "node:test";
 
-import { unroll } from "../../utility/iterable";
-import { testDatabase } from "../database/utility";
-import { StubIntrospection } from "../introspect/stub";
-import { Scheduler, SchedulerWaitLateError } from ".";
+import { unroll } from "../../utility/iterable.ts";
+import { testDatabase } from "../database/utility.ts";
+import { StubIntrospection } from "../introspect/stub.ts";
+import { Scheduler, SchedulerWaitLateError } from "./index.ts";
 
 import type {
 	SchedulerScheduled,
 	SchedulerScheduledContext,
 	SchedulerScheduledDescriptor,
-} from "./base";
+} from "./base.ts";
 
 test("plan", (t: TestContext) => {
 	// unscheduled scheduled units are not included in plan unless they are a prerequisite of another scheduled unit

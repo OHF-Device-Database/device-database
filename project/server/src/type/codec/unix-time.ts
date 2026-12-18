@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 
-import { floor, Integer } from "./integer";
+import { floor, Integer } from "./integer.ts";
 
 export const UnixTime = Integer.pipe(
 	Schema.nonNegative(),

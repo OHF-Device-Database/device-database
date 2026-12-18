@@ -1,8 +1,8 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { BUILD } from "../../../build";
-import { InterceptorEtag } from "../../etag.interceptor";
-import { ServiceIndexQuery } from "./query.service";
+import { BUILD } from "../../../build.ts";
+import { InterceptorEtag } from "../../etag.interceptor.ts";
+import { ServiceIndexQuery } from "./query.service.ts";
 
 /** weak entity tag of every index response, readable as `<history commit>.<dcl ledger height>.<derivation time>.<build>` */
 export const indexQueryEtag = ({

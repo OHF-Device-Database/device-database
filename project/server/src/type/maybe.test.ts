@@ -1,6 +1,6 @@
 import { type TestContext, test } from "node:test";
 
-import { isNone, isSome } from "./maybe";
+import { isNone, isSome } from "./maybe.ts";
 
 test("some", (t: TestContext) => {
 	t.assert.ok(isSome("some"));

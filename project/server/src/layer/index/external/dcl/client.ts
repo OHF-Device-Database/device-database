@@ -1,10 +1,10 @@
 import { Schema } from "effect";
 import { isLeft } from "effect/Either";
 
-import { isNone, type Maybe } from "../../../../type/maybe";
+import { isNone, type Maybe } from "../../../../type/maybe.ts";
 
-import type { Config } from "../../../config/config.module";
-import type { IndexFetch } from "../../paced";
+import type { Config } from "../../../config/config.module.ts";
+import type { IndexFetch } from "../../paced.ts";
 
 export type IndexExternalDclConfig = Omit<Config["index"]["dcl"], "enable">;
 

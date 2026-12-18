@@ -2,11 +2,11 @@ import { type TestContext, test } from "node:test";
 
 import { Schema } from "effect";
 
-import { logger } from "../../../logger";
-import { parseIndexJsonTree } from "../json";
-import { shard } from "../locate";
-import { IndexExportTraitValueLookup } from "./lookup";
-import { IndexExportTree } from "./tree";
+import { logger } from "../../../logger.ts";
+import { parseIndexJsonTree } from "../json.ts";
+import { shard } from "../locate.ts";
+import { IndexExportTraitValueLookup } from "./lookup.ts";
+import { IndexExportTree } from "./tree.ts";
 
 logger.silent = true;
 

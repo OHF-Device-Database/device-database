@@ -1,8 +1,8 @@
 import { type TestContext, test } from "node:test";
 
-import { CallbackVendorSlack } from "./";
+import { CallbackVendorSlack } from "./index.ts";
 
-import type { ISnapshotDeferIngest } from "../../../snapshot/defer/ingest";
+import type { ISnapshotDeferIngest } from "../../../snapshot/defer/ingest.ts";
 
 test("genuine", (t: TestContext) => {
 	{

@@ -14,12 +14,12 @@ import { copyFile, readdir, rm } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-import { logger as parentLogger } from "../../logger";
+import { logger as parentLogger } from "../../logger.ts";
 import {
 	bake,
 	type DatabaseDescriptorBaked,
 	peek as peekDescriptor,
-} from "./base";
+} from "./base.ts";
 
 const logger = parentLogger.child({ label: "db-domain" });
 

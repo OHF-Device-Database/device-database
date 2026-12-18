@@ -1,19 +1,19 @@
 import { type TestContext, test } from "node:test";
 
-import { logger } from "../../../../logger";
-import { parseIndexJsonTree } from "../../json";
-import { shard } from "../../locate";
+import { logger } from "../../../../logger.ts";
+import { parseIndexJsonTree } from "../../json.ts";
+import { shard } from "../../locate.ts";
 import {
 	type IndexExportCorrelateDclModel,
 	ServiceIndexExportCorrelateDcl,
-} from "../correlate/dcl.service";
-import { IndexExportTraitValueLookup } from "../lookup";
-import { IndexExportTree } from "../tree";
-import { IndexExportDeviceAccessor } from "./accessor";
-import { IndexExportDeriveDcl } from "./dcl";
-import { IndexExportDeriveDevice } from "./device";
+} from "../correlate/dcl.service.ts";
+import { IndexExportTraitValueLookup } from "../lookup.ts";
+import { IndexExportTree } from "../tree.ts";
+import { IndexExportDeviceAccessor } from "./accessor.ts";
+import { IndexExportDeriveDcl } from "./dcl.ts";
+import { IndexExportDeriveDevice } from "./device.ts";
 
-import type { IndexExportableDevice } from "./base";
+import type { IndexExportableDevice } from "./base.ts";
 
 logger.silent = true;
 

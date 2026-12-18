@@ -1,16 +1,16 @@
-import { isNone, isSome } from "../../../../type/maybe";
-import { shard } from "../../locate";
+import { isNone, isSome } from "../../../../type/maybe.ts";
+import { shard } from "../../locate.ts";
 import {
 	type IndexExportCorrelateDcl,
 	IndexExportCorrelateDclVid,
 	ServiceIndexExportCorrelateDcl,
-} from "../correlate/dcl.service";
-import { IndexExportTree } from "../tree";
-import { valued, valuedAll } from "./base";
-import { IndexExportDeriveDevice } from "./device";
+} from "../correlate/dcl.service.ts";
+import { IndexExportTree } from "../tree.ts";
+import { valued, valuedAll } from "./base.ts";
+import { IndexExportDeriveDevice } from "./device.ts";
 
-import type { IndexExportTraitValueLookup } from "../lookup";
-import type { IndexExportDeviceAccessor } from "./accessor";
+import type { IndexExportTraitValueLookup } from "../lookup.ts";
+import type { IndexExportDeviceAccessor } from "./accessor.ts";
 
 const DCL_SOURCE = { kind: "database", value: "csa" } as const;
 

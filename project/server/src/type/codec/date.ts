@@ -1,7 +1,7 @@
 import { Schema } from "effect/index";
 
-import { floor } from "./integer";
-import { UnixTime } from "./unix-time";
+import { floor } from "./integer.ts";
+import { UnixTime } from "./unix-time.ts";
 
 /* node:coverage disable */
 export const DateFromUnixTime = Schema.transform(

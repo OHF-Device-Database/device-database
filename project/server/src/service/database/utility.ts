@@ -3,16 +3,16 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { env } from "node:process";
 
-import { Database, DatabaseSwappable, type IDatabase } from ".";
 import {
 	bake,
 	type DatabaseAttached,
 	type DatabaseDescriptorBaked,
 	type DatabaseName,
 	databaseAttached,
-} from "./base";
-import { DatabaseDomain } from "./domain";
-import { DatabaseMigrate } from "./migrate";
+} from "./base.ts";
+import { DatabaseDomain } from "./domain.ts";
+import { Database, DatabaseSwappable, type IDatabase } from "./index.ts";
+import { DatabaseMigrate } from "./migrate/index.ts";
 
 const __dirname = import.meta.dirname;
 

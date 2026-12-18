@@ -1,17 +1,17 @@
 import { type TestContext, test } from "node:test";
 
-import { logger } from "../../../logger";
-import { testDatabase } from "../../../service/database/utility";
-import { ServiceIngress } from "../../ingress/ingress.service";
-import { invoke } from "../../test";
-import { IndexExportDeriveDevice } from "../export/derive/device";
-import { HEAD_ENTITY_INSERTS } from "../index.service";
-import { ControllerIndexQuery } from "./query.controller";
-import { ServiceIndexQuery } from "./query.service";
+import { logger } from "../../../logger.ts";
+import { testDatabase } from "../../../service/database/utility.ts";
+import { ServiceIngress } from "../../ingress/ingress.service.ts";
+import { invoke } from "../../test.ts";
+import { IndexExportDeriveDevice } from "../export/derive/device.ts";
+import { HEAD_ENTITY_INSERTS } from "../index.service.ts";
+import { ControllerIndexQuery } from "./query.controller.ts";
+import { ServiceIndexQuery } from "./query.service.ts";
 
-import type { IDatabase } from "../../../service/database";
-import type { SchedulerScheduledDeriveDeviceDeviceMono } from "../../../service/scheduler/scheduled/derive/device";
-import type { ServiceSchedulerScheduledDeriveDevice } from "../../scheduler/scheduled/derive/device.service";
+import type { IDatabase } from "../../../service/database/index.ts";
+import type { SchedulerScheduledDeriveDeviceDeviceMono } from "../../../service/scheduler/scheduled/derive/device/index.ts";
+import type { ServiceSchedulerScheduledDeriveDevice } from "../../scheduler/scheduled/derive/device.service.ts";
 
 const ORIGIN = "https://example.com";
 

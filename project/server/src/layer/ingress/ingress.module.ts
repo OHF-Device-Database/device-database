@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 
-import { ModuleConfig } from "../config/config.module";
-import { ServiceIngress } from "./ingress.service";
+import { ModuleConfig } from "../config/config.module.ts";
+import { ServiceIngress } from "./ingress.service.ts";
 
 @Module({
 	imports: [ModuleConfig],

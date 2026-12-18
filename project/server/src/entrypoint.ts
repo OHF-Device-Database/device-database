@@ -8,16 +8,16 @@ import { assignToObject } from "@nestjs/core/repl/assign-to-object.util.js";
 import { ReplContext } from "@nestjs/core/repl/repl-context.js";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 
-import { globals } from "./inspectable";
-import { ModuleApp } from "./layer/app.module";
+import { globals } from "./inspectable.ts";
+import { ModuleApp } from "./layer/app.module.ts";
 import {
 	REQUEST_BODY_LIMIT,
 	streamedRouteMatcher,
 	streamedRoutes,
-} from "./layer/body.js";
-import { Config } from "./layer/config/config.module";
-import { AdapterLogger } from "./layer/logging";
-import { logger } from "./logger";
+} from "./layer/body.ts";
+import { Config } from "./layer/config/config.module.ts";
+import { AdapterLogger } from "./layer/logging.ts";
+import { logger } from "./logger.ts";
 
 void (async () => {
 	const app = await NestFactory.create<NestExpressApplication>(ModuleApp, {

@@ -1,8 +1,8 @@
 import { type TestContext, test } from "node:test";
 
-import { testDatabase } from "../../../../database/utility";
-import { parseCommandTextDatabaseQuery } from "./database-query";
-import { build, ctx, errors, texts } from "./utility";
+import { testDatabase } from "../../../../database/utility.ts";
+import { parseCommandTextDatabaseQuery } from "./database-query.ts";
+import { build, ctx, errors, texts } from "./utility.ts";
 
 test("/database-query", async (t: TestContext) => {
 	await using db = await testDatabase("derived", {

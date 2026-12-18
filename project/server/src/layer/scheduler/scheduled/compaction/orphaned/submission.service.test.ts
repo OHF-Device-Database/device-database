@@ -1,19 +1,19 @@
 import { randomBytes } from "node:crypto";
 import { type TestContext, test } from "node:test";
 
-import { logger } from "../../../../../logger";
-import { testDatabaseSwappable } from "../../../../../service/database/utility";
-import { StubIntrospection } from "../../../../../service/introspect/stub";
-import { Snapshot } from "../../../../../service/snapshot";
-import { Voucher } from "../../../../../service/voucher";
-import { floor } from "../../../../../type/codec/integer";
-import { uuid } from "../../../../../type/codec/uuid";
-import { floorTime } from "../../../../../utility/floor-time";
-import { unroll } from "../../../../../utility/iterable";
-import { ServiceSchedulerScheduledDatabaseClone } from "../../database-clone.service";
-import { ServiceSchedulerScheduledCompactionOrphanedSubmission } from "./submission.service";
+import { logger } from "../../../../../logger.ts";
+import { testDatabaseSwappable } from "../../../../../service/database/utility.ts";
+import { StubIntrospection } from "../../../../../service/introspect/stub.ts";
+import { Snapshot } from "../../../../../service/snapshot/index.ts";
+import { Voucher } from "../../../../../service/voucher/index.ts";
+import { floor } from "../../../../../type/codec/integer.ts";
+import { uuid } from "../../../../../type/codec/uuid.ts";
+import { floorTime } from "../../../../../utility/floor-time.ts";
+import { unroll } from "../../../../../utility/iterable.ts";
+import { ServiceSchedulerScheduledDatabaseClone } from "../../database-clone.service.ts";
+import { ServiceSchedulerScheduledCompactionOrphanedSubmission } from "./submission.service.ts";
 
-import type { IDatabase } from "../../../../../service/database";
+import type { IDatabase } from "../../../../../service/database/index.ts";
 
 logger.silent = true;
 

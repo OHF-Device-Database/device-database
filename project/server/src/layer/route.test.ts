@@ -1,15 +1,15 @@
 import { type TestContext, test } from "node:test";
 
 import { BadRequestException } from "@nestjs/common";
-import { PATH_METADATA } from "@nestjs/common/constants";
+import { PATH_METADATA } from "@nestjs/common/constants.js";
 import { Reflector } from "@nestjs/core";
 import { Schema } from "effect";
 
-import { _Route, ROUTE_DECODED, RouteSchemaMetadata } from "./route";
-import { intercept, invoke, routeArguments } from "./test";
+import { _Route, ROUTE_DECODED, RouteSchemaMetadata } from "./route.ts";
+import { intercept, invoke, routeArguments } from "./test.ts";
 
-import type { _Implements } from "./schema";
-import type { RequestStub } from "./test";
+import type { _Implements } from "./schema.ts";
+import type { RequestStub } from "./test.ts";
 
 const declaredArguments = (
 	controller: new (...args: never[]) => unknown,

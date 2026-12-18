@@ -1,22 +1,22 @@
 import { type DynamicModule, Module } from "@nestjs/common";
 import type { PickDeep } from "type-fest";
 
-import { isNone } from "../../../../type/maybe";
-import { Config, ModuleConfig } from "../../../config/config.module";
+import { isNone } from "../../../../type/maybe.ts";
+import { Config, ModuleConfig } from "../../../config/config.module.ts";
 import {
 	DatabaseDerived,
 	DatabaseStaging,
 	ModuleDatabase,
-} from "../../../database/database.module";
-import { ModuleSchedulerCoordinator } from "../../../scheduler/scheduler-coordinator.module";
-import { ServiceSchedulerCoordinator } from "../../../scheduler/scheduler-coordinator.service";
-import { ModuleSnapshotDeferIngest } from "../../../snapshot/defer/ingest.module";
-import { ServiceSnapshotDeferIngest } from "../../../snapshot/defer/ingest.service";
-import { ControllerCallbackVendorSlack } from "./slack.controller";
-import { CallbackVendorSlack } from "./slack.interface";
-import { ServiceCallbackVendorSlack } from "./slack.service";
+} from "../../../database/database.module.ts";
+import { ModuleSchedulerCoordinator } from "../../../scheduler/scheduler-coordinator.module.ts";
+import { ServiceSchedulerCoordinator } from "../../../scheduler/scheduler-coordinator.service.ts";
+import { ModuleSnapshotDeferIngest } from "../../../snapshot/defer/ingest.module.ts";
+import { ServiceSnapshotDeferIngest } from "../../../snapshot/defer/ingest.service.ts";
+import { ControllerCallbackVendorSlack } from "./slack.controller.ts";
+import { CallbackVendorSlack } from "./slack.interface.ts";
+import { ServiceCallbackVendorSlack } from "./slack.service.ts";
 
-import type { IDatabase } from "../../../../service/database";
+import type { IDatabase } from "../../../../service/database/index.ts";
 
 @Module({})
 export class ModuleCallbackVendorSlack {

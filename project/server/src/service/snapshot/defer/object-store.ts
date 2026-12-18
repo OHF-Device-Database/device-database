@@ -12,23 +12,23 @@ import {
 import { Upload } from "@aws-sdk/lib-storage";
 import { Schema } from "effect/index";
 
-import { logger as parentLogger } from "../../../logger";
-import { isNone, type Maybe } from "../../../type/maybe";
-import { LineSplitTransform } from "../../../utility/line-split-transform";
-import { Voucher } from "../../voucher";
-import { type ISnapshot, Snapshot, type SnapshotVoucher } from "..";
+import { logger as parentLogger } from "../../../logger.ts";
+import { isNone, type Maybe } from "../../../type/maybe.ts";
+import { LineSplitTransform } from "../../../utility/line-split-transform.ts";
+import { Voucher } from "../../voucher/index.ts";
+import { type ISnapshot, Snapshot, type SnapshotVoucher } from "../index.ts";
 import {
 	type SnapshotRequestTransform,
 	SnapshotRequestTransformOut,
-} from "../stream";
+} from "../stream.ts";
 
-import type { Config } from "../../../config";
-import type { Uuid } from "../../../type/codec/uuid";
+import type { Config } from "../../../config/index.ts";
+import type { Uuid } from "../../../type/codec/uuid.ts";
 import type {
 	ISnapshotDeferTarget,
 	SnapshotDeferTargetDeferred,
 	SnapshotDeferTargetDeferredSnapshot,
-} from "./base";
+} from "./base.ts";
 
 const logger = parentLogger.child({
 	label: "snapshot-defer-target-object-store",

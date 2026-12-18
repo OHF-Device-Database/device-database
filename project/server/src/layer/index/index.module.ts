@@ -1,17 +1,17 @@
 import { Module } from "@nestjs/common";
 import type { PickDeep } from "type-fest";
 
-import { logger as parentLogger } from "../../logger";
-import { isNone } from "../../type/maybe";
-import { Config, ModuleConfig } from "../config/config.module";
-import { ModuleDatabase } from "../database/database.module";
-import { ModuleIndexExportCorrelateDcl } from "./export/correlate/dcl.module";
-import { ServiceIndexExport } from "./export/export.service";
-import { IndexForge } from "./forge/base";
-import { ControllerIndexVendorGitHub } from "./forge/github/github.controller";
-import { IndexForgeGitHub } from "./forge/github/github.service";
-import { ServiceIndex } from "./index.service";
-import { paced } from "./paced";
+import { logger as parentLogger } from "../../logger.ts";
+import { isNone } from "../../type/maybe.ts";
+import { Config, ModuleConfig } from "../config/config.module.ts";
+import { ModuleDatabase } from "../database/database.module.ts";
+import { ModuleIndexExportCorrelateDcl } from "./export/correlate/dcl.module.ts";
+import { ServiceIndexExport } from "./export/export.service.ts";
+import { IndexForge } from "./forge/base.ts";
+import { ControllerIndexVendorGitHub } from "./forge/github/github.controller.ts";
+import { IndexForgeGitHub } from "./forge/github/github.service.ts";
+import { ServiceIndex } from "./index.service.ts";
+import { paced } from "./paced.ts";
 
 const logger = parentLogger.child({ label: "index" });
 

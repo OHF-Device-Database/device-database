@@ -9,8 +9,8 @@ import {
 	StreamableFile,
 } from "@nestjs/common";
 
-import { isNone } from "../../../type/maybe";
-import { EXPLORER_PATH, ServiceOpenapiExplorer } from "./explorer.service";
+import { isNone } from "../../../type/maybe.ts";
+import { EXPLORER_PATH, ServiceOpenapiExplorer } from "./explorer.service.ts";
 
 @Controller(EXPLORER_PATH)
 export class ControllerOpenapiExplorer {

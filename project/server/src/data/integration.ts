@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 
-import { Category } from "./categories";
+import { Category } from "./categories.ts";
 import categorizedIntegrations from "./categorized-integrations.json" with {
 	type: "json",
 };

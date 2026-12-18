@@ -1,4 +1,4 @@
-import { isNone, type Maybe } from "../../../type/maybe";
+import { isNone, type Maybe } from "../../../type/maybe.ts";
 
 /** trait type of a definition, as exposed by the api */
 export type IndexQueryTraitType =

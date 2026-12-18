@@ -9,8 +9,8 @@ import {
 import { HttpAdapterHost } from "@nestjs/core";
 import type { PickDeep } from "type-fest";
 
-import { isNone, isSome, type Maybe } from "../../type/maybe";
-import { Config } from "../config/config.module";
+import { isNone, isSome, type Maybe } from "../../type/maybe.ts";
+import { Config } from "../config/config.module.ts";
 
 type AuthorizedRequest = {
 	headers: { authorization?: string };

@@ -2,18 +2,21 @@ import { type TestContext, test } from "node:test";
 
 import type { PickDeep } from "type-fest";
 
-import { logger } from "../../logger";
-import { StubIntrospection } from "../../service/introspect/stub";
-import { Scheduler } from "../../service/scheduler";
-import { Suspendable, SuspendableHandle } from "../../service/suspendable";
-import race from "../../utility/race-as-promised";
-import { ServiceSchedulerCoordinator } from "./scheduler-coordinator.service";
+import { logger } from "../../logger.ts";
+import { StubIntrospection } from "../../service/introspect/stub.ts";
+import { Scheduler } from "../../service/scheduler/index.ts";
+import {
+	Suspendable,
+	SuspendableHandle,
+} from "../../service/suspendable/index.ts";
+import race from "../../utility/race-as-promised.js";
+import { ServiceSchedulerCoordinator } from "./scheduler-coordinator.service.ts";
 
-import type { SchedulerEpoch } from "../../service/scheduler";
-import type { Config } from "../config/config.module";
-import type { ServiceLockfileCoordinator } from "../database/lockfile-coordinator.service";
-import type { ServiceSnapshotDeferIngest } from "../snapshot/defer/ingest.service";
-import type { ServiceScheduler } from "./scheduler.service";
+import type { SchedulerEpoch } from "../../service/scheduler/index.ts";
+import type { Config } from "../config/config.module.ts";
+import type { ServiceLockfileCoordinator } from "../database/lockfile-coordinator.service.ts";
+import type { ServiceSnapshotDeferIngest } from "../snapshot/defer/ingest.service.ts";
+import type { ServiceScheduler } from "./scheduler.service.ts";
 
 logger.silent = true;
 

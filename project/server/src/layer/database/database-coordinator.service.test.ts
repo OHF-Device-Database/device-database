@@ -6,16 +6,16 @@ import { type TestContext, test } from "node:test";
 
 import type { PickDeep } from "type-fest";
 
-import { logger } from "../../logger";
-import { DatabaseSwappable } from "../../service/database";
-import { DatabaseDomain, peek } from "../../service/database/domain";
-import { workingWatch } from "../../utility/watch-probe";
-import { ServiceDatabaseCoordinator } from "./database-coordinator.service";
+import { logger } from "../../logger.ts";
+import { DatabaseDomain, peek } from "../../service/database/domain.ts";
+import { DatabaseSwappable } from "../../service/database/index.ts";
+import { workingWatch } from "../../utility/watch-probe.ts";
+import { ServiceDatabaseCoordinator } from "./database-coordinator.service.ts";
 
-import type { IDatabase } from "../../service/database";
-import type { DatabaseName } from "../../service/database/base";
-import type { Config } from "../config/config.module";
-import type { Databases } from "./database.module";
+import type { DatabaseName } from "../../service/database/base.ts";
+import type { IDatabase } from "../../service/database/index.ts";
+import type { Config } from "../config/config.module.ts";
+import type { Databases } from "./database.module.ts";
 
 logger.silent = true;
 

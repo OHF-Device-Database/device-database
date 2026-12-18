@@ -1,29 +1,29 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { DatabaseStaging } from "../../../database/database.module";
+import { DatabaseStaging } from "../../../database/database.module.ts";
 import {
 	ServiceSchedulerScheduledDatabaseClone,
 	type ServiceSchedulerScheduledDatabaseCloneDescriptor,
-} from "../database-clone.service";
+} from "../database-clone.service.ts";
 import {
 	ServiceSchedulerScheduledRetentionRevocation,
 	type ServiceSchedulerScheduledRetentionRevocationDescriptor,
-} from "../retention/revocation.service";
+} from "../retention/revocation.service.ts";
 import {
 	ServiceSchedulerScheduledCompactionOrphanedAttached,
 	type ServiceSchedulerScheduledCompactionOrphanedAttachedDescriptor,
-} from "./orphaned/attached.service";
+} from "./orphaned/attached.service.ts";
 import {
 	ServiceSchedulerScheduledCompactionOrphanedSubmission,
 	type ServiceSchedulerScheduledCompactionOrphanedSubmissionDescriptor,
-} from "./orphaned/submission.service";
+} from "./orphaned/submission.service.ts";
 
-import type { IDatabaseSwappable } from "../../../../service/database";
+import type { IDatabaseSwappable } from "../../../../service/database/index.ts";
 import type {
 	SchedulerScheduled,
 	SchedulerScheduledContext,
 	SchedulerScheduledDescriptor,
-} from "../../../../service/scheduler/base";
+} from "../../../../service/scheduler/base.ts";
 
 @Injectable()
 export class ServiceSchedulerScheduledCompactionOptimize

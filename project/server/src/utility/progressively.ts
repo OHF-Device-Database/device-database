@@ -1,4 +1,4 @@
-import race from "./race-as-promised";
+import race from "./race-as-promised.js";
 
 export async function* progressively<I, T extends Promise<I>>(
 	values: Iterable<T>,

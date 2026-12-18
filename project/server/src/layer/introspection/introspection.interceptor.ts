@@ -8,14 +8,14 @@ import { HttpAdapterHost, Reflector } from "@nestjs/core";
 import type { Observable } from "rxjs";
 import { tap } from "rxjs/operators";
 
-import { RouteSchemaMetadata } from "../route";
-import { ServiceIntrospection } from "./introspection.service";
+import { RouteSchemaMetadata } from "../route.ts";
+import { ServiceIntrospection } from "./introspection.service.ts";
 
 import type {
 	IntrospectionMetricCounter,
 	IntrospectionMetricHistogram,
-} from "../../service/introspect";
-import type { RouteSchema } from "../schema";
+} from "../../service/introspect/index.ts";
+import type { RouteSchema } from "../schema.ts";
 
 type Labels = Record<"method" | "status" | "ok" | "route", string>;
 

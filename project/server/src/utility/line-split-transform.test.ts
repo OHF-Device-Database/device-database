@@ -2,7 +2,7 @@ import { pipeline, Readable, Transform } from "node:stream";
 import { type TestContext, test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 
-import { LineSplitTransform } from "./line-split-transform";
+import { LineSplitTransform } from "./line-split-transform.ts";
 
 /** feeds `chunks` through the transform and collects every pushed line */
 const split = async (

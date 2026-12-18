@@ -9,9 +9,9 @@ import {
 } from "@nestjs/common";
 import { DiscoveryService, MetadataScanner, Reflector } from "@nestjs/core";
 
-import { RouteSchemaMetadata } from "./route";
+import { RouteSchemaMetadata } from "./route.ts";
 
-import type { RouteSchema } from "./schema";
+import type { RouteSchema } from "./schema.ts";
 
 /** the largest request body a route accepts, in bytes */
 export const REQUEST_BODY_LIMIT = 5120 * 1024;

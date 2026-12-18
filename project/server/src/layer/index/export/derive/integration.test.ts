@@ -1,15 +1,15 @@
 import { type TestContext, test } from "node:test";
 
-import { parseIndexJsonTree } from "../../json";
-import { shard } from "../../locate";
+import { parseIndexJsonTree } from "../../json.ts";
+import { shard } from "../../locate.ts";
 import {
 	IndexExportCategoryHaId,
 	IndexExportCategoryId,
 	IndexExportCorrelateCategory,
-} from "../correlate/category";
-import { IndexExportTraitValueLookup } from "../lookup";
-import { IndexExportTree } from "../tree";
-import { IndexExportDeriveIntegration } from "./integration";
+} from "../correlate/category.ts";
+import { IndexExportTraitValueLookup } from "../lookup.ts";
+import { IndexExportTree } from "../tree.ts";
+import { IndexExportDeriveIntegration } from "./integration.ts";
 
 const device = "bbbb0000-0000-4000-8000-000000000000";
 const root = shard("devices", device);

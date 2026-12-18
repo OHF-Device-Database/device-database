@@ -4,7 +4,7 @@ import { differenceInSeconds } from "date-fns";
 import { Schema } from "effect";
 import { isLeft } from "effect/Either";
 
-import { DateFromUnixTime } from "../../type/codec/date";
+import { DateFromUnixTime } from "../../type/codec/date.ts";
 
 const VoucherSymbol = Symbol("Voucher");
 

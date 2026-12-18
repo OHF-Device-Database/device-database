@@ -1,4 +1,4 @@
-import type { IDispatchReporter } from "../base";
+import type { IDispatchReporter } from "../base.ts";
 
 export class DispatchReporterConsole implements IDispatchReporter {
 	/* node:coverage disable */

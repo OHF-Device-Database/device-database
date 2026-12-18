@@ -8,8 +8,10 @@ import { type TestContext, test } from "node:test";
 
 import type { BoundQuery, Query } from "sql-codegen/types";
 
-import { logger } from "../../logger";
-import { isSome } from "../../type/maybe";
+import { logger } from "../../logger.ts";
+import { isSome } from "../../type/maybe.ts";
+import { bake } from "./base.ts";
+import { DatabaseDomain, peek } from "./domain.ts";
 import {
 	Database,
 	DatabaseInMemoryReopenError,
@@ -18,11 +20,9 @@ import {
 	DatabaseSupervisorUnavailableError,
 	DatabaseSwappable,
 	type IDatabase,
-} from ".";
-import { bake } from "./base";
-import { DatabaseDomain, peek } from "./domain";
-import { Supervisor } from "./supervisor";
-import { testDatabase } from "./utility";
+} from "./index.ts";
+import { Supervisor } from "./supervisor.ts";
+import { testDatabase } from "./utility.ts";
 
 logger.silent = true;
 

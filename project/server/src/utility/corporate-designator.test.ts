@@ -1,6 +1,6 @@
 import { type TestContext, test } from "node:test";
 
-import { corporateDesignator } from "./corporate-designator";
+import { corporateDesignator } from "./corporate-designator.ts";
 
 test("corporate designator", (t: TestContext) => {
 	for (const [name, expected] of [

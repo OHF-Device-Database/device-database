@@ -1,8 +1,8 @@
 import { Duplex, Readable } from "node:stream";
 import { type TestContext, test } from "node:test";
 
-import { logger } from "../../../logger";
-import { bridgeFailure } from "./object-store";
+import { logger } from "../../../logger.ts";
+import { bridgeFailure } from "./object-store.ts";
 
 logger.silent = true;
 

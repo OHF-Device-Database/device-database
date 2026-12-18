@@ -1,9 +1,9 @@
 import { Schema } from "effect";
 import { isLeft } from "effect/Either";
 
-import { logger as parentLogger } from "../../../logger";
-import { isNone, isSome, type Maybe } from "../../../type/maybe";
-import { TraitValueSource } from "../index.service";
+import { logger as parentLogger } from "../../../logger.ts";
+import { isNone, isSome, type Maybe } from "../../../type/maybe.ts";
+import { TraitValueSource } from "../index.service.ts";
 import {
 	type EntityKind,
 	isLanguage,
@@ -13,9 +13,9 @@ import {
 	linkUriOf,
 	locate,
 	traitOf,
-} from "../locate";
+} from "../locate.ts";
 
-import type { IndexExportNode, ReadonlyIndexExportTree } from "./tree";
+import type { IndexExportNode, ReadonlyIndexExportTree } from "./tree.ts";
 
 const logger = parentLogger.child({ label: "index-export-lookup" });
 

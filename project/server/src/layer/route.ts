@@ -10,7 +10,7 @@ import {
 import { Reflector } from "@nestjs/core";
 import type { Schema } from "effect";
 
-import type { paths } from "../schema";
+import type { paths } from "../schema.ts";
 import type {
 	_Codec,
 	_EndpointResponse,
@@ -19,7 +19,7 @@ import type {
 	HttpMethod,
 	RouteCodec,
 	RouteSchema,
-} from "./schema";
+} from "./schema.ts";
 
 /** metadata key used by response interceptor to indicate that a route was registered through {@link Route} */
 export const RouteSchemaMetadata = Reflector.createDecorator<RouteSchema>({

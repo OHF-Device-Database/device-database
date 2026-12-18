@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { logger as parentLogger } from "../../../../logger";
+import { logger as parentLogger } from "../../../../logger.ts";
 import {
 	deleteExternalDclCompliance,
 	deleteExternalDclComplianceAll,
@@ -11,25 +11,25 @@ import {
 	deleteExternalDclModelVersionByModel,
 	deleteExternalDclVendor,
 	deleteExternalDclVendorAll,
-} from "../../../../service/database/query/index/external-dcl-delete";
-import { getExternalDclSync } from "../../../../service/database/query/index/external-dcl-get";
+} from "../../../../service/database/query/index/external-dcl-delete.ts";
+import { getExternalDclSync } from "../../../../service/database/query/index/external-dcl-get.ts";
 import {
 	insertExternalDclCompliance,
 	insertExternalDclModel,
 	insertExternalDclModelVersion,
 	insertExternalDclSync,
 	insertExternalDclVendor,
-} from "../../../../service/database/query/index/external-dcl-insert";
-import { isNone, isSome, type Maybe } from "../../../../type/maybe";
-import { exclusively } from "../../../../utility/exclusively";
-import { DatabaseIndex } from "../../../database/database.module";
+} from "../../../../service/database/query/index/external-dcl-insert.ts";
+import { isNone, isSome, type Maybe } from "../../../../type/maybe.ts";
+import { exclusively } from "../../../../utility/exclusively.ts";
+import { DatabaseIndex } from "../../../database/database.module.ts";
 import {
 	IndexExternalDclClient,
 	type IndexExternalDclKey,
 	keyed,
-} from "./client";
+} from "./client.ts";
 
-import type { IDatabase } from "../../../../service/database";
+import type { IDatabase } from "../../../../service/database/index.ts";
 
 const logger = parentLogger.child({ label: "index-external-dcl" });
 

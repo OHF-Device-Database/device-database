@@ -1,7 +1,7 @@
 import { Schema } from "effect/index";
 
-import { floor } from "../type/codec/integer";
-import { env, optional, required } from "./utility";
+import { floor } from "../type/codec/integer.ts";
+import { env, optional, required } from "./utility.ts";
 
 export enum SnapshotDeferTarget {
 	None = "none",

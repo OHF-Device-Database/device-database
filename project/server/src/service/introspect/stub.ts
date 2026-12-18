@@ -5,7 +5,7 @@ import type {
 	IntrospectionMetricDescriptor,
 	IntrospectionMetricGauge,
 	IntrospectionMetricHistogram,
-} from ".";
+} from "./index.ts";
 
 export class StubIntrospection implements IIntrospection {
 	private metricCounter<

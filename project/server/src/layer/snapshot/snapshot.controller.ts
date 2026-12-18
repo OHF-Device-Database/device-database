@@ -4,24 +4,24 @@ import { Controller, Inject, Optional } from "@nestjs/common";
 import { Schema } from "effect";
 import { ArrayFormatter } from "effect/ParseResult";
 
-import { logger as parentLogger } from "../../logger";
-import { stream } from "../../service/snapshot/stream";
-import { Voucher } from "../../service/voucher";
-import { isNone, isSome } from "../../type/maybe";
+import { logger as parentLogger } from "../../logger.ts";
+import { stream } from "../../service/snapshot/stream.ts";
+import { Voucher } from "../../service/voucher/index.ts";
+import { isNone, isSome } from "../../type/maybe.ts";
 import {
 	RequestBodyStream,
 	RequestBodyTooLargeError,
 	StreamedBody,
-} from "../body";
-import { ServiceIntrospection } from "../introspection/introspection.service";
-import { Route } from "../route";
-import { SnapshotDeferTarget } from "./defer/target.interface";
-import { ServiceSnapshot } from "./snapshot.service";
+} from "../body.ts";
+import { ServiceIntrospection } from "../introspection/introspection.service.ts";
+import { Route } from "../route.ts";
+import { SnapshotDeferTarget } from "./defer/target.interface.ts";
+import { ServiceSnapshot } from "./snapshot.service.ts";
 
-import type { IIntrospection } from "../../service/introspect";
-import type { SnapshotVoucher } from "../../service/snapshot";
-import type { SnapshotRequestTransformOut } from "../../service/snapshot/stream";
-import type { Implements } from "../schema";
+import type { IIntrospection } from "../../service/introspect/index.ts";
+import type { SnapshotVoucher } from "../../service/snapshot/index.ts";
+import type { SnapshotRequestTransformOut } from "../../service/snapshot/stream.ts";
+import type { Implements } from "../schema.ts";
 
 const logger = parentLogger.child({ label: "controller-snapshot" });
 

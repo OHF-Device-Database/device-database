@@ -1,8 +1,8 @@
-import { deleteDerivedSubjects } from "../../../database/query/derived/subject-delete";
-import { insertDerivedSubjects } from "../../../database/query/derived/subject-insert";
+import { deleteDerivedSubjects } from "../../../database/query/derived/subject-delete.ts";
+import { insertDerivedSubjects } from "../../../database/query/derived/subject-insert.ts";
 
-import type { IDatabase } from "../../../database";
-import type { SchedulerScheduled } from "../../base";
+import type { IDatabase } from "../../../database/index.ts";
+import type { SchedulerScheduled } from "../../base.ts";
 
 export class SchedulerScheduledDeriveSubject
 	implements SchedulerScheduled<typeof SchedulerScheduledDeriveSubject>

@@ -1,15 +1,15 @@
-import { SuspendableHandle } from "../../../../suspendable";
-import { blockMrkdwn } from "../block";
-import { CallbackVendorSlackSymbol } from "./base";
+import { SuspendableHandle } from "../../../../suspendable/index.ts";
+import { blockMrkdwn } from "../block.ts";
+import { CallbackVendorSlackSymbol } from "./base.ts";
 
-import type { CallbackVendorSlackBase } from "../base";
+import type { CallbackVendorSlackBase } from "../base.ts";
 import type {
 	Constructor,
 	HandleContext,
 	Handled,
 	ParsedCommandTextError,
 	ParsedCommandTextParsed,
-} from "./base";
+} from "./base.ts";
 
 export const parseableCommandDatabaseIngest = "/database-ingest" as const;
 export type ParseableCommandDatabaseIngest =

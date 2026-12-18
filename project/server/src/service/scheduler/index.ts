@@ -2,16 +2,16 @@ import { hrtime } from "node:process";
 
 import { type CronExpression, CronExpressionParser } from "cron-parser";
 
-import { logger as parentLogger } from "../../logger";
-import { isSome, type Maybe } from "../../type/maybe";
-import { StubIntrospection } from "../introspect/stub";
+import { logger as parentLogger } from "../../logger.ts";
+import { isSome, type Maybe } from "../../type/maybe.ts";
+import { StubIntrospection } from "../introspect/stub.ts";
 
-import type { IIntrospection } from "../introspect";
+import type { IIntrospection } from "../introspect/index.ts";
 import type {
 	SchedulerSchedule,
 	SchedulerScheduledInstance,
 	SchedulerScheduledRunContext,
-} from "./base";
+} from "./base.ts";
 
 type SchedulerActPending = { kind: "pending"; id: symbol };
 type SchedulerActSuccess = { kind: "success"; id: symbol; took: bigint };

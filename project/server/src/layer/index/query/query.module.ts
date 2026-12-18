@@ -1,10 +1,10 @@
 import { Module } from "@nestjs/common";
 
-import { ModuleDatabase } from "../../database/database.module";
-import { ModuleIngress } from "../../ingress/ingress.module";
-import { ModuleSchedulerScheduledDeriveDevice } from "../../scheduler/scheduled/derive/device.module";
-import { ControllerIndexQuery } from "./query.controller";
-import { ServiceIndexQuery } from "./query.service";
+import { ModuleDatabase } from "../../database/database.module.ts";
+import { ModuleIngress } from "../../ingress/ingress.module.ts";
+import { ModuleSchedulerScheduledDeriveDevice } from "../../scheduler/scheduled/derive/device.module.ts";
+import { ControllerIndexQuery } from "./query.controller.ts";
+import { ServiceIndexQuery } from "./query.service.ts";
 
 @Module({
 	imports: [

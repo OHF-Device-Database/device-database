@@ -3,11 +3,11 @@
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 
-import { getHistoryLatest } from "../../../service/database/query/index/history-get";
-import { isNone } from "../../../type/maybe";
-import { IndexForgeGit } from "../forge/git/git";
-import { ServiceIndex } from "../index.service";
-import { seeding } from "./utility";
+import { getHistoryLatest } from "../../../service/database/query/index/history-get.ts";
+import { isNone } from "../../../type/maybe.ts";
+import { IndexForgeGit } from "../forge/git/git.ts";
+import { ServiceIndex } from "../index.service.ts";
+import { seeding } from "./utility.ts";
 
 const options = {
 	repository: { type: "string" },

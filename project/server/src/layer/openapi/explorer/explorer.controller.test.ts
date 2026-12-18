@@ -2,8 +2,8 @@ import { type TestContext, test } from "node:test";
 
 import { NotFoundException, StreamableFile } from "@nestjs/common";
 
-import { ControllerOpenapiExplorer } from "./explorer.controller";
-import { EXPLORER_PATH, ServiceOpenapiExplorer } from "./explorer.service";
+import { ControllerOpenapiExplorer } from "./explorer.controller.ts";
+import { EXPLORER_PATH, ServiceOpenapiExplorer } from "./explorer.service.ts";
 
 const service = new ServiceOpenapiExplorer();
 

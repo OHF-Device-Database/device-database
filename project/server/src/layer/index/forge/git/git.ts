@@ -3,14 +3,14 @@ import { createInterface } from "node:readline";
 import type { Readable, Writable } from "node:stream";
 import { promisify } from "node:util";
 
-import { changes } from "../base";
+import { changes } from "../base.ts";
 
 import type {
 	IndexForge,
 	IndexForgeChange,
 	IndexForgeCommit,
 	IndexForgeEntry,
-} from "../base";
+} from "../base.ts";
 
 const exec = promisify(execFile);
 

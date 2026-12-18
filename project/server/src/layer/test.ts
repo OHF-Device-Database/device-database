@@ -1,15 +1,15 @@
 import type { Readable } from "node:stream";
 
 import type { CallHandler, ExecutionContext } from "@nestjs/common";
-import { ROUTE_ARGS_METADATA } from "@nestjs/common/constants";
+import { ROUTE_ARGS_METADATA } from "@nestjs/common/constants.js";
 import { Reflector } from "@nestjs/core";
 import { EMPTY } from "rxjs";
 
-import { InterceptorRouteBody } from "./body.interceptor";
-import { InterceptorRouteRequest } from "./request.interceptor";
+import { InterceptorRouteBody } from "./body.interceptor.ts";
+import { InterceptorRouteRequest } from "./request.interceptor.ts";
 
-import type { StreamedRequest } from "./body";
-import type { DecodedRequest } from "./route";
+import type { StreamedRequest } from "./body.ts";
+import type { DecodedRequest } from "./route.ts";
 
 // only the sections a codec and the parameter decorators read matter, so stub rather than taken from platform adapter
 export type RequestStub = DecodedRequest & {

@@ -9,22 +9,22 @@ import type {
 	ResultMode,
 } from "sql-codegen/types";
 
-import { logger as parentLogger } from "../../logger";
-import { isNone, type Maybe } from "../../type/maybe";
-import { StubIntrospection } from "../introspect/stub";
+import { logger as parentLogger } from "../../logger.ts";
+import { isNone, type Maybe } from "../../type/maybe.ts";
+import { StubIntrospection } from "../introspect/stub.ts";
 import {
 	type DatabaseAttached,
 	type DatabaseDescriptorBaked,
 	type DatabaseName,
 	isReadOnly,
 	peek as peekDescriptor,
-} from "./base";
-import { DatabaseDomain, peek as peekGeneration } from "./domain";
-import { stdLoad } from "./std";
-import { Supervisor } from "./supervisor";
+} from "./base.ts";
+import { DatabaseDomain, peek as peekGeneration } from "./domain.ts";
+import { stdLoad } from "./std.ts";
+import { Supervisor } from "./supervisor.ts";
 
-import type { IIntrospection } from "../introspect";
-import type { DatabaseDomainGeneration } from "./domain";
+import type { IIntrospection } from "../introspect/index.ts";
+import type { DatabaseDomainGeneration } from "./domain.ts";
 
 const logger = parentLogger.child({ label: "db" });
 

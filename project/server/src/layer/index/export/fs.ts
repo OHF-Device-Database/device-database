@@ -5,14 +5,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 
-import { Database } from "../../../service/database";
-import { bake } from "../../../service/database/base";
-import { DatabaseMigrate } from "../../../service/database/migrate";
-import { ServiceIndexExportCorrelateDcl } from "./correlate/dcl.service";
-import { ServiceIndexExport } from "./export.service";
+import { bake } from "../../../service/database/base.ts";
+import { Database } from "../../../service/database/index.ts";
+import { DatabaseMigrate } from "../../../service/database/migrate/index.ts";
+import { ServiceIndexExportCorrelateDcl } from "./correlate/dcl.service.ts";
+import { ServiceIndexExport } from "./export.service.ts";
 
-import type { IndexExportStats } from "./export.service";
-import type { IndexExportTree } from "./tree";
+import type { IndexExportStats } from "./export.service.ts";
+import type { IndexExportTree } from "./tree.ts";
 
 const options = {
 	derived: { type: "string" },

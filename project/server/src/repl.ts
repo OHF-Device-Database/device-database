@@ -1,7 +1,7 @@
 import { repl } from "@nestjs/core";
 
-import { globals } from "./inspectable";
-import { ModuleApp } from "./layer/app.module";
+import { globals } from "./inspectable.ts";
+import { ModuleApp } from "./layer/app.module.ts";
 
 void (async () => {
 	const r = await repl(ModuleApp);

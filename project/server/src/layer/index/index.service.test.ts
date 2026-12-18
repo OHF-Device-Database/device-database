@@ -3,19 +3,19 @@ import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { type TestContext, test } from "node:test";
 
-import { logger } from "../../logger";
-import { testDatabaseSwappable } from "../../service/database/utility";
-import { changes } from "./forge/base";
-import { advance, encoding, restore, ServiceIndex } from "./index.service";
-import { shard } from "./locate";
+import { logger } from "../../logger.ts";
+import { testDatabaseSwappable } from "../../service/database/utility.ts";
+import { changes } from "./forge/base.ts";
+import { advance, encoding, restore, ServiceIndex } from "./index.service.ts";
+import { shard } from "./locate.ts";
 
-import type { IDatabase } from "../../service/database";
+import type { IDatabase } from "../../service/database/index.ts";
 import type {
 	IndexForge,
 	IndexForgeChange,
 	IndexForgeCommit,
 	IndexForgeEntry,
-} from "./forge/base";
+} from "./forge/base.ts";
 
 logger.silent = true;
 

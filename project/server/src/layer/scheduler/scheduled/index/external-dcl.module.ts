@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 
-import { ModuleIndexExternalDcl } from "../../../index/external/dcl/dcl.module";
-import { ServiceSchedulerScheduledIndexExternalDcl } from "./external-dcl.service";
+import { ModuleIndexExternalDcl } from "../../../index/external/dcl/dcl.module.ts";
+import { ServiceSchedulerScheduledIndexExternalDcl } from "./external-dcl.service.ts";
 
 @Module({
 	imports: [ModuleIndexExternalDcl],

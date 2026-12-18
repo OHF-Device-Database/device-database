@@ -1,20 +1,20 @@
 import { Injectable } from "@nestjs/common";
 
-import { deleteOrphanedSubmission } from "../../../../../service/database/query/staging/snapshot-delete";
+import { deleteOrphanedSubmission } from "../../../../../service/database/query/staging/snapshot-delete.ts";
 import {
 	ServiceSchedulerScheduledDatabaseClone,
 	type ServiceSchedulerScheduledDatabaseCloneDescriptor,
-} from "../../database-clone.service";
+} from "../../database-clone.service.ts";
 import {
 	ServiceSchedulerScheduledRetentionRevocation,
 	type ServiceSchedulerScheduledRetentionRevocationDescriptor,
-} from "../../retention/revocation.service";
+} from "../../retention/revocation.service.ts";
 
 import type {
 	SchedulerScheduled,
 	SchedulerScheduledContext,
 	SchedulerScheduledDescriptor,
-} from "../../../../../service/scheduler/base";
+} from "../../../../../service/scheduler/base.ts";
 
 @Injectable()
 /** removes orphaned submissions and their attributions */

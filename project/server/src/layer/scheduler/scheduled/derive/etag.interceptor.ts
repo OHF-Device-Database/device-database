@@ -1,8 +1,8 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { BUILD } from "../../../../build";
-import { InterceptorEtag } from "../../../etag.interceptor";
-import { ServiceSchedulerScheduledDeriveDeviceIndexed } from "./device-indexed.service";
+import { BUILD } from "../../../../build.ts";
+import { InterceptorEtag } from "../../../etag.interceptor.ts";
+import { ServiceSchedulerScheduledDeriveDeviceIndexed } from "./device-indexed.service.ts";
 
 /**
  * weak entity tag of derived device responses, readable as `<derivation time>.<history commit>.<build>`

@@ -5,9 +5,9 @@ import { parseArgs } from "node:util";
 
 import type { BoundQuery, ConnectionMode, ResultMode } from "sql-codegen/types";
 
-import { formatNs } from "../../utility/format";
-import { Database } from ".";
-import { bake } from "./base";
+import { formatNs } from "../../utility/format.ts";
+import { bake } from "./base.ts";
+import { Database } from "./index.ts";
 
 const modes = ["query", "explain", "bench"] as const;
 type Mode = (typeof modes)[number];

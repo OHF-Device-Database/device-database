@@ -3,8 +3,8 @@ import { dirname, join } from "node:path";
 
 import type { RootNode } from "jsonc-morph";
 
-import { isSome } from "../../../type/maybe";
-import { locate, traitOf } from "../locate";
+import { isSome } from "../../../type/maybe.ts";
+import { locate, traitOf } from "../locate.ts";
 
 /** file of the repository tree, contents retain comments and formatting */
 export type IndexExportNode = Readonly<{ content: RootNode }>;

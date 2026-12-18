@@ -12,7 +12,7 @@ import type {
 	_QueryParamOf,
 	_RequestBodyOf,
 	_StatusOf,
-} from "./schema";
+} from "./schema.ts";
 
 type Equal<A, B> =
 	(<G>() => G extends A ? 1 : 2) extends <G>() => G extends B ? 1 : 2

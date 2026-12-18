@@ -1,6 +1,6 @@
 import { type TestContext, test } from "node:test";
 
-import { uuidV5 } from "./uuid-v5";
+import { uuidV5 } from "./uuid-v5.ts";
 
 test("uuid v5", (t: TestContext) => {
 	// dns namespace

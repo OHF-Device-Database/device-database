@@ -1,8 +1,8 @@
 import { type TestContext, test } from "node:test";
 
-import { changes, memoize } from "./base";
+import { changes, memoize } from "./base.ts";
 
-import type { IndexForge } from "./base";
+import type { IndexForge } from "./base.ts";
 
 test("index forge", async (t: TestContext) => {
 	await t.test("memoizes blobs", async (t: TestContext) => {

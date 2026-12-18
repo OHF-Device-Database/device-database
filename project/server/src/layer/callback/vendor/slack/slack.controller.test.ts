@@ -3,12 +3,12 @@ import { type TestContext, test } from "node:test";
 
 import { InternalServerErrorException } from "@nestjs/common";
 
-import { CallbackVendorSlack } from "../../../../service/callback/vendor/slack";
-import { invoke } from "../../../test";
-import { ControllerCallbackVendorSlack } from "./slack.controller";
+import { CallbackVendorSlack } from "../../../../service/callback/vendor/slack/index.ts";
+import { invoke } from "../../../test.ts";
+import { ControllerCallbackVendorSlack } from "./slack.controller.ts";
 
-import type { ISnapshotDeferIngest } from "../../../../service/snapshot/defer/ingest";
-import type { RequestStub } from "../../../test";
+import type { ISnapshotDeferIngest } from "../../../../service/snapshot/defer/ingest.ts";
+import type { RequestStub } from "../../../test.ts";
 
 const post = (
 	controller: ControllerCallbackVendorSlack,

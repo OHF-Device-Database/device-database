@@ -1,12 +1,12 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { logger as parentLogger } from "../../../../logger";
-import { ServiceIndexExternalDcl } from "../../../index/external/dcl/dcl.service";
+import { logger as parentLogger } from "../../../../logger.ts";
+import { ServiceIndexExternalDcl } from "../../../index/external/dcl/dcl.service.ts";
 
 import type {
 	SchedulerScheduled,
 	SchedulerScheduledDescriptor,
-} from "../../../../service/scheduler/base";
+} from "../../../../service/scheduler/base.ts";
 
 const logger = parentLogger.child({ label: "scheduled-index-external-dcl" });
 
