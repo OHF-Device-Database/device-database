@@ -28,8 +28,20 @@ export const etagMatches = (
  * the tag is read before the handler's reads, so that a response is never tagged newer than its content
  */
 export abstract class InterceptorEtag implements NestInterceptor {
-	/** weak entity tag of what responses are currently derived from, cheap to read */
-	protected abstract etag(): Promise<string>;
+	/** constituents of the entity tag, what responses to `request` are currently derived from, cheap to read, absent ones `null` */
+	protected abstract etag(
+		request: Request,
+	): Promise<Readonly<Record<string, string | number | null>>>;
+
+	/** weak entity tag of {@link etag}, ordered by key so that their declaration order doesn't matter */
+	private async concatenated(request: Request): Promise<string> {
+		const constituents = await this.etag(request);
+		const joined = Object.keys(constituents)
+			.toSorted()
+			.map((key) => constituents[key] ?? "none")
+			.join(".");
+		return `W/"${joined}"`;
+	}
 
 	async intercept(
 		context: ExecutionContext,
@@ -39,9 +51,9 @@ export abstract class InterceptorEtag implements NestInterceptor {
 			return next.handle();
 		}
 
-		const etag = await this.etag();
-
 		const request = context.switchToHttp().getRequest<Request>();
+		const etag = await this.concatenated(request);
+
 		if (etagMatches(request.headers["if-none-match"], etag)) {
 			// unwrapped by `InterceptorEndpointResponse`, as handlers' responses are, along with what a `200` would have carried for caches to update
 			return of({

@@ -1,25 +1,22 @@
-import { Inject, Injectable } from "@nestjs/common";
+import { createHash } from "node:crypto";
+
+import {
+	Inject,
+	Injectable,
+	InternalServerErrorException,
+	type RawBodyRequest,
+} from "@nestjs/common";
+import type { Request } from "express";
 
 import { BUILD } from "../../../build.ts";
 import { InterceptorEtag } from "../../etag.interceptor.ts";
 import { ServiceIndexQuery } from "./query.service.ts";
 
-/** weak entity tag of every index response, readable as `<history commit>.<dcl ledger height>.<derivation time>.<build>` */
-export const indexQueryEtag = ({
-	history,
-	dcl,
-	derived,
-	build,
-}: {
-	history: string | null;
-	dcl: number | null;
-	/** of derived devices, which responses draw on (e.g. ordering by device counts, facts of derived devices) */
-	derived: number | null;
-	build: string;
-}): string =>
-	`W/"${history ?? "none"}.${dcl ?? "none"}.${derived ?? "none"}.${build}"`;
-
-/** tags successful responses of the index, answers requests already holding the current version with `304` before the handler runs */
+/**
+ * tags successful responses of the index, answers requests already holding the current version with `304` before the handler runs
+ *
+ * derivation time is part of it, as responses draw on derived devices (e.g. ordering by device counts, facts of derived devices)
+ */
 @Injectable()
 export class InterceptorIndexQueryEtag extends InterceptorEtag {
 	constructor(
@@ -28,7 +25,34 @@ export class InterceptorIndexQueryEtag extends InterceptorEtag {
 		super();
 	}
 
-	protected async etag(): Promise<string> {
-		return indexQueryEtag({ ...(await this.service.version()), build: BUILD });
+	protected async etag() {
+		return { ...(await this.service.version()), build: BUILD };
+	}
+}
+
+/** digest of a request body as sent */
+const digest = (request: RawBodyRequest<Request>): string => {
+	if (typeof request.rawBody === "undefined") {
+		throw new InternalServerErrorException("raw request body not retained");
+	}
+
+	return createHash("sha256")
+		.update(request.rawBody)
+		.digest("base64url")
+		.slice(0, 22);
+};
+
+/** as {@link InterceptorIndexQueryEtag}, responses differing by request body rather than derived devices */
+@Injectable()
+export class InterceptorIndexQueryValidationEtag extends InterceptorEtag {
+	constructor(
+		@Inject(ServiceIndexQuery) private readonly service: ServiceIndexQuery,
+	) {
+		super();
+	}
+
+	protected async etag(request: RawBodyRequest<Request>) {
+		const { history, dcl } = await this.service.version();
+		return { history, dcl, build: BUILD, body: digest(request) };
 	}
 }
