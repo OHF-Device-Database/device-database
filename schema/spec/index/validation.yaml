@@ -1,0 +1,231 @@
+# contents of a value or link file as it would be committed for an entity, validated against the trait's stored definition
+IndexValidationRequest:
+  type: object
+  required:
+    - content
+  properties:
+    language:
+      type: string
+      description: canonical bcp 47 tag the content is of, required by translated traits and rejected by others
+      example: en
+    content:
+      $ref: "#/IndexValidationContent"
+  additionalProperties: false
+
+# contents of a value or link file
+IndexValidationContent:
+  type: object
+  additionalProperties: true
+  example:
+    value: 4
+    source: { "kind": "community" }
+
+IndexValidationIssue:
+  type: object
+  required:
+    - path
+    - code
+    - message
+  properties:
+    path:
+      type: string
+      description: json pointer into the request body, the empty pointer for issues of the stored definition
+      example: /content/value
+    code:
+      type: string
+      enum:
+        # content isn't laid out as the trait's encoding demands
+        - malformed
+        - type
+        - language
+        - source
+        # outside `pattern.bounds`
+        - bounds
+        # not a multiple of `pattern.step`
+        - step
+        # `min` of a range above its `max`
+        - order
+        - length
+        - multiline
+        - regex
+        # not one of a picker's static options
+        - option
+        - duplicate
+        # link not of the picker's resource
+        - link
+        # linked / picked, but not present
+        - reference
+        # stored definition invalid
+        - definition
+        # entity links itself
+        - self
+        # links of the trait lead back to the entity
+        - cycle
+        # translation of a trait invalid, or not fitting its definition
+        - translation
+        # values would have to be laid out anew
+        - layout
+    message:
+      type: string
+
+IndexValidation:
+  type: object
+  required:
+    - valid
+    - issues
+    - current
+    - change
+  properties:
+    valid:
+      type: boolean
+      description: whether there are no issues
+    issues:
+      type: array
+      items:
+        $ref: "#/IndexValidationIssue"
+    current:
+      description: contents of the file as indexed, `null` when absent or the stored definition is invalid
+      oneOf:
+        - $ref: "#/IndexValidationCurrent"
+        - type: "null"
+    change:
+      type: [string, "null"]
+      description: what committing the content would amount to, `null` when the stored definition is invalid
+      enum:
+        - added
+        - modified
+        - unchanged
+        - null
+
+IndexValidationCurrent:
+  type: object
+  required:
+    - content
+    - revision
+  properties:
+    content:
+      $ref: "#/IndexValidationContent"
+    revision:
+      $ref: "trait.yaml#/IndexRevision"
+      description: commit that last set the file
+
+# files of a trait as they would be committed, the complete set of them
+IndexValidationTraitRequest:
+  type: object
+  required:
+    - definition
+    - translations
+  properties:
+    definition:
+      type: object
+      description: contents of `definition.jsonc`
+      additionalProperties: true
+    translations:
+      type: object
+      description: canonical bcp 47 tag → contents of `translations/<language>.json`, every translation of the trait
+      additionalProperties:
+        type: object
+        additionalProperties: true
+  additionalProperties: false
+
+IndexValidationTraitChange:
+  type: string
+  enum:
+    - added
+    - modified
+    - unchanged
+    - removed
+
+IndexValidationTraitFile:
+  type: object
+  required:
+    - content
+    - revision
+  properties:
+    content:
+      description: "`null` when malformed"
+      type: [object, "null"]
+      additionalProperties: true
+    revision:
+      $ref: "trait.yaml#/IndexRevision"
+      description: commit that last set the file
+
+IndexValidationTraitAffected:
+  type: object
+  required:
+    - id
+    - language
+    - issues
+  properties:
+    id:
+      type: string
+      description: of the entity holding the value
+    language:
+      type: [string, "null"]
+      description: of translated traits
+    issues:
+      type: array
+      description: paths pointing into the value or link file
+      items:
+        $ref: "#/IndexValidationIssue"
+
+IndexValidationTrait:
+  type: object
+  required:
+    - valid
+    - issues
+    - current
+    - change
+    - affected
+  properties:
+    valid:
+      type: boolean
+      description: whether there are no issues, values affected aside
+    issues:
+      type: array
+      items:
+        $ref: "#/IndexValidationIssue"
+    current:
+      description: files of the trait as indexed, `null` when the trait isn't defined yet
+      oneOf:
+        - type: object
+          required:
+            - definition
+            - translations
+          properties:
+            definition:
+              $ref: "#/IndexValidationTraitFile"
+            translations:
+              type: object
+              additionalProperties:
+                $ref: "#/IndexValidationTraitFile"
+        - type: "null"
+    change:
+      type: object
+      required:
+        - definition
+        - translations
+      properties:
+        definition:
+          $ref: "#/IndexValidationTraitChange"
+        translations:
+          type: object
+          description: languages of both the request and the index
+          additionalProperties:
+            $ref: "#/IndexValidationTraitChange"
+    affected:
+      description: values indexed that the definition renders invalid while the current one doesn't, `null` unless the definition is modified and both are valid
+      oneOf:
+        - type: object
+          required:
+            - count
+            - items
+          properties:
+            count:
+              type: integer
+            items:
+              type: array
+              description: the first of them, by entity
+              items:
+                $ref: "#/IndexValidationTraitAffected"
+        - type: "null"

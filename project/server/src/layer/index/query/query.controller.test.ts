@@ -137,7 +137,8 @@ const rows = {
 			value: JSON.stringify({
 				label: "Connectivity",
 				description: "Supported standards.",
-				options: { zigbee: { title: "Zigbee", subtitle: "Mesh" } },
+				hint: "Radios built in.",
+				options: { zigbee: { title: "Zigbee" } },
 			}),
 			history_hash: "t",
 		},
@@ -875,7 +876,7 @@ test("index query", async (t: TestContext) => {
 				options: {
 					items: [
 						identifier("zigbee", {
-							en: { title: "Zigbee", description: "Mesh" },
+							en: { title: "Zigbee" },
 							de: { title: "Zigbee" },
 						}),
 						// untitled
@@ -887,14 +888,16 @@ test("index query", async (t: TestContext) => {
 				translations: {
 					en: {
 						label: "Connectivity",
-						placeholder: undefined,
 						description: "Supported standards.",
-						options: { zigbee: { title: "Zigbee", subtitle: "Mesh" } },
+						hint: "Radios built in.",
+						placeholder: undefined,
+						options: { zigbee: { title: "Zigbee" } },
 					},
 					de: {
 						label: "Konnektivität",
-						placeholder: undefined,
 						description: "",
+						hint: undefined,
+						placeholder: undefined,
 						options: { zigbee: { title: "Zigbee" } },
 					},
 				},
@@ -972,7 +975,7 @@ test("index query", async (t: TestContext) => {
 	await t.test("counts trait values", async (t: TestContext) => {
 		const ref = (value: string) => identifier(value, en(value));
 		const zigbee = identifier("zigbee", {
-			en: { title: "Zigbee", description: "Mesh" },
+			en: { title: "Zigbee" },
 			de: { title: "Zigbee" },
 		});
 		const acmeRef = reference("entity-brand", acme, en("Acme"));
@@ -1014,8 +1017,9 @@ test("index query", async (t: TestContext) => {
 				translations: {
 					en: {
 						label: "Width",
-						placeholder: undefined,
 						description: "Width.",
+						hint: undefined,
+						placeholder: undefined,
 						options: undefined,
 					},
 				},

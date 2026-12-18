@@ -119,17 +119,9 @@ export class IndexQueryRender {
 			translations: new Map(
 				[...definition.translations].flatMap(([language, { options }]) => {
 					const title = options?.[String(id)]?.title;
-					const subtitle = options?.[String(id)]?.subtitle;
 					return typeof title === "undefined"
 						? []
-						: [
-								[
-									language,
-									typeof subtitle === "undefined"
-										? { title }
-										: { title, description: subtitle },
-								] as const,
-							];
+						: [[language, { title }] as const];
 				}),
 			),
 		};
@@ -275,8 +267,9 @@ export class IndexQueryRender {
 				language,
 				{
 					label: translation.label,
-					placeholder: translation.placeholder,
 					description: translation.description,
+					hint: translation.hint,
+					placeholder: translation.placeholder,
 					options: translation.options,
 				},
 			]),

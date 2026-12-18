@@ -5,6 +5,8 @@ import { ModuleIngress } from "../../ingress/ingress.module.ts";
 import { ModuleSchedulerScheduledDeriveDevice } from "../../scheduler/scheduled/derive/device.module.ts";
 import { ControllerIndexQuery } from "./query.controller.ts";
 import { ServiceIndexQuery } from "./query.service.ts";
+import { ControllerIndexQueryValidation } from "./validation.controller.ts";
+import { ServiceIndexQueryValidation } from "./validation.service.ts";
 
 @Module({
 	imports: [
@@ -12,7 +14,7 @@ import { ServiceIndexQuery } from "./query.service.ts";
 		ModuleIngress,
 		ModuleSchedulerScheduledDeriveDevice,
 	],
-	controllers: [ControllerIndexQuery],
-	providers: [ServiceIndexQuery],
+	controllers: [ControllerIndexQuery, ControllerIndexQueryValidation],
+	providers: [ServiceIndexQuery, ServiceIndexQueryValidation],
 })
 export class ModuleIndexQuery {}
