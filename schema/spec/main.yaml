@@ -222,10 +222,8 @@ paths:
                   - no-cache
             etag:
               required: false
-              description: "`<derivation time>.<index history commit>.<build>`"
               schema:
                 type: string
-              example: 'W/"1765713600000.5d41402abc4b2a76b9719d911017c592ae0f3a6c.cd4efe1fbbae"'
           content:
             application/json:
               schema:
@@ -364,10 +362,8 @@ paths:
                   - no-cache
             etag:
               required: false
-              description: "`<derivation time>.<index history commit>.<build>`"
               schema:
                 type: string
-              example: 'W/"1765713600000.5d41402abc4b2a76b9719d911017c592ae0f3a6c.cd4efe1fbbae"'
           content:
             application/json:
               schema:
@@ -416,10 +412,8 @@ paths:
                   - no-cache
             etag:
               required: false
-              description: "`<derivation time>.<index history commit>.<build>`"
               schema:
                 type: string
-              example: 'W/"1765713600000.5d41402abc4b2a76b9719d911017c592ae0f3a6c.cd4efe1fbbae"'
           content:
             application/json:
               schema:
@@ -487,10 +481,8 @@ paths:
                   - no-cache
             etag:
               required: false
-              description: "`<derivation time>.<index history commit>.<build>`"
               schema:
                 type: string
-              example: 'W/"1765713600000.5d41402abc4b2a76b9719d911017c592ae0f3a6c.cd4efe1fbbae"'
           content:
             application/json:
               schema:
@@ -559,7 +551,6 @@ paths:
               required: false
               schema:
                 type: string
-              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.1765713600000.cd4efe1fbbae"'
             access-control-allow-origin:
               required: true
               schema:
@@ -636,7 +627,6 @@ paths:
               required: false
               schema:
                 type: string
-              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.1765713600000.cd4efe1fbbae"'
             access-control-expose-headers:
               required: true
               schema:
@@ -709,7 +699,6 @@ paths:
               required: false
               schema:
                 type: string
-              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.1765713600000.cd4efe1fbbae"'
             access-control-allow-origin:
               required: true
               schema:
@@ -793,7 +782,6 @@ paths:
               required: false
               schema:
                 type: string
-              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.1765713600000.cd4efe1fbbae"'
             access-control-expose-headers:
               required: true
               schema:
@@ -882,7 +870,6 @@ paths:
               required: false
               schema:
                 type: string
-              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.1765713600000.cd4efe1fbbae"'
             access-control-expose-headers:
               required: true
               schema:
@@ -963,7 +950,6 @@ paths:
               required: false
               schema:
                 type: string
-              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.1765713600000.cd4efe1fbbae"'
             access-control-allow-origin:
               required: true
               schema:
@@ -1048,7 +1034,6 @@ paths:
               required: false
               schema:
                 type: string
-              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.1765713600000.cd4efe1fbbae"'
             access-control-allow-origin:
               required: true
               schema:
@@ -1126,7 +1111,6 @@ paths:
               required: false
               schema:
                 type: string
-              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.1765713600000.cd4efe1fbbae"'
             access-control-expose-headers:
               required: true
               schema:
@@ -1207,7 +1191,6 @@ paths:
               required: false
               schema:
                 type: string
-              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.1765713600000.cd4efe1fbbae"'
             access-control-allow-origin:
               required: true
               schema:
@@ -1292,7 +1275,6 @@ paths:
               required: false
               schema:
                 type: string
-              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.1765713600000.cd4efe1fbbae"'
             access-control-allow-origin:
               required: true
               schema:
@@ -1375,7 +1357,6 @@ paths:
               required: false
               schema:
                 type: string
-              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.1765713600000.cd4efe1fbbae"'
             access-control-expose-headers:
               required: true
               schema:
@@ -1456,7 +1437,6 @@ paths:
               required: false
               schema:
                 type: string
-              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.1765713600000.cd4efe1fbbae"'
             access-control-allow-origin:
               required: true
               schema:
@@ -1541,7 +1521,6 @@ paths:
               required: false
               schema:
                 type: string
-              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.1765713600000.cd4efe1fbbae"'
             access-control-allow-origin:
               required: true
               schema:
