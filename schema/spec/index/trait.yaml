@@ -98,7 +98,7 @@ IndexTraitOption:
         count:
           type: integer
 
-# label, placeholder, description and option titles in one language
+# label, description, hint, placeholder and option titles in one language
 IndexTraitDefinitionTranslation:
   type: object
   required:
@@ -107,19 +107,21 @@ IndexTraitDefinitionTranslation:
   properties:
     label:
       type: string
-    placeholder:
-      type: string
     description:
+      type: string
+    hint:
+      type: string
+    placeholder:
       type: string
     # option id → titles
     options:
       type: object
       additionalProperties:
         type: object
+        required:
+          - title
         properties:
           title:
-            type: string
-          subtitle:
             type: string
 
 IndexTraitDefinition:

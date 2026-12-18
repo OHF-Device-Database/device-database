@@ -57,6 +57,7 @@ offset
 -- name: GetQueryTraitTranslations :many
 -- column: label text not null
 -- column: description text not null
+-- column: hint text
 -- column: placeholder text
 -- column: options text
 select
@@ -64,6 +65,7 @@ select
     trait,
     language,
     value ->> '$.label' label,
+    value ->> '$.hint' hint,
     value ->> '$.placeholder' placeholder,
     ifnull(value ->> '$.description', '') description,
     json(value -> '$.options') options
@@ -2170,3 +2172,187 @@ select
         from
             derived_device_derivation
     ) derived;
+
+-- name: GetQueryTraitDefinitionAt :one
+-- column: value text not null
+-- definition (jsonc as authored) of a trait as of the commit at @sequence, along with the commit that last set it, absent when not defined by then or removed
+select
+    value,
+    history_hash
+from (
+    select
+        ht.change ->> '$.kind' kind,
+        -- unquoted, jsonc text
+        ht.change ->> '$.value' value,
+        ht.history_hash
+    from
+        history_change_trait_definition ht join history h on (
+            ht.history_hash = h.hash
+        )
+    where
+        ht.entity_kind = @kind and
+        ht.trait = @trait and
+        h.sequence <= @sequence
+    order by
+        h.sequence desc
+    limit 1
+)
+where
+    kind != 'removed';
+
+-- name: GetQueryReferences :many
+-- column: uri text not null
+-- of @uris (json array of `<scheme>:<kind>:<id>`), those referring to an entity or trait (definition) present in head
+select
+    u.value uri
+from
+    json_each(@uris) u
+where
+    case
+        when u.value like 'entity:brand:%' then exists (
+            select 1 from head_brand where id = substr(u.value, 14)
+        )
+        when u.value like 'entity:device:%' then exists (
+            select 1 from head_device where id = substr(u.value, 15)
+        )
+        when u.value like 'entity:category:%' then exists (
+            select 1 from head_category where id = substr(u.value, 17)
+        )
+        -- `trait:<kind>:<trait>`
+        when u.value like 'trait:%' then exists (
+            select 1 from head_trait_definition where entity_kind || ':' || trait = substr(u.value, 7)
+        )
+        else 0
+    end;
+
+-- name: GetQueryVendors :many
+-- column: value text not null
+-- of dcl vendors (@vids being a json array), those present, named or not
+select
+    cast(vid as text) value
+from
+    external_dcl_vendor
+where
+    cast(vid as text) in (
+        select
+            cast(value as text)
+        from
+            json_each(@vids)
+    );
+
+-- name: GetQueryTraitTranslationsAuthored :many
+-- translations (json) of a trait as authored, along with the commit that last set them
+select
+    language,
+    value,
+    history_hash
+from
+    head_trait_translation
+where
+    entity_kind = @kind and
+    trait = @trait
+order by
+    language;
+
+-- name: GetQueryTraitValuesLatest :many
+-- column: value text not null
+-- latest values (json) of trait @trait of entities of @kind per entity and language (null unless translated), along with their source, removed ones left out
+-- of history rather than head, as files are indexed regardless of whether values are of the trait's type
+select
+    entity_id id,
+    language,
+    value,
+    source
+from (
+    select
+        hc.entity_id,
+        hc.language,
+        hc.change ->> '$.kind' kind,
+        json(hc.change -> '$.value') value,
+        hc.source,
+        row_number() over (
+            partition by hc.entity_id, hc.language
+            order by h.sequence desc
+        ) recency
+    from
+        history_change_entity hc join history h on (
+            hc.history_hash = h.hash
+        )
+    where
+        hc.entity_kind = @kind and
+        hc.trait = @trait
+)
+where
+    recency = 1 and
+    kind != 'removed'
+order by
+    id,
+    language;
+
+-- name: GetQueryEntityTraitCurrent :one
+-- column: value text not null
+-- value (json) and source of the latest change of a trait of entity @id of @kind (@language null unless translated), along with its commit, absent when never set or removed
+-- of history rather than head, as files are indexed regardless of whether values are of the trait's type
+select
+    value,
+    source,
+    history_hash
+from (
+    select
+        hc.change ->> '$.kind' kind,
+        json(hc.change -> '$.value') value,
+        hc.source,
+        hc.history_hash
+    from
+        history_change_entity hc join history h on (
+            hc.history_hash = h.hash
+        )
+    where
+        hc.entity_kind = @kind and
+        hc.trait = @trait and
+        hc.entity_id = @id and
+        ifnull(hc.language, '') = ifnull(@language, '')
+    order by
+        h.sequence desc
+    limit 1
+)
+where
+    kind != 'removed';
+
+-- name: GetQueryLinkCycle :many
+-- column: target text not null
+-- of @targets (json array of ids of entities of @kind), those whose links through @trait lead back to entity @id
+-- links of @id itself left out, as they're about to be replaced, walks bounded as existing links may cycle already
+with recursive
+    links (id, target) as (
+        select id, cast(value as text) from head_brand_picker where @kind = 'brand' and trait = @trait and id != @id
+        union all
+        select id, cast(value as text) from head_device_picker where @kind = 'device' and trait = @trait and id != @id
+        union all
+        select id, cast(value as text) from head_category_picker where @kind = 'category' and trait = @trait and id != @id
+    ),
+    walk (target, id, depth) as (
+        select
+            value,
+            value,
+            0
+        from
+            json_each(@targets)
+        union
+        select
+            w.target,
+            l.target,
+            w.depth + 1
+        from
+            walk w join links l on (
+                l.id = w.id
+            )
+        where
+            w.depth < 64
+    )
+select distinct
+    target
+from
+    walk
+where
+    id = @id;

@@ -12,6 +12,7 @@ import { globals } from "./inspectable.ts";
 import { ModuleApp } from "./layer/app.module.ts";
 import {
 	isJsonContentType,
+	isJsoncContentType,
 	REQUEST_BODY_LIMIT,
 	streamedRouteMatcher,
 	streamedRoutes,
@@ -48,6 +49,12 @@ void (async () => {
 		limit: REQUEST_BODY_LIMIT,
 		type: (request: IncomingMessage) =>
 			!streamed(request) && isJsonContentType(request.headers["content-type"]),
+	});
+	// held as text, parsed by `InterceptorRouteRequest`
+	app.useBodyParser("text", {
+		limit: REQUEST_BODY_LIMIT,
+		type: (request: IncomingMessage) =>
+			!streamed(request) && isJsoncContentType(request.headers["content-type"]),
 	});
 	app.useBodyParser("urlencoded", {
 		extended: true,

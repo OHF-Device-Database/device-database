@@ -8,6 +8,7 @@ import { PATH_METADATA } from "@nestjs/common/constants.js";
 import { Reflector } from "@nestjs/core";
 import { Schema } from "effect";
 
+import { RequestBodyJsonc } from "./body.ts";
 import { _Route, ROUTE_DECODED, RouteSchemaMetadata } from "./route.ts";
 import { intercept, invoke, routeArguments } from "./test.ts";
 
@@ -298,5 +299,76 @@ test("an operation declaring no codec", (t: TestContext) => {
 		intercept(Controller.prototype.get, request);
 
 		t.assert.strictEqual(request[ROUTE_DECODED], undefined);
+	});
+});
+
+test("an operation taking jsonc", async (t: TestContext) => {
+	type Paths = {
+		readonly "/trait": {
+			readonly post: {
+				readonly requestBody: {
+					readonly content: {
+						readonly "application/jsonc": { readonly type: string };
+					};
+				};
+				readonly responses: {
+					readonly 204: { headers: { readonly [name: string]: unknown } };
+				};
+			};
+		};
+	};
+
+	const RequestBody = Schema.Struct({ type: Schema.String });
+	type RequestBody = typeof RequestBody.Type;
+
+	const Route = _Route<Paths>();
+
+	class Controller {
+		received: readonly unknown[] = [];
+
+		@Route("post", "/trait", { requestBody: RequestBody })
+		async post(
+			_: undefined,
+			requestBody: RequestBody,
+			@RequestBodyJsonc() text: string,
+		) {
+			this.received = [requestBody, text];
+			return { code: 204 } as const;
+		}
+	}
+
+	const text = '{ "type": "toggle", } // as authored';
+
+	await t.test(
+		"hands the body deserialized, and as sent on request",
+		async (t: TestContext) => {
+			const controller = new Controller();
+			const request: RequestStub = {
+				headers: { "content-type": "application/jsonc" },
+				body: text,
+			};
+
+			await invoke(controller, "post", request);
+
+			t.assert.deepStrictEqual(controller.received, [{ type: "toggle" }, text]);
+			t.assert.deepStrictEqual(
+				request.body,
+				{ type: "toggle" },
+				"deserialized for everything after",
+			);
+		},
+	);
+
+	await t.test("rejects malformed jsonc", (t: TestContext) => {
+		t.assert.throws(
+			() =>
+				invoke(new Controller(), "post", {
+					headers: { "content-type": "application/jsonc" },
+					body: '{ "type": ',
+				}),
+			(error: unknown) =>
+				error instanceof BadRequestException &&
+				error.message.startsWith("malformed request body:"),
+		);
 	});
 });

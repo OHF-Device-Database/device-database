@@ -79,10 +79,14 @@ export const invoke = <Controller extends object>(
 
 	interceptContext(context);
 
-	return handler.apply(
-		controller,
-		routeArguments(controller.constructor as ControllerClass, propertyKey).map(
-			({ factory, data }) => factory(data, context),
-		),
-	);
+	// by position, as nest does, those not decorated left `undefined`
+	const args: unknown[] = [];
+	for (const { index, factory, data } of routeArguments(
+		controller.constructor as ControllerClass,
+		propertyKey,
+	)) {
+		args[index] = factory(data, context);
+	}
+
+	return handler.apply(controller, args);
 };

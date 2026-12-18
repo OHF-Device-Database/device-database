@@ -740,6 +740,80 @@ paths:
                 type: string
                 const: not found
 
+  /api/unstable/index/traits/{entity}/{trait}/validation:
+    query:
+      operationId: queryIndexTraitValidation
+      description: validates the files of a trait (its definition and every translation) as they would be committed, traits yet to be added included, along with values indexed the definition would render invalid, results being revalidated through `etag` like other responses
+      parameters:
+        - in: path
+          required: true
+          name: entity
+          schema:
+            $ref: "index/trait.yaml#/IndexEntityKind"
+        - in: path
+          required: true
+          name: trait
+          schema:
+            type: string
+            pattern: "^[a-z0-9]+(-[a-z0-9]+)*$"
+      requestBody:
+        required: true
+        content:
+          application/jsonc:
+            schema:
+              $ref: "index/validation.yaml#/IndexValidationTraitRequest"
+      responses:
+        "200":
+          description: "validation result"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            access-control-expose-headers:
+              required: true
+              schema:
+                type: string
+                const: etag
+            etag:
+              required: false
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+            accept-query:
+              required: true
+              schema:
+                type: string
+                const: application/json
+          content:
+            application/json:
+              schema:
+                $ref: "index/validation.yaml#/IndexValidationTrait"
+        "304":
+          description: "unchanged since the entity tag sent as `if-none-match`"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            etag:
+              required: true
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+
   /api/unstable/index/traits/{entity}/{trait}/options:
     get:
       operationId: getIndexTraitOptions
@@ -1075,6 +1149,93 @@ paths:
                 type: string
                 const: not found
 
+  /api/unstable/index/entities/devices/{id}/traits/{trait}/validation:
+    query:
+      operationId: queryIndexEntitiesDeviceTraitValidation
+      description: validates the contents of a value or link file of a device against the trait's definition, results being revalidated through `etag` like other responses
+      parameters:
+        - in: path
+          required: true
+          name: id
+          schema:
+            type: string
+            format: uuid
+        - in: path
+          required: true
+          name: trait
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "index/validation.yaml#/IndexValidationRequest"
+      responses:
+        "200":
+          description: "validation result"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            access-control-expose-headers:
+              required: true
+              schema:
+                type: string
+                const: etag
+            etag:
+              required: false
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+            accept-query:
+              required: true
+              schema:
+                type: string
+                const: application/json
+          content:
+            application/json:
+              schema:
+                $ref: "index/validation.yaml#/IndexValidation"
+        "304":
+          description: "unchanged since the entity tag sent as `if-none-match`"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            etag:
+              required: true
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+        "404":
+          description: "entity or trait not found"
+          headers:
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+          content:
+            text/plain:
+              schema:
+                type: string
+                const: not found
+
   /api/unstable/index/entities/brands:
     get:
       operationId: getIndexEntitiesBrands
@@ -1304,6 +1465,93 @@ paths:
                 const: "*"
         "404":
           description: "brand not found, or trait not set"
+          headers:
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+          content:
+            text/plain:
+              schema:
+                type: string
+                const: not found
+
+  /api/unstable/index/entities/brands/{id}/traits/{trait}/validation:
+    query:
+      operationId: queryIndexEntitiesBrandTraitValidation
+      description: validates the contents of a value or link file of a brand against the trait's definition, results being revalidated through `etag` like other responses
+      parameters:
+        - in: path
+          required: true
+          name: id
+          schema:
+            type: string
+            format: uuid
+        - in: path
+          required: true
+          name: trait
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "index/validation.yaml#/IndexValidationRequest"
+      responses:
+        "200":
+          description: "validation result"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            access-control-expose-headers:
+              required: true
+              schema:
+                type: string
+                const: etag
+            etag:
+              required: false
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+            accept-query:
+              required: true
+              schema:
+                type: string
+                const: application/json
+          content:
+            application/json:
+              schema:
+                $ref: "index/validation.yaml#/IndexValidation"
+        "304":
+          description: "unchanged since the entity tag sent as `if-none-match`"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            etag:
+              required: true
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+        "404":
+          description: "entity or trait not found"
           headers:
             access-control-allow-origin:
               required: true
@@ -1550,6 +1798,93 @@ paths:
                 const: "*"
         "404":
           description: "category not found, or trait not set"
+          headers:
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+          content:
+            text/plain:
+              schema:
+                type: string
+                const: not found
+
+  /api/unstable/index/entities/categories/{id}/traits/{trait}/validation:
+    query:
+      operationId: queryIndexEntitiesCategoryTraitValidation
+      description: validates the contents of a value or link file of a category against the trait's definition, results being revalidated through `etag` like other responses
+      parameters:
+        - in: path
+          required: true
+          name: id
+          schema:
+            type: string
+            pattern: "^[a-z0-9]+(-[a-z0-9]+)*$"
+        - in: path
+          required: true
+          name: trait
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "index/validation.yaml#/IndexValidationRequest"
+      responses:
+        "200":
+          description: "validation result"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            access-control-expose-headers:
+              required: true
+              schema:
+                type: string
+                const: etag
+            etag:
+              required: false
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+            accept-query:
+              required: true
+              schema:
+                type: string
+                const: application/json
+          content:
+            application/json:
+              schema:
+                $ref: "index/validation.yaml#/IndexValidation"
+        "304":
+          description: "unchanged since the entity tag sent as `if-none-match`"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            etag:
+              required: true
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+        "404":
+          description: "entity or trait not found"
           headers:
             access-control-allow-origin:
               required: true
