@@ -1,6 +1,7 @@
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { join } from "node:path";
+import { Readable } from "node:stream";
 import test, { type TestContext } from "node:test";
 
 import { floor } from "../../type/codec/integer.ts";
@@ -146,8 +147,10 @@ const collect = async (
 		});
 		transform.once("error", reject);
 
-		for (const part of parts) {
-			transform.write(part);
+		for (const [integration, { key, value }] of parts) {
+			for (const item of value) {
+				transform.write([integration, { key, value: item }]);
+			}
 		}
 
 		transform.end();
@@ -377,8 +380,10 @@ const hash = async (
 		// consume the output so `_final` is called
 		transform.resume();
 
-		for (const part of parts) {
-			transform.write(part);
+		for (const [integration, { key, value }] of parts) {
+			for (const item of value) {
+				transform.write([integration, { key, value: item }]);
+			}
 		}
 
 		transform.end();
@@ -749,4 +754,71 @@ await test("hashing", async (t: TestContext) => {
 			);
 		},
 	);
+});
+
+await test("guard", async (t: TestContext) => {
+	const consume = (body: unknown) =>
+		Array.fromAsync(stream(Readable.from([JSON.stringify(body)])));
+
+	t.test("unexpected subtrees are dropped", async (t: TestContext) => {
+		const device = templateDevice();
+
+		t.assert.deepStrictEqual(
+			await consume({
+				a: {
+					extra: { devices: [device] },
+					devices: [device],
+					entities: { devices: [device] },
+				},
+				b: [{ devices: [device] }],
+				c: "devices",
+			}),
+			[{ integration: "a", device: omit(device, "entities"), entities: [] }],
+		);
+	});
+
+	t.test(
+		"element exceeding token budget is rejected",
+		async (t: TestContext) => {
+			await t.assert.rejects(
+				consume({
+					a: {
+						devices: [
+							templateDevice({
+								entities: Array.from({ length: 5_000 }, () => templateEntity()),
+							}),
+						],
+					},
+				}),
+				RangeError,
+			);
+		},
+	);
+
+	t.test("excessive nesting is rejected", async (t: TestContext) => {
+		await t.assert.rejects(
+			consume({ a: { devices: [{ x: [[[[[1]]]]] }] } }),
+			RangeError,
+		);
+	});
+
+	t.test("oversized string is rejected", async (t: TestContext) => {
+		await t.assert.rejects(
+			consume({
+				a: { devices: [templateDevice({ model: "x".repeat(8192) })] },
+			}),
+			RangeError,
+		);
+	});
+
+	t.test("too many integrations are rejected", async (t: TestContext) => {
+		await t.assert.rejects(
+			consume(
+				Object.fromEntries(
+					Array.from({ length: 4097 }, (_, i) => [String(i), {}]),
+				),
+			),
+			RangeError,
+		);
+	});
 });
