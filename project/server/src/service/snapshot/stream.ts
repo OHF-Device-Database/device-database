@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import {
+	type Duplex,
 	pipeline,
 	type Readable,
 	Transform,
@@ -9,8 +10,9 @@ import {
 import { Schema } from "effect";
 import { isLeft } from "effect/Either";
 import type { ParseError } from "effect/ParseResult";
-import Parser from "stream-json/Parser.js";
-import StreamBase from "stream-json/streamers/StreamBase.js";
+import { asStream, none } from "stream-chain";
+import { Assembler } from "stream-json/assembler.js";
+import parser from "stream-json/parser.js";
 import type { ReadonlyDeep } from "type-fest";
 
 import { isSome } from "../../type/maybe.ts";
@@ -22,83 +24,178 @@ import { SnapshotAttachableDevice, SnapshotAttachableEntity } from "./index.ts";
 
 import type { components } from "../../schema.ts";
 
-// https://github.com/uhop/stream-json/issues/174
-class StreamTransform extends StreamBase {
-	// biome-ignore lint/correctness/noUnusedPrivateClassMembers: used by `StreamBase` internals
-	private _level: number;
-	// biome-ignore lint/suspicious/noExplicitAny: also unconstrained in library
-	private _lastKey: any;
+// expected shape: `{ <integration>: { devices: [<device>, …], entities: [<entity>, …] } }`
+const parserOptions = {
+	// deepest expected container
+	maxDepth: 6,
+	// key / value (strings / numbers) length limit
+	maxPackedLength: 4096,
+	// assembler only needs to reads packed tokens
+	// packing combines stream tokens (e.g. "startKey" → "stringChunk" (n) → "endKey")
+	streamValues: false,
+} as const;
+// overall only ~600 integrations have been observed (18.12.2026)
+const maxIntegrations = 512;
+// a single device / entity is assembled in full before being pushed
+const maxElementTokens = 65_536;
 
-	static make(options?: StreamBase.StreamOptions) {
-		return new StreamTransform(options);
-	}
+/** assembles `<integration>.(devices|entities).<n>` one at a time, dropping everything else */
+const streamTransform = () => {
+	// only ever sees tokens of a single element, and starts over once it's complete
+	const asm = new Assembler();
 
-	constructor(options?: StreamBase.StreamOptions) {
-		super(options);
-		// used by `StreamBase` internals
-		this._level = 2;
-		this._lastKey = null;
-	}
+	let depth = 0;
+	let integrations = 0;
+	let elementTokens = 0;
+	let integration: string | null = null;
+	let key: string | null = null;
+	// depth at which a dropped container ends
+	let skipUntil: number | null = null;
 
-	// biome-ignore lint/suspicious/noExplicitAny: also unconstrained in library
-	_wait(chunk: any, _: BufferEncoding, callback: TransformCallback) {
-		if (chunk.name !== "startObject") {
-			return callback(new Error("top-level object should be an object."));
+	return (chunk: parser.Token) => {
+		const before = depth;
+		switch (chunk.name) {
+			case "startObject":
+			case "startArray":
+				depth += 1;
+				break;
+			case "endObject":
+			case "endArray":
+				depth -= 1;
+				break;
 		}
-		this._transform = this._filter;
-		return this._transform(chunk, _, callback);
-	}
 
-	_push(discard: boolean) {
-		if (this._lastKey === null) {
-			this._lastKey = this._assembler.key;
-		} else {
-			if (!discard) {
-				this.push([
-					// integration
-					this._assembler.path[0],
-					{
-						key: this._lastKey,
-						value: this._assembler.current[this._lastKey],
-					},
-				]);
+		if (isSome(skipUntil)) {
+			if (depth === skipUntil) {
+				skipUntil = null;
 			}
-			this._assembler.current = {};
-			this._lastKey = null;
+			return none;
 		}
-	}
-}
+
+		// parser only checks values held across input chunks, not ones completed within a chunk
+		if (
+			"value" in chunk &&
+			typeof chunk.value === "string" &&
+			chunk.value.length > parserOptions.maxPackedLength
+		) {
+			throw new RangeError("value exceeds length limit");
+		}
+
+		switch (before) {
+			// outside of top-level object `|`
+			case 0: {
+				if (chunk.name !== "startObject") {
+					throw new Error("top-level value should be an object.");
+				}
+				return none;
+			}
+			// inside top-level object `{ |`
+			case 1: {
+				// integration `{ "<integration>"|`
+				if (chunk.name === "keyValue") {
+					// enforce maximum integration limit
+					if (++integrations > maxIntegrations) {
+						throw new RangeError("too many integrations");
+					}
+
+					integration = chunk.value;
+					return none;
+				}
+
+				// expected `{ "<integration>": {|`, or closing `{ … }|`
+				if (chunk.name === "startObject" || chunk.name === "endObject") {
+					return none;
+				}
+				break;
+			}
+			// inside integration object `{ "<integration>": { |`
+			case 2: {
+				// property of integration `{ "<integration>": { "devices"|`
+				if (chunk.name === "keyValue") {
+					key = chunk.value;
+					return none;
+				}
+
+				// expected `{ "<integration>": { "devices": [|`, `{ "<integration>": { "entities": [|`, or closing `{ "<integration>": { … }|`
+				if (
+					chunk.name === "endObject" ||
+					(chunk.name === "startArray" &&
+						(key === "devices" || key === "entities"))
+				) {
+					return none;
+				}
+				break;
+			}
+			// inside array of integration object `{ "<integration>": { "devices": [ |`, or deeper
+			default: {
+				// closing `{ "<integration>": { "devices": [ … ]|`
+				if (depth === 2) {
+					return none;
+				}
+
+				if (++elementTokens > maxElementTokens) {
+					throw new RangeError("element exceeds token budget");
+				}
+
+				const value = asm.tapChain(chunk);
+				if (value === none) {
+					return none;
+				}
+
+				elementTokens = 0;
+				return [integration, { key, value }];
+			}
+		}
+
+		// unexpected value
+		// container `{ "<integration>": [|`, `{ "<integration>": { "extra": {|` → skip until `{ "<integration>": { "extra": { … }|`
+		// scalar `{ "<integration>": 1|`, `{ "<integration>": { "devices": "s"|` → complete, nothing to skip
+		if (depth > before) {
+			skipUntil = before;
+		}
+		return none;
+	};
+};
+
+// integrations and entity domains end up as metric labels → restrict to home assistant's `VALID_DOMAIN`, capped in length
+// https://github.com/home-assistant/core/blob/9d4bc5ff08846c30e0f39f98d602cfe4c0f4f922/homeassistant/core.py#L187-L189
+const Domain = Schema.String.pipe(
+	Schema.pattern(/^(?!.+__)(?!_)[\da-z_]{1,64}(?<!_)$/),
+);
 
 const validatePart = Schema.is(
 	Schema.Tuple(
-		Schema.String,
+		Domain,
 		Schema.Struct({
 			key: Schema.Union(Schema.Literal("devices"), Schema.Literal("entities")),
-			value: Schema.Array(Schema.Unknown),
+			value: Schema.Unknown,
 		}),
 	),
 );
 
+const InEntity = Schema.Struct({
+	...SnapshotAttachableEntity.fields,
+	domain: Domain,
+});
+const validateEntity = Schema.is(InEntity);
+const decodeEntity = Schema.decodeUnknownEither(InEntity);
+{
+	type Actual = typeof InEntity.Type;
+	type Wanted = components["schemas"]["SnapshotV1Entity"];
+
+	type Assert = Actual extends Wanted ? "yes" : "no";
+	const _: Assert = "yes";
+}
+
 const InDevice = Schema.Struct({
 	...SnapshotAttachableDevice.fields,
-	entities: Schema.Array(SnapshotAttachableEntity),
+	entities: Schema.Array(InEntity),
 });
 const validateDevice = Schema.is(InDevice);
 const decodeDevice = Schema.decodeUnknownEither(InDevice);
 {
 	type Actual = typeof InDevice.Type;
 	type Wanted = ReadonlyDeep<components["schemas"]["SnapshotV1Device"]>;
-
-	type Assert = Actual extends Wanted ? "yes" : "no";
-	const _: Assert = "yes";
-}
-
-const InEntity = SnapshotAttachableEntity;
-const validateEntity = Schema.is(InEntity);
-const decodeEntity = Schema.decodeUnknownEither(InEntity);
-{
-	type Actual = typeof InEntity.Type;
-	type Wanted = components["schemas"]["SnapshotV1Entity"];
 
 	type Assert = Actual extends Wanted ? "yes" : "no";
 	const _: Assert = "yes";
@@ -296,48 +393,46 @@ export class SnapshotRequestTransform extends HintedEventEmitter<Event>()(
 			const [integration, entry] = chunk;
 			switch (entry.key) {
 				case "devices": {
-					for (const device of entry.value) {
-						// validation is cheaper than decoding → try validation first, and
-						// only decode in case of an error
-						if (validateDevice(device)) {
-							const out: OutDevice = {
-								integration,
-								device: omit(device, "entities"),
-								entities: device.entities,
-							};
+					const device = entry.value;
+					// validation is cheaper than decoding → try validation first, and
+					// only decode in case of an error
+					if (validateDevice(device)) {
+						const out: OutDevice = {
+							integration,
+							device: omit(device, "entities"),
+							entities: device.entities,
+						};
 
-							this.push(out);
-						} else {
-							const decoded = decodeDevice(device);
-							if (isLeft(decoded)) {
-								this._emit("malformed-device", {
-									integration,
-									device,
-									error: decoded.left,
-								});
-							}
+						this.push(out);
+					} else {
+						const decoded = decodeDevice(device);
+						if (isLeft(decoded)) {
+							this._emit("malformed-device", {
+								integration,
+								device,
+								error: decoded.left,
+							});
 						}
 					}
 					break;
 				}
 				case "entities": {
-					for (const entity of entry.value) {
-						// validation is cheaper than decoding → try validation first, and
-						// only decode in case of an error
-						if (validateEntity(entity)) {
-							this.push({
+					const entity = entry.value;
+					// validation is cheaper than decoding → try validation first, and
+					// only decode in case of an error
+					if (validateEntity(entity)) {
+						this.push({
+							integration,
+							entity,
+						});
+					} else {
+						const decoded = decodeEntity(entity);
+						if (isLeft(decoded)) {
+							this._emit("malformed-entity", {
 								integration,
 								entity,
+								error: decoded.left,
 							});
-						} else {
-							const decoded = decodeEntity(entity);
-							if (isLeft(decoded)) {
-								this._emit("malformed-entity", {
-									integration,
-									entity,
-									error: decoded.left,
-								});
-							}
 						}
 					}
 					break;
@@ -454,8 +549,12 @@ export const stream = (source: Readable): SnapshotRequestTransform => {
 	const stream = pipeline(
 		source,
 		sizeMeasure,
-		new Parser(),
-		StreamTransform.make(),
+		parser.asStream(parserOptions),
+		// widen, as `pipeline` overloads reject `TypedDuplex` with `unknown` readable type
+		asStream(streamTransform(), {
+			writableObjectMode: true,
+			readableObjectMode: true,
+		}) as Duplex,
 		new SnapshotRequestTransform(),
 		// callback needs to be provided for non-async `pipeline`
 		// non-async pipeline is desirable, as async variant awaits until stream concludes
