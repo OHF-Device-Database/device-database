@@ -2,17 +2,17 @@ import { createHash } from "node:crypto";
 import type { Dirent } from "node:fs";
 import { type TestContext, test } from "node:test";
 
-import { logger } from "../../../logger";
-import { unroll } from "../../../utility/iterable";
-import { Database } from "..";
-import { bake } from "../base";
+import { logger } from "../../../logger.ts";
+import { unroll } from "../../../utility/iterable.ts";
+import { bake } from "../base.ts";
+import { Database } from "../index.ts";
 import {
 	DatabaseMigrate,
 	DatabaseMigrateActError,
 	type DatabaseMigrateMigration,
 	MIGRATION_TABLE_NAME,
 	parseMigration,
-} from "../migrate";
+} from "../migrate/index.ts";
 
 const migration1: DatabaseMigrateMigration = {
 	id: 1n,
@@ -693,7 +693,7 @@ test("act", (t: TestContext) => {
 
 			// otherwise the cached module from the import at the top is used
 			// @ts-expect-error
-			const { DatabaseMigrate } = await import("./index.js?foo");
+			const { DatabaseMigrate } = await import("./index.ts?foo");
 
 			const expected = Object.entries(files).map(([name, { id, content }]) => {
 				const hasher = createHash("sha256");

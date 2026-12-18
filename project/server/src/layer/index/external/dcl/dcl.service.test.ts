@@ -1,12 +1,12 @@
 import { type TestContext, test } from "node:test";
 
-import { logger } from "../../../../logger";
-import { testDatabase } from "../../../../service/database/utility";
-import { IndexExternalDclClient } from "./client";
-import { ServiceIndexExternalDcl } from "./dcl.service";
+import { logger } from "../../../../logger.ts";
+import { testDatabase } from "../../../../service/database/utility.ts";
+import { IndexExternalDclClient } from "./client.ts";
+import { ServiceIndexExternalDcl } from "./dcl.service.ts";
 
-import type { IDatabase } from "../../../../service/database";
-import type { IndexFetch } from "../../paced";
+import type { IDatabase } from "../../../../service/database/index.ts";
+import type { IndexFetch } from "../../paced.ts";
 
 logger.silent = true;
 

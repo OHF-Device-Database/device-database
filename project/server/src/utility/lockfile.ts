@@ -3,7 +3,7 @@ import { type FileHandle, open, stat, unlink } from "node:fs/promises";
 import { resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
-import { isNone } from "../type/maybe";
+import { isNone } from "../type/maybe.ts";
 
 type LockFileConfiguration = {
 	staleMs?: number;

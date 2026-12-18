@@ -1,10 +1,10 @@
-import type { Uuid } from "../../../type/codec/uuid";
-import type { Maybe } from "../../../type/maybe";
-import type { SnapshotHash, SnapshotVoucher } from "..";
+import type { Uuid } from "../../../type/codec/uuid.ts";
+import type { Maybe } from "../../../type/maybe.ts";
+import type { SnapshotHash, SnapshotVoucher } from "../index.ts";
 import type {
 	SnapshotRequestTransform,
 	SnapshotRequestTransformOut,
-} from "../stream";
+} from "../stream.ts";
 
 /** body of a deferred snapshot
  *

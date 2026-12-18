@@ -7,13 +7,13 @@ import { env } from "node:process";
 import { DatabaseSync } from "node:sqlite";
 import { type TestContext, test } from "node:test";
 
-import { logger } from "../../logger";
-import { bake, peek as peekDescriptor } from "./base";
+import { logger } from "../../logger.ts";
+import { bake, peek as peekDescriptor } from "./base.ts";
 import {
 	DatabaseDomain,
 	DatabaseDomainCurrentNotLinkError,
 	peek as peekGeneration,
-} from "./domain";
+} from "./domain.ts";
 
 logger.silent = true;
 

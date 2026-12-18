@@ -1,9 +1,9 @@
-import type { ISuspendable, SuspendableHandle } from "../suspendable";
+import type { ISuspendable, SuspendableHandle } from "../suspendable/index.ts";
 import type {
 	SchedulerActStatus,
 	SchedulerPlan,
 	SchedulerPlanStrategy,
-} from ".";
+} from "./index.ts";
 
 export interface ISchedulerCoordinator extends ISuspendable {
 	/** identifiers of every registered scheduled unit */

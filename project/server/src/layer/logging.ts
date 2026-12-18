@@ -1,6 +1,6 @@
 import { ConsoleLogger } from "@nestjs/common";
 
-import { logger, type logLevels } from "./../logger";
+import { logger, type logLevels } from "./../logger.ts";
 
 type LogLevel = keyof (typeof logLevels)["levels"];
 

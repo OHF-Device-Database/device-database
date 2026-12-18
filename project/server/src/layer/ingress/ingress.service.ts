@@ -1,9 +1,9 @@
 import { Inject, Injectable } from "@nestjs/common";
 import type { PickDeep } from "type-fest";
 
-import { Ingress, peek } from "../../service/ingress";
-import { floor, type Integer } from "../../type/codec/integer";
-import { Config } from "../config/config.module";
+import { Ingress, peek } from "../../service/ingress/index.ts";
+import { floor, type Integer } from "../../type/codec/integer.ts";
+import { Config } from "../config/config.module.ts";
 
 type Paginated<I> = {
 	headers: {

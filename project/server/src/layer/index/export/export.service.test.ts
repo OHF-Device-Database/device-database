@@ -3,21 +3,21 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type TestContext, test } from "node:test";
 
-import { logger } from "../../../logger";
-import * as headDelete from "../../../service/database/query/index/head-delete";
-import { testDatabase } from "../../../service/database/utility";
-import { HEAD_ENTITY_INSERTS } from "../index.service";
-import { parseIndexJsonTree } from "../json";
-import { shard } from "../locate";
-import { ServiceIndexExportCorrelateDcl } from "./correlate/dcl.service";
-import { IndexExportDeriveDevice } from "./derive/device";
+import { logger } from "../../../logger.ts";
+import * as headDelete from "../../../service/database/query/index/head-delete.ts";
+import { testDatabase } from "../../../service/database/utility.ts";
+import { HEAD_ENTITY_INSERTS } from "../index.service.ts";
+import { parseIndexJsonTree } from "../json.ts";
+import { shard } from "../locate.ts";
+import { ServiceIndexExportCorrelateDcl } from "./correlate/dcl.service.ts";
+import { IndexExportDeriveDevice } from "./derive/device.ts";
 import {
 	IndexExportTreeMalformedError,
 	ServiceIndexExport,
-} from "./export.service";
-import { IndexExportTree } from "./tree";
+} from "./export.service.ts";
+import { IndexExportTree } from "./tree.ts";
 
-import type { IDatabase } from "../../../service/database";
+import type { IDatabase } from "../../../service/database/index.ts";
 
 logger.silent = true;
 

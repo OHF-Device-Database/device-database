@@ -1,9 +1,9 @@
 import { Inject, Injectable, Optional } from "@nestjs/common";
 
-import { SnapshotDeferIngest } from "../../../service/snapshot/defer/ingest";
-import { ServiceIntrospection } from "../../introspection/introspection.service";
-import { ServiceSnapshot } from "../snapshot.service";
-import { SnapshotDeferTarget } from "./target.interface";
+import { SnapshotDeferIngest } from "../../../service/snapshot/defer/ingest.ts";
+import { ServiceIntrospection } from "../../introspection/introspection.service.ts";
+import { ServiceSnapshot } from "../snapshot.service.ts";
+import { SnapshotDeferTarget } from "./target.interface.ts";
 
 @Injectable()
 export class ServiceSnapshotDeferIngest extends SnapshotDeferIngest {

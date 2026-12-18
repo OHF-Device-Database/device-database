@@ -3,9 +3,9 @@ import { stat } from "node:fs/promises";
 import { join } from "node:path";
 import test, { type TestContext } from "node:test";
 
-import { floor } from "../../type/codec/integer";
-import { unroll } from "../../utility/iterable";
-import { omit } from "../../utility/omit";
+import { floor } from "../../type/codec/integer.ts";
+import { unroll } from "../../utility/iterable.ts";
+import { omit } from "../../utility/omit.ts";
 import {
 	SnapshotRequestTransform,
 	type SnapshotRequestTransformDevice,
@@ -15,13 +15,13 @@ import {
 	type SnapshotRequestTransformMalformedLink,
 	type SnapshotRequestTransformOut,
 	stream,
-} from "./stream";
+} from "./stream.ts";
 
 import type {
 	SnapshotAttachableDevice,
 	SnapshotAttachableEntity,
 	SnapshotHash,
-} from ".";
+} from "./index.ts";
 
 const templateEntity = (
 	overrides: Partial<SnapshotAttachableEntity> = {},

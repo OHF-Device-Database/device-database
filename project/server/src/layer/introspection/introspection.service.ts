@@ -3,8 +3,8 @@ import { Injectable } from "@nestjs/common";
 import {
 	Introspection,
 	type IntrospectionRegistry,
-} from "../../service/introspect";
-import { progressively } from "../../utility/progressively";
+} from "../../service/introspect/index.ts";
+import { progressively } from "../../utility/progressively.ts";
 
 /** exposes the otherwise encapsulated registries for scraping */
 @Injectable()

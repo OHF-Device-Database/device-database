@@ -1,8 +1,8 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { DatabaseStaging } from "../database/database.module";
+import { DatabaseStaging } from "../database/database.module.ts";
 
-import type { IDatabase } from "../../service/database";
+import type { IDatabase } from "../../service/database/index.ts";
 
 @Injectable()
 export class ServiceHealth {

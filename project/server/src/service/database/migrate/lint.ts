@@ -2,8 +2,8 @@
 
 import { parseArgs } from "node:util";
 
-import { isSome } from "../../../type/maybe";
-import { DatabaseMigrate, parseMigration } from ".";
+import { isSome } from "../../../type/maybe.ts";
+import { DatabaseMigrate, parseMigration } from "./index.ts";
 
 const ALLOWED_PRAGMAS: ReadonlySet<string> = new Set(["foreign_keys"]);
 const ALLOWED_PRAGMA_VALUES: ReadonlyMap<string, ReadonlySet<string>> = new Map(

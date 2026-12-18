@@ -3,25 +3,25 @@ import { type TestContext, test } from "node:test";
 
 import { subMinutes } from "date-fns";
 
-import { logger } from "../../../logger";
-import { testDatabaseSwappable } from "../../../service/database/utility";
-import { StubIntrospection } from "../../../service/introspect/stub";
-import { Scheduler } from "../../../service/scheduler";
-import { Snapshot } from "../../../service/snapshot";
-import { Voucher } from "../../../service/voucher";
-import { floor } from "../../../type/codec/integer";
-import { uuid } from "../../../type/codec/uuid";
-import { floorTime } from "../../../utility/floor-time";
-import { unroll } from "../../../utility/iterable";
-import { omit } from "../../../utility/omit";
-import { ServiceSchedulerScheduledCompactionOptimize } from "./compaction/optimize.service";
-import { ServiceSchedulerScheduledCompactionOrphanedAttached } from "./compaction/orphaned/attached.service";
-import { ServiceSchedulerScheduledCompactionOrphanedSubmission } from "./compaction/orphaned/submission.service";
-import { ServiceSchedulerScheduledDatabaseClone } from "./database-clone.service";
-import { ServiceSchedulerScheduledDeriveSubject } from "./derive/subject.service";
-import { ServiceSchedulerScheduledRetentionRevocation } from "./retention/revocation.service";
+import { logger } from "../../../logger.ts";
+import { testDatabaseSwappable } from "../../../service/database/utility.ts";
+import { StubIntrospection } from "../../../service/introspect/stub.ts";
+import { Scheduler } from "../../../service/scheduler/index.ts";
+import { Snapshot } from "../../../service/snapshot/index.ts";
+import { Voucher } from "../../../service/voucher/index.ts";
+import { floor } from "../../../type/codec/integer.ts";
+import { uuid } from "../../../type/codec/uuid.ts";
+import { floorTime } from "../../../utility/floor-time.ts";
+import { unroll } from "../../../utility/iterable.ts";
+import { omit } from "../../../utility/omit.ts";
+import { ServiceSchedulerScheduledCompactionOptimize } from "./compaction/optimize.service.ts";
+import { ServiceSchedulerScheduledCompactionOrphanedAttached } from "./compaction/orphaned/attached.service.ts";
+import { ServiceSchedulerScheduledCompactionOrphanedSubmission } from "./compaction/orphaned/submission.service.ts";
+import { ServiceSchedulerScheduledDatabaseClone } from "./database-clone.service.ts";
+import { ServiceSchedulerScheduledDeriveSubject } from "./derive/subject.service.ts";
+import { ServiceSchedulerScheduledRetentionRevocation } from "./retention/revocation.service.ts";
 
-import type { Uuid } from "../../../type/codec/uuid";
+import type { Uuid } from "../../../type/codec/uuid.ts";
 
 logger.silent = true;
 

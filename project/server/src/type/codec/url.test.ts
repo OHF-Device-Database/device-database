@@ -2,7 +2,7 @@ import { type TestContext, test } from "node:test";
 
 import { Schema } from "effect";
 
-import { Url } from "./url";
+import { Url } from "./url.ts";
 
 const isUrl = Schema.is(Url);
 

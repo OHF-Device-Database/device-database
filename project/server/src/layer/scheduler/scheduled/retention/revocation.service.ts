@@ -2,19 +2,19 @@ import { Inject, Injectable } from "@nestjs/common";
 import { subDays } from "date-fns";
 import type { PickDeep } from "type-fest";
 
-import { deleteAttributionSubmissionFromRevokedSubjectByCutoff } from "../../../../service/database/query/staging/snapshot-delete";
-import { floor } from "../../../../type/codec/integer";
-import { Config } from "../../../config/config.module";
+import { deleteAttributionSubmissionFromRevokedSubjectByCutoff } from "../../../../service/database/query/staging/snapshot-delete.ts";
+import { floor } from "../../../../type/codec/integer.ts";
+import { Config } from "../../../config/config.module.ts";
 import {
 	ServiceSchedulerScheduledDatabaseClone,
 	type ServiceSchedulerScheduledDatabaseCloneDescriptor,
-} from "../database-clone.service";
+} from "../database-clone.service.ts";
 
 import type {
 	SchedulerScheduled,
 	SchedulerScheduledContext,
 	SchedulerScheduledDescriptor,
-} from "../../../../service/scheduler/base";
+} from "../../../../service/scheduler/base.ts";
 
 @Injectable()
 export class ServiceSchedulerScheduledRetentionRevocation

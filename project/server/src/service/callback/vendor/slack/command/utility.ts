@@ -1,12 +1,12 @@
 import type { TestContext } from "node:test";
 
-import { CallbackVendorSlack } from "..";
+import { CallbackVendorSlack } from "../index.ts";
 
-import type { IDatabase } from "../../../../database";
-import type { DatabaseName } from "../../../../database/base";
-import type { ISchedulerCoordinator } from "../../../../scheduler/coordinator";
-import type { ISnapshotDeferIngest } from "../../../../snapshot/defer/ingest";
-import type { ParsedCommandTextError } from "./base";
+import type { DatabaseName } from "../../../../database/base.ts";
+import type { IDatabase } from "../../../../database/index.ts";
+import type { ISchedulerCoordinator } from "../../../../scheduler/coordinator.ts";
+import type { ISnapshotDeferIngest } from "../../../../snapshot/defer/ingest.ts";
+import type { ParsedCommandTextError } from "./base.ts";
 
 /* node:coverage disable */
 

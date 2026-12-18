@@ -1,16 +1,19 @@
 import { Schema } from "effect";
 import { isLeft } from "effect/Either";
 
-import { blockFields, blockMrkdwn } from "./block";
-import { ephemeral } from "./command/base";
+import { blockFields, blockMrkdwn } from "./block.ts";
+import { ephemeral } from "./command/base.ts";
 
-import type { IDatabase } from "../../../database";
-import type { DatabaseName } from "../../../database/base";
-import type { ISchedulerCoordinator } from "../../../scheduler/coordinator";
-import type { ISnapshotDeferIngest } from "../../../snapshot/defer/ingest";
-import type { ISuspendable, SuspendableHandle } from "../../../suspendable";
-import type { Block } from "./block";
-import type { HandleContext, Handled } from "./command/base";
+import type { DatabaseName } from "../../../database/base.ts";
+import type { IDatabase } from "../../../database/index.ts";
+import type { ISchedulerCoordinator } from "../../../scheduler/coordinator.ts";
+import type { ISnapshotDeferIngest } from "../../../snapshot/defer/ingest.ts";
+import type {
+	ISuspendable,
+	SuspendableHandle,
+} from "../../../suspendable/index.ts";
+import type { Block } from "./block.ts";
+import type { HandleContext, Handled } from "./command/base.ts";
 
 const ResponseConversationOpen = Schema.Struct({
 	ok: Schema.Literal(true),

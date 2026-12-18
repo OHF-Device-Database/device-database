@@ -3,8 +3,8 @@ import { resolve } from "node:path";
 
 import { Schema } from "effect/index";
 
-import { Integer } from "../type/codec/integer";
-import { isNone, type Maybe } from "../type/maybe";
+import { Integer } from "../type/codec/integer.ts";
+import { isNone, type Maybe } from "../type/maybe.ts";
 
 const RequiredSymbol = Symbol("RequiredSymbol");
 type KeyRequired<T> = {

@@ -2,14 +2,14 @@ import { type TestContext, test } from "node:test";
 
 import { Schema } from "effect/index";
 
-import { floor } from "../type/codec/integer";
+import { floor } from "../type/codec/integer.ts";
 import {
 	Environment,
 	EnvironmentIntegrityError,
 	EnvironmentUniteNoopError,
 	optional,
 	required,
-} from "./utility";
+} from "./utility.ts";
 
 const set = (vars: Record<string, string>) => {
 	for (const [k, v] of Object.entries(vars)) {

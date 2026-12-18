@@ -1,4 +1,4 @@
-import type { ISnapshotDeferTarget } from "../../../service/snapshot/defer/base";
+import type { ISnapshotDeferTarget } from "../../../service/snapshot/defer/base.ts";
 
 export const SnapshotDeferTarget = Symbol("SnapshotDeferTarget");
 export type SnapshotDeferTarget = ISnapshotDeferTarget;

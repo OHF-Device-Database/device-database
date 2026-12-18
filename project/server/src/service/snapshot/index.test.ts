@@ -3,23 +3,23 @@ import { type TestContext, test } from "node:test";
 
 import { addMilliseconds, addSeconds } from "date-fns";
 
-import { logger } from "../../logger";
-import { floor, type Integer } from "../../type/codec/integer";
-import { type Uuid, uuid } from "../../type/codec/uuid";
-import { isNone, isSome } from "../../type/maybe";
-import { floorTime } from "../../utility/floor-time";
-import { unroll } from "../../utility/iterable";
-import { omit } from "../../utility/omit";
-import { testDatabase } from "../database/utility";
-import { StubIntrospection } from "../introspect/stub";
+import { logger } from "../../logger.ts";
+import { floor, type Integer } from "../../type/codec/integer.ts";
+import { type Uuid, uuid } from "../../type/codec/uuid.ts";
+import { isNone, isSome } from "../../type/maybe.ts";
+import { floorTime } from "../../utility/floor-time.ts";
+import { unroll } from "../../utility/iterable.ts";
+import { omit } from "../../utility/omit.ts";
+import { testDatabase } from "../database/utility.ts";
+import { StubIntrospection } from "../introspect/stub.ts";
 import {
 	Snapshot,
 	type SnapshotHandleAttachable,
 	type SnapshotVoucher,
-} from "../snapshot";
-import { type IVoucher, Voucher } from "../voucher";
+} from "../snapshot/index.ts";
+import { type IVoucher, Voucher } from "../voucher/index.ts";
 
-import type { IDatabase } from "../database";
+import type { IDatabase } from "../database/index.ts";
 
 const light1 = {
 	entry_type: null,

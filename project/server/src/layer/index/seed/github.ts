@@ -2,11 +2,11 @@
 
 import { parseArgs } from "node:util";
 
-import { env, required } from "../../../config/utility";
-import { IndexForgeGitHub } from "../forge/github/github.service";
-import { ServiceIndex } from "../index.service";
-import { paced } from "../paced";
-import { seeding } from "./utility";
+import { env, required } from "../../../config/utility.ts";
+import { IndexForgeGitHub } from "../forge/github/github.service.ts";
+import { ServiceIndex } from "../index.service.ts";
+import { paced } from "../paced.ts";
+import { seeding } from "./utility.ts";
 
 const options = {
 	owner: { type: "string" },

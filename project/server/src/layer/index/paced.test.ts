@@ -1,8 +1,8 @@
 import { type TestContext, test } from "node:test";
 
-import { paced } from "./paced";
+import { paced } from "./paced.ts";
 
-import type { IndexFetch } from "./paced";
+import type { IndexFetch } from "./paced.ts";
 
 /** answers with scripted responses on a virtual clock, which sleeping advances */
 const scripted = (

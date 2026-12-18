@@ -5,8 +5,8 @@ import type {
 	SQLOutputValue,
 } from "node:sqlite";
 
-import { corporateDesignator } from "../../utility/corporate-designator";
-import { omit } from "../../utility/omit";
+import { corporateDesignator } from "../../utility/corporate-designator.ts";
+import { omit } from "../../utility/omit.ts";
 
 export const std = {
 	nfkc: {

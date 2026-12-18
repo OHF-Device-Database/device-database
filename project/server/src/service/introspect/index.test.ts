@@ -7,9 +7,9 @@ import {
 	Introspection,
 	type IntrospectionRegistry,
 	IntrospectReleasedScopeError,
-} from ".";
+} from "./index.ts";
 
-import type { IIntrospection } from ".";
+import type { IIntrospection } from "./index.ts";
 
 // "local" registry carries default metrics, "global" starts out empty
 const registry: IntrospectionRegistry = "global";

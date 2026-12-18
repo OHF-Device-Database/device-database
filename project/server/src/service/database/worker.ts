@@ -3,9 +3,9 @@ import { type MessagePort, parentPort, workerData } from "node:worker_threads";
 
 import type { BoundQuery, ConnectionMode, ResultMode } from "sql-codegen/types";
 
-import { stdLoad } from "./std";
+import { stdLoad } from "./std.ts";
 
-import type { DatabaseConnectionOptions } from ".";
+import type { DatabaseConnectionOptions } from "./index.ts";
 
 export type WorkerData = {
 	uri: string;

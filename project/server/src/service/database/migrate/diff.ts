@@ -4,11 +4,11 @@ import { glob, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 
-import { isSome } from "../../../type/maybe";
-import { unroll } from "../../../utility/iterable";
-import { Database } from "../";
-import { bake } from "../base";
-import { DatabaseMigrate, MIGRATION_TABLE_NAME } from "./../migrate";
+import { isSome } from "../../../type/maybe.ts";
+import { unroll } from "../../../utility/iterable.ts";
+import { bake } from "../base.ts";
+import { Database } from "../index.ts";
+import { DatabaseMigrate, MIGRATION_TABLE_NAME } from "./../migrate/index.ts";
 
 const options = {
 	"schema-directory": {

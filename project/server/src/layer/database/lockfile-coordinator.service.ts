@@ -5,16 +5,16 @@ import { Inject, Injectable, type OnApplicationShutdown } from "@nestjs/common";
 import { addMinutes } from "date-fns";
 import type { PickDeep } from "type-fest";
 
-import { logger as parentLogger } from "../../logger";
-import { isNone } from "../../type/maybe";
+import { logger as parentLogger } from "../../logger.ts";
+import { isNone } from "../../type/maybe.ts";
 import {
 	LockFile,
 	LockFileAcquiredByOtherProcessError,
-} from "../../utility/lockfile";
-import { Config } from "../config/config.module";
-import { DatabaseStaging } from "./database.module";
+} from "../../utility/lockfile.ts";
+import { Config } from "../config/config.module.ts";
+import { DatabaseStaging } from "./database.module.ts";
 
-import type { IDatabase } from "../../service/database";
+import type { IDatabase } from "../../service/database/index.ts";
 
 const logger = parentLogger.child({ label: "lockfile-coordinator" });
 

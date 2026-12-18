@@ -14,33 +14,33 @@ import {
 	integrationCategories,
 	integrationConnectivity,
 	isDeviceCategoryIdValue,
-} from "../../../../../data/integration";
-import { DateFromUnixTime } from "../../../../../type/codec/date";
-import { floor, Integer } from "../../../../../type/codec/integer";
-import { Uuid } from "../../../../../type/codec/uuid";
-import { isNone, isSome, type Maybe } from "../../../../../type/maybe";
-import { counted, type IDatabase } from "../../../../database";
-import { deleteDerivedDevices } from "../../../../database/query/derived/device-delete";
+} from "../../../../../data/integration.ts";
+import { DateFromUnixTime } from "../../../../../type/codec/date.ts";
+import { floor, Integer } from "../../../../../type/codec/integer.ts";
+import { Uuid } from "../../../../../type/codec/uuid.ts";
+import { isNone, isSome, type Maybe } from "../../../../../type/maybe.ts";
+import { counted, type IDatabase } from "../../../../database/index.ts";
+import { deleteDerivedDevices } from "../../../../database/query/derived/device-delete.ts";
 import {
 	getDerivedDevice,
 	getDerivedDevices,
 	getDerivedDevicesFiltersCounted,
-} from "../../../../database/query/derived/device-get";
+} from "../../../../database/query/derived/device-get.ts";
 import {
 	insertDerivedDeviceDerivation,
 	insertDerivedDevices,
-} from "../../../../database/query/derived/device-insert";
-import { SchedulerScheduledDeriveSubject } from "../subject";
-import { alias, literal, pattern } from "./rules";
+} from "../../../../database/query/derived/device-insert.ts";
+import { SchedulerScheduledDeriveSubject } from "../subject.ts";
+import { alias, literal, pattern } from "./rules.ts";
 
-import type { SchedulerScheduled } from "../../../base";
+import type { SchedulerScheduled } from "../../../base.ts";
 
 export {
 	DeviceCategoryId,
 	DeviceCategoryIdValue,
 	DeviceConnectivity,
 	DeviceConnectivityValue,
-} from "../../../../../data/integration";
+} from "../../../../../data/integration.ts";
 
 type DeviceModel =
 	| { model: string; modelId: string }

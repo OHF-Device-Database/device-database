@@ -9,10 +9,10 @@ import { Schema } from "effect/index";
 import type { Observable } from "rxjs";
 import { map } from "rxjs/operators";
 
-import { RouteSchemaMetadata } from "./route";
+import { RouteSchemaMetadata } from "./route.ts";
 
-import type { HttpResponse } from "./http";
-import type { RouteSchema } from "./schema";
+import type { HttpResponse } from "./http.ts";
+import type { RouteSchema } from "./schema.ts";
 
 const Response = Schema.Struct({
 	body: Schema.optional(Schema.Unknown),

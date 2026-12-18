@@ -10,24 +10,27 @@ import {
 } from "@nestjs/common";
 import type { PickDeep } from "type-fest";
 
-import { logger as parentLogger } from "../../logger";
+import { logger as parentLogger } from "../../logger.ts";
 import {
 	DatabaseDomainGenerationDiscardedError,
 	peek,
-} from "../../service/database/domain";
+} from "../../service/database/domain.ts";
 import {
 	DatabaseMigrate,
 	type DatabaseMigratePlanUnachievable,
-} from "../../service/database/migrate";
-import { isNone } from "../../type/maybe";
-import { unroll } from "../../utility/iterable";
-import { probeWatch } from "../../utility/watch-probe";
-import { Config } from "../config/config.module";
-import { Databases } from "./database.module";
+} from "../../service/database/migrate/index.ts";
+import { isNone } from "../../type/maybe.ts";
+import { unroll } from "../../utility/iterable.ts";
+import { probeWatch } from "../../utility/watch-probe.ts";
+import { Config } from "../config/config.module.ts";
+import { Databases } from "./database.module.ts";
 
-import type { IDatabase, IDatabaseSwappable } from "../../service/database";
-import type { DatabaseName } from "../../service/database/base";
-import type { DatabaseDomain } from "../../service/database/domain";
+import type { DatabaseName } from "../../service/database/base.ts";
+import type { DatabaseDomain } from "../../service/database/domain.ts";
+import type {
+	IDatabase,
+	IDatabaseSwappable,
+} from "../../service/database/index.ts";
 
 const logger = parentLogger.child({ label: "database-coordinator" });
 

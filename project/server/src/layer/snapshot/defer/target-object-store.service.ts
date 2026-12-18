@@ -1,9 +1,9 @@
 import { Inject, Injectable } from "@nestjs/common";
 import type { PickDeep } from "type-fest";
 
-import { SnapshotDeferTargetObjectStore } from "../../../service/snapshot/defer/object-store";
-import { Config } from "../../config/config.module";
-import { ServiceSnapshot } from "../snapshot.service";
+import { SnapshotDeferTargetObjectStore } from "../../../service/snapshot/defer/object-store.ts";
+import { Config } from "../../config/config.module.ts";
+import { ServiceSnapshot } from "../snapshot.service.ts";
 
 @Injectable()
 export class ServiceSnapshotDeferTargetObjectStore extends SnapshotDeferTargetObjectStore {

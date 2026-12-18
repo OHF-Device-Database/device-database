@@ -1,6 +1,6 @@
 import type { Schema } from "effect";
 
-import type { paths } from "../schema";
+import type { paths } from "../schema.ts";
 
 export type HttpMethod = "get" | "put" | "post" | "patch" | "delete";
 

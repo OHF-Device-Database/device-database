@@ -8,16 +8,16 @@ import { setImmediate as tick } from "node:timers/promises";
 
 import type { BoundQuery } from "sql-codegen/types";
 
-import { logger } from "../../logger";
-import { unroll } from "../../utility/iterable";
-import { StubIntrospection } from "../introspect/stub";
-import { bake } from "./base";
+import { logger } from "../../logger.ts";
+import { unroll } from "../../utility/iterable.ts";
+import { StubIntrospection } from "../introspect/stub.ts";
+import { bake } from "./base.ts";
 import {
 	Supervisor,
 	SupervisorDespawnedError,
 	WorkerCrashedError,
-} from "./supervisor";
-import { testDatabase } from "./utility";
+} from "./supervisor.ts";
+import { testDatabase } from "./utility.ts";
 
 test("write transaction", async (t: TestContext) => {
 	await describe("implicit commit", async () => {

@@ -1,15 +1,15 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { DatabaseStaging } from "../../database/database.module";
+import { DatabaseStaging } from "../../database/database.module.ts";
 
 import type {
 	DatabaseSwappableGeneration,
 	IDatabaseSwappable,
-} from "../../../service/database";
+} from "../../../service/database/index.ts";
 import type {
 	SchedulerScheduled,
 	SchedulerScheduledDescriptor,
-} from "../../../service/scheduler/base";
+} from "../../../service/scheduler/base.ts";
 
 @Injectable()
 export class ServiceSchedulerScheduledDatabaseClone

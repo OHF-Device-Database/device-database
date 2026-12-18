@@ -5,11 +5,11 @@ import { join } from "node:path";
 import { type TestContext, test } from "node:test";
 import { promisify } from "node:util";
 
-import { logger } from "../../../../logger";
-import { testDatabaseSwappable } from "../../../../service/database/utility";
-import { ServiceIndex } from "../../index.service";
-import { shard } from "../../locate";
-import { IndexForgeGit, IndexForgeGitObjectMissingError } from "./git";
+import { logger } from "../../../../logger.ts";
+import { testDatabaseSwappable } from "../../../../service/database/utility.ts";
+import { ServiceIndex } from "../../index.service.ts";
+import { shard } from "../../locate.ts";
+import { IndexForgeGit, IndexForgeGitObjectMissingError } from "./git.ts";
 
 logger.silent = true;
 

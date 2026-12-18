@@ -1,9 +1,9 @@
-import { deleteDerivedMetaEntityStats } from "../../../database/query/derived/meta-delete";
-import { getDerivedMetaEntityStats } from "../../../database/query/derived/meta-get";
+import { deleteDerivedMetaEntityStats } from "../../../database/query/derived/meta-delete.ts";
+import { getDerivedMetaEntityStats } from "../../../database/query/derived/meta-get.ts";
 
-import type { IDatabase } from "../../../database";
-import type { IIntrospection } from "../../../introspect";
-import type { SchedulerScheduled } from "../../base";
+import type { IDatabase } from "../../../database/index.ts";
+import type { IIntrospection } from "../../../introspect/index.ts";
+import type { SchedulerScheduled } from "../../base.ts";
 
 export class SchedulerScheduledDeriveMetaEntityStat
 	implements SchedulerScheduled<typeof SchedulerScheduledDeriveMetaEntityStat>

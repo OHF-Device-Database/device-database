@@ -1,9 +1,9 @@
 import { Controller, Inject } from "@nestjs/common";
 
-import { Route } from "../route";
-import { ServiceHealth } from "./health.service";
+import { Route } from "../route.ts";
+import { ServiceHealth } from "./health.service.ts";
 
-import type { Implements } from "../schema";
+import type { Implements } from "../schema.ts";
 
 @Controller()
 export class ControllerHealth implements Implements<"/api/v1/health"> {

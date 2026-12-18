@@ -1,4 +1,4 @@
-import type { Block } from "../block";
+import type { Block } from "../block.ts";
 
 export type Handled = {
 	response_type: "in_channel" | "ephemeral";

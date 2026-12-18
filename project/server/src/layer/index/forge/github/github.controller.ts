@@ -1,13 +1,13 @@
 import { Controller, Inject } from "@nestjs/common";
 import { Schema } from "effect";
 
-import { isNone, type Maybe } from "../../../../type/maybe";
-import { RequestBodyRaw } from "../../../http";
-import { Route } from "../../../route";
-import { ServiceIndex } from "../../index.service";
-import { IndexForgeGitHub } from "./github.service";
+import { isNone, type Maybe } from "../../../../type/maybe.ts";
+import { RequestBodyRaw } from "../../../http.ts";
+import { Route } from "../../../route.ts";
+import { ServiceIndex } from "../../index.service.ts";
+import { IndexForgeGitHub } from "./github.service.ts";
 
-import type { Implements } from "../../../schema";
+import type { Implements } from "../../../schema.ts";
 
 const Parameters = Schema.Struct({
 	header: Schema.Struct({

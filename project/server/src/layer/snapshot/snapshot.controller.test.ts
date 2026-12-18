@@ -3,12 +3,12 @@ import { type TestContext, test } from "node:test";
 
 import { BadRequestException } from "@nestjs/common";
 
-import { logger } from "../../logger";
-import { Voucher } from "../../service/voucher";
-import { floor } from "../../type/codec/integer";
-import { RequestBodyTooLargeError } from "../body";
-import { invoke } from "../test";
-import { ControllerSnapshot } from "./snapshot.controller";
+import { logger } from "../../logger.ts";
+import { Voucher } from "../../service/voucher/index.ts";
+import { floor } from "../../type/codec/integer.ts";
+import { RequestBodyTooLargeError } from "../body.ts";
+import { invoke } from "../test.ts";
+import { ControllerSnapshot } from "./snapshot.controller.ts";
 
 import type {
 	SnapshotAttachableDevice,
@@ -17,12 +17,12 @@ import type {
 	SnapshotHandleAttachableUnhashed,
 	SnapshotHash,
 	SnapshotVoucher,
-} from "../../service/snapshot";
-import type { Uuid } from "../../type/codec/uuid";
-import type { ServiceIntrospection } from "../introspection/introspection.service";
-import type { RequestStreamStub } from "../test";
-import type { SnapshotDeferTarget } from "./defer/target.interface";
-import type { ServiceSnapshot } from "./snapshot.service";
+} from "../../service/snapshot/index.ts";
+import type { Uuid } from "../../type/codec/uuid.ts";
+import type { ServiceIntrospection } from "../introspection/introspection.service.ts";
+import type { RequestStreamStub } from "../test.ts";
+import type { SnapshotDeferTarget } from "./defer/target.interface.ts";
+import type { ServiceSnapshot } from "./snapshot.service.ts";
 
 logger.silent = true;
 

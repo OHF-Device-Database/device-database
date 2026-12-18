@@ -1,27 +1,27 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-import { CallbackVendorSlackBase } from "./base";
-import { blockMrkdwn } from "./block";
-import { ephemeral } from "./command/base";
+import { CallbackVendorSlackBase } from "./base.ts";
+import { blockMrkdwn } from "./block.ts";
+import { ephemeral } from "./command/base.ts";
 import {
 	mixinCommandDatabaseIngest,
 	parseableCommandDatabaseIngest,
-} from "./command/database-ingest";
+} from "./command/database-ingest.ts";
 import {
 	mixinCommandDatabaseQuery,
 	parseableCommandDatabaseQuery,
-} from "./command/database-query";
+} from "./command/database-query.ts";
 import {
 	mixinCommandDatabaseScheduler,
 	parseableCommandDatabaseScheduler,
-} from "./command/database-scheduler";
-import { parseCommandText } from "./parse";
+} from "./command/database-scheduler.ts";
+import { parseCommandText } from "./parse.ts";
 
-import type { IDatabase } from "../../../database";
-import type { DatabaseName } from "../../../database/base";
-import type { ISchedulerCoordinator } from "../../../scheduler/coordinator";
-import type { ISnapshotDeferIngest } from "../../../snapshot/defer/ingest";
-import type { HandleContext, Handled } from "./command/base";
+import type { DatabaseName } from "../../../database/base.ts";
+import type { IDatabase } from "../../../database/index.ts";
+import type { ISchedulerCoordinator } from "../../../scheduler/coordinator.ts";
+import type { ISnapshotDeferIngest } from "../../../snapshot/defer/ingest.ts";
+import type { HandleContext, Handled } from "./command/base.ts";
 
 type GenuineResult =
 	| "genuine"

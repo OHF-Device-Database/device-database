@@ -1,7 +1,7 @@
 import { type TestContext, test } from "node:test";
 
-import { parseCommandTextDatabaseIngest } from "./database-ingest";
-import { errors } from "./utility";
+import { parseCommandTextDatabaseIngest } from "./database-ingest.ts";
+import { errors } from "./utility.ts";
 
 test("/database-ingest", async (t: TestContext) => {
 	await t.test("parses an action", (t: TestContext) => {

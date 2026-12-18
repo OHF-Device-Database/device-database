@@ -1,11 +1,11 @@
 import { Controller, Inject, Optional } from "@nestjs/common";
 import { Schema } from "effect";
 
-import { RequestBodyRaw } from "../../../http";
-import { Route } from "../../../route";
-import { CallbackVendorSlack } from "./slack.interface";
+import { RequestBodyRaw } from "../../../http.ts";
+import { Route } from "../../../route.ts";
+import { CallbackVendorSlack } from "./slack.interface.ts";
 
-import type { Implements } from "../../../schema";
+import type { Implements } from "../../../schema.ts";
 
 const Parameters = Schema.Struct({
 	header: Schema.Struct({

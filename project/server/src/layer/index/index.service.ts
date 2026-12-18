@@ -9,8 +9,8 @@ import {
 import { Schema } from "effect";
 import { isLeft } from "effect/Either";
 
-import { logger as parentLogger } from "../../logger";
-import * as headDelete from "../../service/database/query/index/head-delete";
+import { logger as parentLogger } from "../../logger.ts";
+import * as headDelete from "../../service/database/query/index/head-delete.ts";
 import {
 	insertHeadBrand,
 	insertHeadBrandNumber,
@@ -33,25 +33,25 @@ import {
 	insertHeadText,
 	insertHeadTraitDefinition,
 	insertHeadTraitTranslation,
-} from "../../service/database/query/index/head-insert";
-import { deleteHistorySucceeding } from "../../service/database/query/index/history-delete";
+} from "../../service/database/query/index/head-insert.ts";
+import { deleteHistorySucceeding } from "../../service/database/query/index/history-delete.ts";
 import {
 	getHistory,
 	getHistoryLatest,
 	getHistoryTraits,
-} from "../../service/database/query/index/history-get";
+} from "../../service/database/query/index/history-get.ts";
 import {
 	insertHistory,
 	insertHistoryChangeEntity,
 	insertHistoryChangeTraitDefinition,
 	insertHistoryChangeTraitTranslation,
-} from "../../service/database/query/index/history-insert";
-import { isNone, isSome, type Maybe } from "../../type/maybe";
-import { exclusively } from "../../utility/exclusively";
-import { formatNs } from "../../utility/format";
-import { DatabaseIndex } from "../database/database.module";
-import { IndexForge, memoize } from "./forge/base";
-import { parseIndexJson } from "./json";
+} from "../../service/database/query/index/history-insert.ts";
+import { isNone, isSome, type Maybe } from "../../type/maybe.ts";
+import { exclusively } from "../../utility/exclusively.ts";
+import { formatNs } from "../../utility/format.ts";
+import { DatabaseIndex } from "../database/database.module.ts";
+import { IndexForge, memoize } from "./forge/base.ts";
+import { parseIndexJson } from "./json.ts";
 import {
 	type EntityKind,
 	isLanguage,
@@ -60,10 +60,13 @@ import {
 	linkUriOf,
 	locate,
 	traitOf,
-} from "./locate";
+} from "./locate.ts";
 
-import type { IDatabase, IDatabaseSwappable } from "../../service/database";
-import type { IndexForgeCommit, IndexForgeEntry } from "./forge/base";
+import type {
+	IDatabase,
+	IDatabaseSwappable,
+} from "../../service/database/index.ts";
+import type { IndexForgeCommit, IndexForgeEntry } from "./forge/base.ts";
 
 const logger = parentLogger.child({ label: "index" });
 

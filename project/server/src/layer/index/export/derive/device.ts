@@ -1,10 +1,10 @@
-import { isNone, isSome, type Maybe } from "../../../../type/maybe";
-import { uuidV5 } from "../../../../utility/uuid-v5";
-import { shard } from "../../locate";
-import { IndexExportTree } from "../tree";
-import { linked, valued, valuedAll } from "./base";
+import { isNone, isSome, type Maybe } from "../../../../type/maybe.ts";
+import { uuidV5 } from "../../../../utility/uuid-v5.ts";
+import { shard } from "../../locate.ts";
+import { IndexExportTree } from "../tree.ts";
+import { linked, valued, valuedAll } from "./base.ts";
 
-import type { IndexExportDeviceAccessor } from "./accessor";
+import type { IndexExportDeviceAccessor } from "./accessor.ts";
 
 /**
  * used to synthesize identifiers of brands (uuid v5 of name)

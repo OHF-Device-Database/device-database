@@ -1,13 +1,13 @@
 import { Inject, Injectable } from "@nestjs/common";
 import type { PickDeep } from "type-fest";
 
-import { Snapshot } from "../../service/snapshot";
-import { Config } from "../config/config.module";
-import { DatabaseStaging } from "../database/database.module";
-import { ServiceIntrospection } from "../introspection/introspection.service";
-import { ServiceVoucher } from "../voucher/voucher.service";
+import { Snapshot } from "../../service/snapshot/index.ts";
+import { Config } from "../config/config.module.ts";
+import { DatabaseStaging } from "../database/database.module.ts";
+import { ServiceIntrospection } from "../introspection/introspection.service.ts";
+import { ServiceVoucher } from "../voucher/voucher.service.ts";
 
-import type { IDatabase } from "../../service/database";
+import type { IDatabase } from "../../service/database/index.ts";
 
 @Injectable()
 export class ServiceSnapshot extends Snapshot {

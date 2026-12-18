@@ -1,17 +1,21 @@
-import { logger as parentLogger } from "../../../logger";
-import { isNone, isSome } from "../../../type/maybe";
-import race from "../../../utility/race-as-promised";
-import { StubIntrospection } from "../../introspect/stub";
-import { type ISuspendable, Suspendable } from "../../suspendable";
-import { Voucher } from "../../voucher";
-import { type ISnapshot, Snapshot, type SnapshotHandleAttachable } from "..";
+import { logger as parentLogger } from "../../../logger.ts";
+import { isNone, isSome } from "../../../type/maybe.ts";
+import race from "../../../utility/race-as-promised.js";
+import { StubIntrospection } from "../../introspect/stub.ts";
+import { type ISuspendable, Suspendable } from "../../suspendable/index.ts";
+import { Voucher } from "../../voucher/index.ts";
+import {
+	type ISnapshot,
+	Snapshot,
+	type SnapshotHandleAttachable,
+} from "../index.ts";
 
 import type {
 	IIntrospection,
 	IntrospectionMetricCounter,
-} from "../../introspect";
-import type { SnapshotRequestTransformOut } from "../stream";
-import type { ISnapshotDeferTarget } from "./base";
+} from "../../introspect/index.ts";
+import type { SnapshotRequestTransformOut } from "../stream.ts";
+import type { ISnapshotDeferTarget } from "./base.ts";
 
 type SnapshotDeferIngestIngestStep = "idle" | "acted";
 

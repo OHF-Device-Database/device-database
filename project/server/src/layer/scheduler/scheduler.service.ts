@@ -1,8 +1,8 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { Scheduler } from "../../service/scheduler";
-import { ServiceIntrospection } from "../introspection/introspection.service";
-import { SchedulerScheduled } from "./scheduler.registry";
+import { Scheduler } from "../../service/scheduler/index.ts";
+import { ServiceIntrospection } from "../introspection/introspection.service.ts";
+import { SchedulerScheduled } from "./scheduler.registry.ts";
 
 @Injectable()
 export class ServiceScheduler extends Scheduler {

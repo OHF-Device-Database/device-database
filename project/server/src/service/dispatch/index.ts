@@ -1,4 +1,4 @@
-import type { IDispatchReporter } from "./base";
+import type { IDispatchReporter } from "./base.ts";
 
 type BoundPromise = () => Promise<unknown>;
 

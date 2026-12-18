@@ -1,9 +1,9 @@
 import { type TestContext, test } from "node:test";
 
-import { logger } from "../../../../logger";
-import { ServiceSchedulerScheduledIndexExternalDcl } from "./external-dcl.service";
+import { logger } from "../../../../logger.ts";
+import { ServiceSchedulerScheduledIndexExternalDcl } from "./external-dcl.service.ts";
 
-import type { ServiceIndexExternalDcl } from "../../../index/external/dcl/dcl.service";
+import type { ServiceIndexExternalDcl } from "../../../index/external/dcl/dcl.service.ts";
 
 logger.silent = true;
 

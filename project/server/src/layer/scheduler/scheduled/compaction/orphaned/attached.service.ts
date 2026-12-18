@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { logger as parentLogger } from "../../../../../logger";
+import { logger as parentLogger } from "../../../../../logger.ts";
 import {
 	deleteOrphanedDevice,
 	deleteOrphanedDevicePermutation,
@@ -8,23 +8,23 @@ import {
 	deleteOrphanedEntity,
 	deleteOrphanedEntitySet,
 	deleteOrphanedEntitySetContent,
-} from "../../../../../service/database/query/staging/snapshot-delete";
-import { formatNs } from "../../../../../utility/format";
-import { timed } from "../../../../../utility/timed";
+} from "../../../../../service/database/query/staging/snapshot-delete.ts";
+import { formatNs } from "../../../../../utility/format.ts";
+import { timed } from "../../../../../utility/timed.ts";
 import {
 	ServiceSchedulerScheduledDatabaseClone,
 	type ServiceSchedulerScheduledDatabaseCloneDescriptor,
-} from "../../database-clone.service";
+} from "../../database-clone.service.ts";
 import {
 	ServiceSchedulerScheduledCompactionOrphanedSubmission,
 	type ServiceSchedulerScheduledCompactionOrphanedSubmissionDescriptor,
-} from "./submission.service";
+} from "./submission.service.ts";
 
 import type {
 	SchedulerScheduled,
 	SchedulerScheduledContext,
 	SchedulerScheduledDescriptor,
-} from "../../../../../service/scheduler/base";
+} from "../../../../../service/scheduler/base.ts";
 
 const logger = parentLogger.child({
 	label: "scheduler-scheduled-compaction-orphaned-attached",

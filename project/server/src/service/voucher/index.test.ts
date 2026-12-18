@@ -2,7 +2,7 @@ import { type TestContext, test } from "node:test";
 
 import { Schema } from "effect";
 
-import { Voucher } from ".";
+import { Voucher } from "./index.ts";
 
 test("round-trip without managed", (t: TestContext) => {
 	const signingKey = "87c44b8576b5801ee276d24b436a3992";

@@ -1,8 +1,8 @@
 import { getEventListeners } from "node:events";
 import { type TestContext, test } from "node:test";
 
-import { AbortedSymbol, aborted } from "./aborted";
-import race from "./race-as-promised";
+import { AbortedSymbol, aborted } from "./aborted.ts";
+import race from "./race-as-promised.js";
 
 const PendingSymbol = Symbol("Pending");
 type PendingSymbol = typeof PendingSymbol;

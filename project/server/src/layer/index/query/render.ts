@@ -1,14 +1,14 @@
-import { floor, type Integer } from "../../../type/codec/integer";
-import { isNone, isSome, type Maybe } from "../../../type/maybe";
-import { type EntityKind, type LinkResource, linkUri } from "../locate";
+import { floor, type Integer } from "../../../type/codec/integer.ts";
+import { isNone, isSome, type Maybe } from "../../../type/maybe.ts";
+import { type EntityKind, type LinkResource, linkUri } from "../locate.ts";
 import {
 	INDEX_QUERY_VALUES_SIZE,
 	type IndexQueryId,
 	indexQueryId,
-} from "./query.service";
+} from "./query.service.ts";
 
-import type { components } from "../../../schema";
-import type { LaxOptionalProperty } from "../../schema";
+import type { components } from "../../../schema.ts";
+import type { LaxOptionalProperty } from "../../schema.ts";
 import type {
 	IndexQueryDefinition,
 	IndexQueryDefinitions,
@@ -17,7 +17,7 @@ import type {
 	IndexQueryRef,
 	IndexQueryValue,
 	IndexQueryValues,
-} from "./query.service";
+} from "./query.service.ts";
 
 /** api schemas, optional properties accepting `undefined` */
 type S = {

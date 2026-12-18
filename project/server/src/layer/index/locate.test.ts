@@ -8,7 +8,7 @@ import {
 	linkId,
 	linkUri,
 	linkUriOf,
-} from "./locate";
+} from "./locate.ts";
 
 test("index link uris", async (t: TestContext) => {
 	await t.test("round-trip identifiers", (t: TestContext) => {

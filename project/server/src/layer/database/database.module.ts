@@ -2,18 +2,18 @@ import { availableParallelism } from "node:os";
 
 import { Module } from "@nestjs/common";
 
+import { DatabaseDomain } from "../../service/database/domain.ts";
 import {
 	DATABASE_PRAGMAS,
 	DatabaseSwappable,
 	type IDatabaseSwappable,
-} from "../../service/database";
-import { DatabaseDomain } from "../../service/database/domain";
-import { Config, ModuleConfig } from "../config/config.module";
-import { ModuleIntrospection } from "../introspection/introspection.module";
-import { ServiceIntrospection } from "../introspection/introspection.service";
+} from "../../service/database/index.ts";
+import { Config, ModuleConfig } from "../config/config.module.ts";
+import { ModuleIntrospection } from "../introspection/introspection.module.ts";
+import { ServiceIntrospection } from "../introspection/introspection.service.ts";
 
-import type { DatabaseName } from "../../service/database/base";
-import type { Introspection } from "../../service/introspect";
+import type { DatabaseName } from "../../service/database/base.ts";
+import type { Introspection } from "../../service/introspect/index.ts";
 
 export const DatabaseStaging = Symbol("DatabaseStaging");
 export const DatabaseDerived = Symbol("DatabaseDerived");

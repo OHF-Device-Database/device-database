@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 
-import { ModuleDatabase } from "../../../database/database.module";
-import { ServiceIndexExportCorrelateDcl } from "./dcl.service";
+import { ModuleDatabase } from "../../../database/database.module.ts";
+import { ServiceIndexExportCorrelateDcl } from "./dcl.service.ts";
 
 @Module({
 	imports: [ModuleDatabase],

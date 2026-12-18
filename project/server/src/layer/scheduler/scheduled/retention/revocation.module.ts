@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 
-import { ModuleDatabase } from "../../../database/database.module";
-import { ServiceSchedulerScheduledRetentionRevocation } from "./revocation.service";
+import { ModuleDatabase } from "../../../database/database.module.ts";
+import { ServiceSchedulerScheduledRetentionRevocation } from "./revocation.service.ts";
 
 @Module({
 	imports: [ModuleDatabase],

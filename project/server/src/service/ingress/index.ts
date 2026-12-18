@@ -1,6 +1,6 @@
-import { ceil, floor, type Integer } from "../../type/codec/integer";
+import { ceil, floor, type Integer } from "../../type/codec/integer.ts";
 
-import type { Uuid } from "../../type/codec/uuid";
+import type { Uuid } from "../../type/codec/uuid.ts";
 
 const RelationshipsSymbol = Symbol("LinkRel");
 type Relationships = {

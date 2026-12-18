@@ -1,7 +1,7 @@
 import { type TestContext, test } from "node:test";
 
-import { testDatabase } from "../../../../database/utility";
-import { SchedulerScheduledDeriveDevice } from ".";
+import { testDatabase } from "../../../../database/utility.ts";
+import { SchedulerScheduledDeriveDevice } from "./index.ts";
 
 test("scheduled derive device", async (t: TestContext) => {
 	await t.test(

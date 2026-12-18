@@ -2,11 +2,14 @@ import { type TestContext, test } from "node:test";
 
 import { firstValueFrom, of } from "rxjs";
 
-import { etagMatches } from "../../etag.interceptor";
-import { executionContext } from "../../test";
-import { InterceptorIndexQueryEtag, indexQueryEtag } from "./etag.interceptor";
+import { etagMatches } from "../../etag.interceptor.ts";
+import { executionContext } from "../../test.ts";
+import {
+	InterceptorIndexQueryEtag,
+	indexQueryEtag,
+} from "./etag.interceptor.ts";
 
-import type { ServiceIndexQuery } from "./query.service";
+import type { ServiceIndexQuery } from "./query.service.ts";
 
 const HISTORY = "5d41402abc4b2a76b9719d911017c592ae0f3a6c";
 const ETAG = `W/"${HISTORY}.42.1765713600000.dev"`;

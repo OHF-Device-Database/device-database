@@ -13,14 +13,14 @@ import Parser from "stream-json/Parser.js";
 import StreamBase from "stream-json/streamers/StreamBase.js";
 import type { ReadonlyDeep } from "type-fest";
 
-import { isSome } from "../../type/maybe";
-import { commutativeHash } from "../../utility/commutative-hash";
-import { cyclicNodes } from "../../utility/cyclic-dfs";
-import { HintedEventEmitter } from "../../utility/hinted-event-emitter";
-import { omit } from "../../utility/omit";
-import { SnapshotAttachableDevice, SnapshotAttachableEntity } from "./";
+import { isSome } from "../../type/maybe.ts";
+import { commutativeHash } from "../../utility/commutative-hash.ts";
+import { cyclicNodes } from "../../utility/cyclic-dfs.ts";
+import { HintedEventEmitter } from "../../utility/hinted-event-emitter.ts";
+import { omit } from "../../utility/omit.ts";
+import { SnapshotAttachableDevice, SnapshotAttachableEntity } from "./index.ts";
 
-import type { components } from "../../schema";
+import type { components } from "../../schema.ts";
 
 // https://github.com/uhop/stream-json/issues/174
 class StreamTransform extends StreamBase {

@@ -1,6 +1,6 @@
 import { type TestContext, test } from "node:test";
 
-import { floorTime } from "./floor-time";
+import { floorTime } from "./floor-time.ts";
 
 test("floorTime", (t: TestContext) => {
 	t.test("floors milliseconds to the nearest second", (t: TestContext) => {

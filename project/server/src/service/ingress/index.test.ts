@@ -1,7 +1,7 @@
 import { type TestContext, test } from "node:test";
 
-import { floor } from "../../type/codec/integer";
-import { Ingress } from ".";
+import { floor } from "../../type/codec/integer.ts";
+import { Ingress } from "./index.ts";
 
 test("formats link header style pagination", (t: TestContext) => {
 	const ingress = new Ingress({ authority: "example.com", secure: true });

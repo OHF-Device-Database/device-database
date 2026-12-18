@@ -1,14 +1,14 @@
 import { type TestContext, test } from "node:test";
 
-import { logger } from "../../../../logger";
-import { parseIndexJsonTree } from "../../json";
-import { shard } from "../../locate";
-import { IndexExportTraitValueLookup } from "../lookup";
-import { IndexExportTree } from "../tree";
-import { IndexExportDeviceAccessor } from "./accessor";
-import { IndexExportDeriveDevice } from "./device";
+import { logger } from "../../../../logger.ts";
+import { parseIndexJsonTree } from "../../json.ts";
+import { shard } from "../../locate.ts";
+import { IndexExportTraitValueLookup } from "../lookup.ts";
+import { IndexExportTree } from "../tree.ts";
+import { IndexExportDeviceAccessor } from "./accessor.ts";
+import { IndexExportDeriveDevice } from "./device.ts";
 
-import type { IndexExportableDevice } from "./base";
+import type { IndexExportableDevice } from "./base.ts";
 
 logger.silent = true;
 

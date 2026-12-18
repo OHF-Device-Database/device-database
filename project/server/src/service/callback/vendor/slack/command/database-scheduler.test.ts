@@ -1,8 +1,8 @@
 import { type TestContext, test } from "node:test";
 
-import { Scheduler } from "../../../../scheduler";
-import { Suspendable } from "../../../../suspendable";
-import { parseCommandTextDatabaseScheduler } from "./database-scheduler";
+import { Scheduler } from "../../../../scheduler/index.ts";
+import { Suspendable } from "../../../../suspendable/index.ts";
+import { parseCommandTextDatabaseScheduler } from "./database-scheduler.ts";
 import {
 	build,
 	ctx,
@@ -12,14 +12,14 @@ import {
 	stubMessageTs,
 	stubSlackApi,
 	texts,
-} from "./utility";
+} from "./utility.ts";
 
+import type { ISchedulerCoordinator } from "../../../../scheduler/coordinator.ts";
 import type {
 	SchedulerActStatus,
 	SchedulerPlan,
 	SchedulerPlanStrategy,
-} from "../../../../scheduler";
-import type { ISchedulerCoordinator } from "../../../../scheduler/coordinator";
+} from "../../../../scheduler/index.ts";
 
 class Unit {
 	static readonly id = Symbol("TestUnit");

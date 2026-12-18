@@ -1,4 +1,4 @@
-import race from "./race-as-promised";
+import race from "./race-as-promised.js";
 
 /** values of `iterables` as they are produced, each source is only pulled from again once its last value was consumed */
 export async function* interleaved<I extends AsyncIterable<unknown>>(

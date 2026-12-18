@@ -1,10 +1,10 @@
-import { deleteDerivedSubmissions } from "../../../database/query/derived/submission-delete";
-import { getDerivedSubmissions } from "../../../database/query/derived/submission-get";
-import { insertDerivedSubmission } from "../../../database/query/derived/submission-insert";
+import { deleteDerivedSubmissions } from "../../../database/query/derived/submission-delete.ts";
+import { getDerivedSubmissions } from "../../../database/query/derived/submission-get.ts";
+import { insertDerivedSubmission } from "../../../database/query/derived/submission-insert.ts";
 
-import type { IDatabase } from "../../../database";
-import type { IIntrospection } from "../../../introspect";
-import type { SchedulerScheduled } from "../../base";
+import type { IDatabase } from "../../../database/index.ts";
+import type { IIntrospection } from "../../../introspect/index.ts";
+import type { SchedulerScheduled } from "../../base.ts";
 
 export class SchedulerScheduledDeriveSubmissionFaulty
 	implements SchedulerScheduled<typeof SchedulerScheduledDeriveSubmissionFaulty>

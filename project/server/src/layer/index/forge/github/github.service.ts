@@ -2,16 +2,19 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 import { Schema } from "effect";
 
-import { logger as parentLogger } from "../../../../logger";
-import { IndexForgeGitHubClient, type IndexForgeGitHubFetch } from "./client";
+import { logger as parentLogger } from "../../../../logger.ts";
+import {
+	IndexForgeGitHubClient,
+	type IndexForgeGitHubFetch,
+} from "./client.ts";
 
-import type { Config } from "../../../config/config.module";
+import type { Config } from "../../../config/config.module.ts";
 import type {
 	IndexForge,
 	IndexForgeChange,
 	IndexForgeCommit,
 	IndexForgeEntry,
-} from "../base";
+} from "../base.ts";
 
 export type IndexForgeGitHubConfig = NonNullable<Config["index"]["github"]>;
 

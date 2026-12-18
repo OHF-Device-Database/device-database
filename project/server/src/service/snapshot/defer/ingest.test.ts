@@ -1,15 +1,18 @@
 import { type TestContext, test } from "node:test";
 
-import { logger } from "../../../logger";
-import { StubIntrospection } from "../../introspect/stub";
-import { SuspendableHandle } from "../../suspendable";
-import { Voucher } from "../../voucher";
-import { SnapshotDeferIngest } from "./ingest";
+import { logger } from "../../../logger.ts";
+import { StubIntrospection } from "../../introspect/stub.ts";
+import { SuspendableHandle } from "../../suspendable/index.ts";
+import { Voucher } from "../../voucher/index.ts";
+import { SnapshotDeferIngest } from "./ingest.ts";
 
-import type { Uuid } from "../../../type/codec/uuid";
-import type { ISnapshot, SnapshotHash } from "..";
-import type { SnapshotRequestTransformOut } from "../stream";
-import type { ISnapshotDeferTarget, SnapshotDeferTargetDeferred } from "./base";
+import type { Uuid } from "../../../type/codec/uuid.ts";
+import type { ISnapshot, SnapshotHash } from "../index.ts";
+import type { SnapshotRequestTransformOut } from "../stream.ts";
+import type {
+	ISnapshotDeferTarget,
+	SnapshotDeferTargetDeferred,
+} from "./base.ts";
 
 logger.silent = true;
 

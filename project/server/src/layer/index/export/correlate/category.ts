@@ -6,9 +6,9 @@ import categorizedIntegrations from "../../../../data/categorized-integrations.j
 import haCategories from "../../../../data/ha-categories.json" with {
 	type: "json",
 };
-import { isSome } from "../../../../type/maybe";
+import { isSome } from "../../../../type/maybe.ts";
 
-import type { IndexExportTraitValueLookup } from "../lookup";
+import type { IndexExportTraitValueLookup } from "../lookup.ts";
 
 /** identifier of a device database category */
 export const IndexExportCategoryId = Schema.String.pipe(

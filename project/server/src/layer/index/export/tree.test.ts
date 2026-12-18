@@ -3,13 +3,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type TestContext, test } from "node:test";
 
-import { parseIndexJsonTree } from "../json";
-import { shard } from "../locate";
+import { parseIndexJsonTree } from "../json.ts";
+import { shard } from "../locate.ts";
 import {
 	IndexExportTree,
 	IndexExportTreeAmbiguousError,
 	IndexExportTreeConflictError,
-} from "./tree";
+} from "./tree.ts";
 
 const file = { content: parseIndexJsonTree("value.json", "{}") };
 

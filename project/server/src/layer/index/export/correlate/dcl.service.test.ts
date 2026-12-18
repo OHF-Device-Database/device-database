@@ -1,11 +1,11 @@
 import { type TestContext, test } from "node:test";
 
-import { logger } from "../../../../logger";
+import { logger } from "../../../../logger.ts";
 import {
 	type IndexExportCorrelateDclModel,
 	type IndexExportCorrelateDclVid,
 	ServiceIndexExportCorrelateDcl,
-} from "./dcl.service";
+} from "./dcl.service.ts";
 
 logger.silent = true;
 

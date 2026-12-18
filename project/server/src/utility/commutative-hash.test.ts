@@ -1,6 +1,6 @@
 import { type TestContext, test } from "node:test";
 
-import { commutativeHash } from "./commutative-hash";
+import { commutativeHash } from "./commutative-hash.ts";
 
 test("commutative hash", (t: TestContext) => {
 	t.test("no steps", (t: TestContext) => {

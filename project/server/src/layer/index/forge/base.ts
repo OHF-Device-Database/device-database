@@ -1,4 +1,4 @@
-import type { Maybe } from "../../../type/maybe";
+import type { Maybe } from "../../../type/maybe.ts";
 
 /** e.g. `{ kind: "github", id: 1 }` */
 export type IndexForgeAuthor = { kind: string; id: string | number };

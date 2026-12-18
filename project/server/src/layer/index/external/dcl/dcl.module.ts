@@ -1,10 +1,10 @@
 import { Module } from "@nestjs/common";
 import type { PickDeep } from "type-fest";
 
-import { Config, ModuleConfig } from "../../../config/config.module";
-import { ModuleDatabase } from "../../../database/database.module";
-import { IndexExternalDclClient } from "./client";
-import { ServiceIndexExternalDcl } from "./dcl.service";
+import { Config, ModuleConfig } from "../../../config/config.module.ts";
+import { ModuleDatabase } from "../../../database/database.module.ts";
+import { IndexExternalDclClient } from "./client.ts";
+import { ServiceIndexExternalDcl } from "./dcl.service.ts";
 
 @Module({
 	imports: [ModuleConfig, ModuleDatabase],

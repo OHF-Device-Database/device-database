@@ -1,6 +1,6 @@
 import { type TestContext, test } from "node:test";
 
-import { agreed } from "./agreed";
+import { agreed } from "./agreed.ts";
 
 test("agreed", (t: TestContext) => {
 	t.assert.strictEqual(agreed([]), undefined);

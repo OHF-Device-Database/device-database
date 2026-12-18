@@ -1,6 +1,6 @@
 import { parseArgs } from "node:util";
 
-import { DatabaseMigrate, MIGRATION_TABLE_NAME } from ".";
+import { DatabaseMigrate, MIGRATION_TABLE_NAME } from "./index.ts";
 
 const {
 	values: {

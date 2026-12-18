@@ -1,8 +1,8 @@
 import { Module } from "@nestjs/common";
 
-import { ModuleDatabase } from "../database/database.module";
-import { ControllerHealth } from "./health.controller";
-import { ServiceHealth } from "./health.service";
+import { ModuleDatabase } from "../database/database.module.ts";
+import { ControllerHealth } from "./health.controller.ts";
+import { ServiceHealth } from "./health.service.ts";
 
 @Module({
 	imports: [ModuleDatabase],

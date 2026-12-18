@@ -1,29 +1,29 @@
 import {
 	parseableCommandDatabaseIngest,
 	parseCommandTextDatabaseIngest,
-} from "./command/database-ingest";
+} from "./command/database-ingest.ts";
 import {
 	parseableCommandDatabaseQuery,
 	parseCommandTextDatabaseQuery,
-} from "./command/database-query";
+} from "./command/database-query.ts";
 import {
 	parseableCommandDatabaseScheduler,
 	parseCommandTextDatabaseScheduler,
-} from "./command/database-scheduler";
+} from "./command/database-scheduler.ts";
 
-import type { ParsedCommandTextError } from "./command/base";
+import type { ParsedCommandTextError } from "./command/base.ts";
 import type {
 	ParseableCommandDatabaseIngest,
 	ParsedCommandTextCommandDatabaseIngest,
-} from "./command/database-ingest";
+} from "./command/database-ingest.ts";
 import type {
 	ParseableCommandDatabaseQuery,
 	ParsedCommandTextCommandDatabaseQuery,
-} from "./command/database-query";
+} from "./command/database-query.ts";
 import type {
 	ParseableCommandDatabaseScheduler,
 	ParsedCommandTextCommandDatabaseScheduler,
-} from "./command/database-scheduler";
+} from "./command/database-scheduler.ts";
 
 export type ParseableCommand =
 	| ParseableCommandDatabaseIngest

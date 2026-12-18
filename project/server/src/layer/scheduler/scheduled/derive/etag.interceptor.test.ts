@@ -2,13 +2,13 @@ import { type TestContext, test } from "node:test";
 
 import { firstValueFrom, of } from "rxjs";
 
-import { executionContext } from "../../../test";
+import { executionContext } from "../../../test.ts";
 import {
 	deriveDeviceEtag,
 	InterceptorSchedulerScheduledDeriveDeviceEtag,
-} from "./etag.interceptor";
+} from "./etag.interceptor.ts";
 
-import type { ServiceSchedulerScheduledDeriveDeviceIndexed } from "./device-indexed.service";
+import type { ServiceSchedulerScheduledDeriveDeviceIndexed } from "./device-indexed.service.ts";
 
 const HISTORY = "5d41402abc4b2a76b9719d911017c592ae0f3a6c";
 const ETAG = `W/"1765713600000.${HISTORY}.dev"`;

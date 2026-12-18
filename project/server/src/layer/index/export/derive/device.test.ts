@@ -1,11 +1,11 @@
 import { type TestContext, test } from "node:test";
 
-import { shard } from "../../locate";
-import { IndexExportDeviceAccessor } from "./accessor";
-import { IndexExportDeriveDevice } from "./device";
+import { shard } from "../../locate.ts";
+import { IndexExportDeviceAccessor } from "./accessor.ts";
+import { IndexExportDeriveDevice } from "./device.ts";
 
-import type { IndexExportTree } from "../tree";
-import type { IndexExportableDevice } from "./base";
+import type { IndexExportTree } from "../tree.ts";
+import type { IndexExportableDevice } from "./base.ts";
 
 const brand = IndexExportDeriveDevice.brand("Acme");
 const devices = {

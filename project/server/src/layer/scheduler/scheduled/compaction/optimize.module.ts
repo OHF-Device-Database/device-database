@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 
-import { ModuleDatabase } from "../../../database/database.module";
-import { ServiceSchedulerScheduledCompactionOptimize } from "./optimize.service";
+import { ModuleDatabase } from "../../../database/database.module.ts";
+import { ServiceSchedulerScheduledCompactionOptimize } from "./optimize.service.ts";
 
 @Module({
 	imports: [ModuleDatabase],

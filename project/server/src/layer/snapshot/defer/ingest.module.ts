@@ -1,8 +1,8 @@
 import { Module } from "@nestjs/common";
 
-import { ModuleIntrospection } from "../../introspection/introspection.module";
-import { ModuleSnapshot } from "../snapshot.module";
-import { ServiceSnapshotDeferIngest } from "./ingest.service";
+import { ModuleIntrospection } from "../../introspection/introspection.module.ts";
+import { ModuleSnapshot } from "../snapshot.module.ts";
+import { ServiceSnapshotDeferIngest } from "./ingest.service.ts";
 
 @Module({
 	// `SnapshotDeferTarget` is resolved from the global registration so that concrete implementation

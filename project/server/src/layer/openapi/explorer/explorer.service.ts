@@ -8,7 +8,7 @@ import { getAbsoluteFSPath } from "swagger-ui-dist";
 
 import schema from "../../../schema.json" with { type: "json" };
 
-import type { Maybe } from "../../../type/maybe";
+import type { Maybe } from "../../../type/maybe.ts";
 
 /** mount point of the explorer, the paths it serves are relative to */
 export const EXPLORER_PATH = "openapi/explorer";

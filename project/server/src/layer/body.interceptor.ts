@@ -14,7 +14,7 @@ import {
 	StreamedBody,
 	type StreamedRequest,
 	TransformRequestBodyLimit,
-} from "./body";
+} from "./body.ts";
 
 /** applies the cap requested in `@StreamedBody` */
 @Injectable()

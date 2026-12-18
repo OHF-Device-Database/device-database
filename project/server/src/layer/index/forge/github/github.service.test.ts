@@ -3,13 +3,13 @@ import { type TestContext, test } from "node:test";
 
 import { Schema } from "effect";
 
-import { IndexForgeGitHubClient, IndexGitHubRequestError } from "./client";
+import { IndexForgeGitHubClient, IndexGitHubRequestError } from "./client.ts";
 import {
 	IndexForgeGitHub,
 	IndexGitHubTreeTruncatedError,
-} from "./github.service";
+} from "./github.service.ts";
 
-import type { IndexForgeGitHubFetch } from "./client";
+import type { IndexForgeGitHubFetch } from "./client.ts";
 
 const config = {
 	owner: "owner",

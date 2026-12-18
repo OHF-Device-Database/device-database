@@ -1,23 +1,23 @@
-import { formatNs } from "../../../../../utility/format";
-import { Scheduler } from "../../../../scheduler";
-import { SuspendableHandle } from "../../../../suspendable";
-import { blockMrkdwn } from "../block";
+import { formatNs } from "../../../../../utility/format.ts";
+import { Scheduler } from "../../../../scheduler/index.ts";
+import { SuspendableHandle } from "../../../../suspendable/index.ts";
+import { blockMrkdwn } from "../block.ts";
 import {
 	CallbackVendorSlackSymbol,
 	described,
 	ephemeral,
 	reason,
 	words,
-} from "./base";
+} from "./base.ts";
 
-import type { CallbackVendorSlackBase } from "../base";
+import type { CallbackVendorSlackBase } from "../base.ts";
 import type {
 	Constructor,
 	HandleContext,
 	Handled,
 	ParsedCommandTextError,
 	ParsedCommandTextParsed,
-} from "./base";
+} from "./base.ts";
 
 export const parseableCommandDatabaseScheduler = "/database-scheduler" as const;
 export type ParseableCommandDatabaseScheduler =
