@@ -2,7 +2,7 @@
 
 ## prerequisits
 
-- [Node.js](https://nodejs.org/en/download/current) >= 26.10, < 26.12 (bundled sqlite version shipped with a regression for high cursor count queries)
+- [Node.js](https://nodejs.org/en/download/current) >= 24.16, < 24.22.3 (bundled sqlite version shipped with a regression for high cursor count queries)
 - [pnpm](https://pnpm.io/installation) 12
 - [Git Large File Storage](https://git-lfs.com/)
 
