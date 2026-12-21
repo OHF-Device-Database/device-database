@@ -1,8 +1,10 @@
 # build context is repository root (pnpm workspace)
 
-# node >= 26.12 bundles sqlite >= 3.54, which shipped with a regression for high cursor count queries
+# node >= 24.22.3 (and >= 26.12) bundles sqlite >= 3.54, which shipped with a regression for high cursor count queries
+# https://sqlite.org/forum/forumpost/7d53404b3ffb38b05eda22d52f962a6c42d5c6b334ab5ff89ba16743563ef4a9
 # fixed in 3.55, held back until node applies upgrades
-FROM node:26.11.1 AS base
+# node 26 < 26.15.1 is affected by CVE-2026-143945 (`JSON.parse` memory corruption), node 24 is not
+FROM node:24.22.2 AS base
 
 # keep in sync with `packageManager` in `/package.json`
 RUN npm install --global pnpm@12.6.0
@@ -56,7 +58,7 @@ RUN	make --file make/dev.mk tool
 # was already verified by `pnpm fetch` / `--frozen-lockfile` earlier in this build
 RUN pnpm --filter server deploy --prod --offline --trust-lockfile /deployed/server
 
-FROM node:26.11.1
+FROM node:24.22.2
 
 WORKDIR /app
 
