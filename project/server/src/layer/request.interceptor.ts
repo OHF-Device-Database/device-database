@@ -3,7 +3,12 @@ import type {
 	ExecutionContext,
 	NestInterceptor,
 } from "@nestjs/common";
-import { BadRequestException, Inject, Injectable } from "@nestjs/common";
+import {
+	BadRequestException,
+	Inject,
+	Injectable,
+	UnsupportedMediaTypeException,
+} from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { Schema } from "effect";
 import { isLeft } from "effect/Either";
@@ -67,6 +72,18 @@ export class InterceptorRouteRequest implements NestInterceptor {
 		}
 
 		const request = context.switchToHttp().getRequest();
+
+		// no parser took the body on, as none handles its content type
+		const contentType = request.headers?.["content-type"];
+		if (
+			codec.requestBody !== undefined &&
+			request.body === undefined &&
+			typeof contentType === "string"
+		) {
+			throw new UnsupportedMediaTypeException(
+				`unsupported content type <${contentType}>`,
+			);
+		}
 
 		request[ROUTE_DECODED] = {
 			parameters:

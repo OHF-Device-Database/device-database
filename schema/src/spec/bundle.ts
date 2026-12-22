@@ -2,12 +2,9 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, extname } from "node:path";
 import { parseArgs } from "node:util";
 
-import {
-	dumpBundle,
-	sortTopLevelKeysForOas,
-} from "@redocly/cli/lib/utils/miscellaneous.js";
-import { bundle, loadConfig } from "@redocly/openapi-core";
-import type { BundleResult } from "@redocly/openapi-core/lib/bundle.js";
+import { type BundleResult, bundle, loadConfig } from "@redocly/openapi-core";
+
+import { dump } from "./dump.ts";
 
 const options = {
 	spec: {
@@ -53,17 +50,11 @@ const extension = extname(values.out);
 switch (extension) {
 	case ".yaml":
 	case ".yml": {
-		serialized = dumpBundle(
-			sortTopLevelKeysForOas(bundled.bundle.parsed),
-			"yaml",
-		);
+		serialized = dump(bundled.bundle.parsed, "yaml");
 		break;
 	}
 	case ".json": {
-		serialized = dumpBundle(
-			sortTopLevelKeysForOas(bundled.bundle.parsed),
-			"json",
-		);
+		serialized = dump(bundled.bundle.parsed, "json");
 		break;
 	}
 }
