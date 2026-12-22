@@ -9,6 +9,7 @@ import matterDeviceTypes from "../../../data/matter-device-types.json" with {
 	type: "json",
 };
 import { counted } from "../../../service/database/index.ts";
+import { getHistoryLatest } from "../../../service/database/query/index/history-get.ts";
 import {
 	getQueryBrands,
 	getQueryBrandsPaged,
@@ -17,12 +18,19 @@ import {
 	getQueryDevices,
 	getQueryDevicesPaged,
 	getQueryDistributionSorted,
+	getQueryEntityTraitCurrent,
 	getQueryEntityTraits,
+	getQueryLinkCycle,
+	getQueryReferences,
+	getQueryTraitDefinitionAt,
 	getQueryTraitDefinitions,
 	getQueryTraitDefinitionsPaged,
 	getQueryTraitOptions,
 	getQueryTraitOptionsPaged,
 	getQueryTraitTranslations,
+	getQueryTraitTranslationsAuthored,
+	getQueryTraitValuesLatest,
+	getQueryVendors,
 	getQueryVendorTitles,
 	getQueryVersion,
 } from "../../../service/database/query/index/query-get.ts";
@@ -44,16 +52,10 @@ import type { IndexQueryTraitFilter, IndexQueryTraitType } from "./filter.ts";
 
 export type IndexQueryTranslation = {
 	label: string;
-	placeholder: string | undefined;
 	description: string;
-	options:
-		| Readonly<
-				Record<
-					string,
-					{ title?: string | undefined; subtitle?: string | undefined }
-				>
-		  >
-		| undefined;
+	hint: string | undefined;
+	placeholder: string | undefined;
+	options: Readonly<Record<string, { title: string }>> | undefined;
 };
 
 export type IndexQueryDefinition = {
@@ -146,10 +148,7 @@ const isResource = Schema.is(TraitDefinitionResource);
 
 const TranslationOptions = Schema.Record({
 	key: Schema.String,
-	value: Schema.Struct({
-		title: Schema.optional(Schema.String),
-		subtitle: Schema.optional(Schema.String),
-	}),
+	value: Schema.Struct({ title: Schema.String }),
 });
 
 const Pattern = Schema.Record({ key: Schema.String, value: Schema.Unknown });
@@ -248,8 +247,9 @@ export class ServiceIndexQuery {
 				const key = JSON.stringify([row.entity_kind, row.trait]);
 				const translation: IndexQueryTranslation = {
 					label: row.label,
-					placeholder: row.placeholder ?? undefined,
 					description: row.description,
+					hint: row.hint ?? undefined,
+					placeholder: row.placeholder ?? undefined,
 					options: decoded(TranslationOptions, row.options),
 				};
 				const bucket = translations.get(key);
@@ -706,5 +706,216 @@ export class ServiceIndexQuery {
 		return await this.db.begin("r", (t) =>
 			ServiceIndexQuery._titles(t)(resource, identifiers),
 		);
+	}
+
+	/** definition of a trait as authored, along with the commit that last set it, `null` when not defined */
+	async definitionAuthored({
+		kind,
+		trait,
+	}: {
+		kind: EntityKind;
+		trait: string;
+	}): Promise<Maybe<{ value: string; revision: string }>> {
+		return await this.db.begin("r", async (t) => {
+			const latest = await t.run(getHistoryLatest.bind.anonymous([]));
+			if (isNone(latest)) {
+				return null;
+			}
+
+			const row = await t.run(
+				getQueryTraitDefinitionAt.bind.named({
+					kind,
+					trait,
+					sequence: latest.sequence,
+				}),
+			);
+			return isNone(row)
+				? null
+				: { value: row.value, revision: row.history_hash };
+		});
+	}
+
+	/** definition (jsonc) and translations (decoded json) of a trait as authored, along with the commits that last set them, of the same snapshot */
+	async traitAuthored({
+		kind,
+		trait,
+	}: {
+		kind: EntityKind;
+		trait: string;
+	}): Promise<{
+		definition: Maybe<{ value: string; revision: string }>;
+		translations: ReadonlyMap<string, { value: unknown; revision: string }>;
+	}> {
+		return await this.db.begin("r", async (t) => {
+			const latest = await t.run(getHistoryLatest.bind.anonymous([]));
+			const definition = isNone(latest)
+				? null
+				: await t.run(
+						getQueryTraitDefinitionAt.bind.named({
+							kind,
+							trait,
+							sequence: latest.sequence,
+						}),
+					);
+
+			const translations = new Map<
+				string,
+				{ value: unknown; revision: string }
+			>();
+			for await (const row of t.run(
+				getQueryTraitTranslationsAuthored.bind.named({ kind, trait }),
+			)) {
+				translations.set(row.language, {
+					value: json(row.value),
+					revision: row.history_hash,
+				});
+			}
+
+			return {
+				definition: isNone(definition)
+					? null
+					: { value: definition.value, revision: definition.history_hash },
+				translations,
+			};
+		});
+	}
+
+	/** latest values (decoded json) of a trait across entities, per entity and language (`null` unless translated) */
+	async traitValues({
+		kind,
+		trait,
+	}: {
+		kind: EntityKind;
+		trait: string;
+	}): Promise<
+		{ id: string; language: Maybe<string>; value: unknown; source: unknown }[]
+	> {
+		const values = [];
+		for await (const row of this.db.run(
+			getQueryTraitValuesLatest.bind.named({ kind, trait }),
+		)) {
+			values.push({
+				id: row.id,
+				language: row.language,
+				value: json(row.value),
+				source: json(row.source),
+			});
+		}
+		return values;
+	}
+
+	/** of links (uris) and ids of resources outside the index (resource → ids), those present */
+	async references(
+		links: Iterable<string>,
+		external: ReadonlyMap<string, Iterable<string>>,
+	): Promise<{
+		links: ReadonlySet<string>;
+		external: ReadonlyMap<string, ReadonlySet<string>>;
+	}> {
+		return await this.db.begin("r", async (t) => {
+			const present = new Set<string>();
+			for await (const row of t.run(
+				getQueryReferences.bind.named({ uris: JSON.stringify([...links]) }),
+			)) {
+				present.add(row.uri);
+			}
+
+			const known = new Map<string, ReadonlySet<string>>();
+			for (const [resource, identifiers] of external) {
+				const file = FILES.get(resource);
+				if (typeof file !== "undefined") {
+					known.set(
+						resource,
+						new Set([...identifiers].filter((id) => file.byId.has(id))),
+					);
+				} else if (resource === "csa-vendor") {
+					const vendors = new Set<string>();
+					for await (const row of t.run(
+						getQueryVendors.bind.named({
+							vids: JSON.stringify([...identifiers]),
+						}),
+					)) {
+						vendors.add(row.value);
+					}
+					known.set(resource, vendors);
+				}
+			}
+
+			return { links: present, external: known };
+		});
+	}
+
+	/** whether an entity is in the index */
+	async entityExists({
+		kind,
+		id,
+	}: {
+		kind: EntityKind;
+		id: string;
+	}): Promise<boolean> {
+		const uri = `entity:${kind}:${id}`;
+		for await (const row of this.db.run(
+			getQueryReferences.bind.named({ uris: JSON.stringify([uri]) }),
+		)) {
+			if (row.uri === uri) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * what entity checks of a validation draw on, of the same snapshot
+	 *
+	 * @param targets ids of entities of `kind` the entity would link through `trait`
+	 */
+	async entity({
+		kind,
+		id,
+		trait,
+		language,
+		targets,
+	}: {
+		kind: EntityKind;
+		id: string;
+		trait: string;
+		language: Maybe<string>;
+		targets: readonly string[];
+	}): Promise<{
+		/** of the file as indexed, `value` being decoded json */
+		current: Maybe<{ value: unknown; source: unknown; revision: string }>;
+		/** targets whose links through `trait` lead back to the entity */
+		cycles: ReadonlySet<string>;
+	}> {
+		return await this.db.begin("r", async (t) => {
+			const row = await t.run(
+				getQueryEntityTraitCurrent.bind.named({ kind, id, trait, language }),
+			);
+
+			const cycles = new Set<string>();
+			if (targets.length > 0) {
+				for await (const { target } of t.run(
+					getQueryLinkCycle.bind.named({
+						kind,
+						id,
+						trait,
+						targets: JSON.stringify(targets),
+					}),
+				)) {
+					cycles.add(target);
+				}
+			}
+
+			return {
+				current: isNone(row)
+					? null
+					: {
+							value: json(row.value),
+							source: json(row.source),
+							revision: row.history_hash,
+						},
+				cycles,
+			};
+		});
 	}
 }

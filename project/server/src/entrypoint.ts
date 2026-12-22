@@ -11,6 +11,8 @@ import type { NestExpressApplication } from "@nestjs/platform-express";
 import { globals } from "./inspectable.ts";
 import { ModuleApp } from "./layer/app.module.ts";
 import {
+	isJsonContentType,
+	isJsoncContentType,
 	REQUEST_BODY_LIMIT,
 	streamedRouteMatcher,
 	streamedRoutes,
@@ -42,12 +44,17 @@ void (async () => {
 	// bodies the parser is kept away from are capped by `InterceptorRouteBody` instead
 	const streamed = streamedRouteMatcher(streamedRoutes(app));
 	// overriding `type` replaces the parser's own matching, so the urlencoded
-	// route has to be kept out of it → matched as strictly as clients send it
+	// route has to be kept out of it → matched by media type, parameters aside
 	app.useBodyParser("json", {
 		limit: REQUEST_BODY_LIMIT,
 		type: (request: IncomingMessage) =>
-			!streamed(request) &&
-			request.headers["content-type"] === "application/json",
+			!streamed(request) && isJsonContentType(request.headers["content-type"]),
+	});
+	// held as text, parsed by `InterceptorRouteRequest`
+	app.useBodyParser("text", {
+		limit: REQUEST_BODY_LIMIT,
+		type: (request: IncomingMessage) =>
+			!streamed(request) && isJsoncContentType(request.headers["content-type"]),
 	});
 	app.useBodyParser("urlencoded", {
 		extended: true,

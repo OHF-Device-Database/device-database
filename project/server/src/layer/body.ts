@@ -8,6 +8,7 @@ import {
 	InternalServerErrorException,
 } from "@nestjs/common";
 import { DiscoveryService, MetadataScanner, Reflector } from "@nestjs/core";
+import { parseToValueStrict } from "jsonc-morph";
 
 import { RouteSchemaMetadata } from "./route.ts";
 
@@ -15,6 +16,46 @@ import type { RouteSchema } from "./schema.ts";
 
 /** the largest request body a route accepts, in bytes */
 export const REQUEST_BODY_LIMIT = 5120 * 1024;
+
+/** whether a `content-type` is json, parameters (e.g. `charset`) aside */
+export const isJsonContentType = (contentType: string | undefined): boolean =>
+	typeof contentType === "string" &&
+	/^application\/json\s*(;|$)/iu.test(contentType);
+
+/** whether a `content-type` is json with comments and trailing commas, parameters aside */
+export const isJsoncContentType = (contentType: string | undefined): boolean =>
+	typeof contentType === "string" &&
+	/^application\/jsonc\s*(;|$)/iu.test(contentType);
+
+/** media type of a `content-type`, lower-cased and without parameters */
+export const mediaType = (contentType: string): string =>
+	contentType.split(";")[0]?.trim().toLowerCase() ?? "";
+
+/** json with comments and trailing commas, throws when malformed */
+export const parseJsonc = (text: string): unknown =>
+	parseToValueStrict(text, { allowComments: true, allowTrailingCommas: true });
+
+/** where the request interceptor leaves a jsonc body as sent, `body` holding it deserialized */
+export const ROUTE_BODY_JSONC = Symbol("route:body-jsonc");
+
+/** a platform request the request interceptor has deserialized a jsonc body of */
+export type JsoncRequest = {
+	[ROUTE_BODY_JSONC]?: string;
+};
+
+/** a jsonc request body as sent, comments and formatting retained, as opposed to the deserialized one a codec decodes */
+export const RequestBodyJsonc = createParamDecorator(
+	(_: unknown, ctx: ExecutionContext): string => {
+		const text = ctx.switchToHttp().getRequest<JsoncRequest>()[
+			ROUTE_BODY_JSONC
+		];
+		if (typeof text === "undefined") {
+			throw new InternalServerErrorException("request body isn't jsonc");
+		}
+
+		return text;
+	},
+);
 
 /**
  * the route consumes the request body itself

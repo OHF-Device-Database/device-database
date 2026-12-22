@@ -29,7 +29,7 @@
     "safe-stable-stringify": "^2.5.0",
     "stream-chain": "^4.4.2",
     "stream-json": "^3.9.0",
-    "swagger-ui-dist": "^5.28.1",
+    "swagger-ui-dist": "^5.36.0",
     "undici": "^7.16.0",
     "winston": "^3.17.0"
   }

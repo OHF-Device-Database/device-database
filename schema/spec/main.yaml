@@ -9,7 +9,7 @@
 #   ✅ [get] `/things/{id}` / `getThing`
 
 ---
-openapi: "3.0.0"
+openapi: "3.2.0"
 info:
   version: 1.0.0
   title: device database
@@ -222,10 +222,8 @@ paths:
                   - no-cache
             etag:
               required: false
-              description: "`<derivation time>.<index history commit>.<build>`"
               schema:
                 type: string
-              example: 'W/"1765713600000.5d41402abc4b2a76b9719d911017c592ae0f3a6c.cd4efe1fbbae"'
           content:
             application/json:
               schema:
@@ -364,10 +362,8 @@ paths:
                   - no-cache
             etag:
               required: false
-              description: "`<derivation time>.<index history commit>.<build>`"
               schema:
                 type: string
-              example: 'W/"1765713600000.5d41402abc4b2a76b9719d911017c592ae0f3a6c.cd4efe1fbbae"'
           content:
             application/json:
               schema:
@@ -416,10 +412,8 @@ paths:
                   - no-cache
             etag:
               required: false
-              description: "`<derivation time>.<index history commit>.<build>`"
               schema:
                 type: string
-              example: 'W/"1765713600000.5d41402abc4b2a76b9719d911017c592ae0f3a6c.cd4efe1fbbae"'
           content:
             application/json:
               schema:
@@ -487,10 +481,8 @@ paths:
                   - no-cache
             etag:
               required: false
-              description: "`<derivation time>.<index history commit>.<build>`"
               schema:
                 type: string
-              example: 'W/"1765713600000.5d41402abc4b2a76b9719d911017c592ae0f3a6c.cd4efe1fbbae"'
           content:
             application/json:
               schema:
@@ -559,7 +551,6 @@ paths:
               required: false
               schema:
                 type: string
-              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.1765713600000.cd4efe1fbbae"'
             access-control-allow-origin:
               required: true
               schema:
@@ -636,7 +627,6 @@ paths:
               required: false
               schema:
                 type: string
-              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.1765713600000.cd4efe1fbbae"'
             access-control-expose-headers:
               required: true
               schema:
@@ -709,7 +699,6 @@ paths:
               required: false
               schema:
                 type: string
-              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.1765713600000.cd4efe1fbbae"'
             access-control-allow-origin:
               required: true
               schema:
@@ -750,6 +739,80 @@ paths:
               schema:
                 type: string
                 const: not found
+
+  /api/unstable/index/traits/{entity}/{trait}/validation:
+    query:
+      operationId: queryIndexTraitValidation
+      description: validates the files of a trait (its definition and every translation) as they would be committed, traits yet to be added included, along with values indexed the definition would render invalid, results being revalidated through `etag` like other responses
+      parameters:
+        - in: path
+          required: true
+          name: entity
+          schema:
+            $ref: "index/trait.yaml#/IndexEntityKind"
+        - in: path
+          required: true
+          name: trait
+          schema:
+            type: string
+            pattern: "^[a-z0-9]+(-[a-z0-9]+)*$"
+      requestBody:
+        required: true
+        content:
+          application/jsonc:
+            schema:
+              $ref: "index/validation.yaml#/IndexValidationTraitRequest"
+      responses:
+        "200":
+          description: "validation result"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            access-control-expose-headers:
+              required: true
+              schema:
+                type: string
+                const: etag
+            etag:
+              required: false
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+            accept-query:
+              required: true
+              schema:
+                type: string
+                const: application/json
+          content:
+            application/json:
+              schema:
+                $ref: "index/validation.yaml#/IndexValidationTrait"
+        "304":
+          description: "unchanged since the entity tag sent as `if-none-match`"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            etag:
+              required: true
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
 
   /api/unstable/index/traits/{entity}/{trait}/options:
     get:
@@ -793,7 +856,6 @@ paths:
               required: false
               schema:
                 type: string
-              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.1765713600000.cd4efe1fbbae"'
             access-control-expose-headers:
               required: true
               schema:
@@ -882,7 +944,6 @@ paths:
               required: false
               schema:
                 type: string
-              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.1765713600000.cd4efe1fbbae"'
             access-control-expose-headers:
               required: true
               schema:
@@ -963,7 +1024,6 @@ paths:
               required: false
               schema:
                 type: string
-              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.1765713600000.cd4efe1fbbae"'
             access-control-allow-origin:
               required: true
               schema:
@@ -1048,7 +1108,6 @@ paths:
               required: false
               schema:
                 type: string
-              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.1765713600000.cd4efe1fbbae"'
             access-control-allow-origin:
               required: true
               schema:
@@ -1078,6 +1137,93 @@ paths:
                 const: "*"
         "404":
           description: "device not found, or trait not set"
+          headers:
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+          content:
+            text/plain:
+              schema:
+                type: string
+                const: not found
+
+  /api/unstable/index/entities/devices/{id}/traits/{trait}/validation:
+    query:
+      operationId: queryIndexEntitiesDeviceTraitValidation
+      description: validates the contents of a value or link file of a device against the trait's definition, results being revalidated through `etag` like other responses
+      parameters:
+        - in: path
+          required: true
+          name: id
+          schema:
+            type: string
+            format: uuid
+        - in: path
+          required: true
+          name: trait
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "index/validation.yaml#/IndexValidationRequest"
+      responses:
+        "200":
+          description: "validation result"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            access-control-expose-headers:
+              required: true
+              schema:
+                type: string
+                const: etag
+            etag:
+              required: false
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+            accept-query:
+              required: true
+              schema:
+                type: string
+                const: application/json
+          content:
+            application/json:
+              schema:
+                $ref: "index/validation.yaml#/IndexValidation"
+        "304":
+          description: "unchanged since the entity tag sent as `if-none-match`"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            etag:
+              required: true
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+        "404":
+          description: "entity or trait not found"
           headers:
             access-control-allow-origin:
               required: true
@@ -1126,7 +1272,6 @@ paths:
               required: false
               schema:
                 type: string
-              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.1765713600000.cd4efe1fbbae"'
             access-control-expose-headers:
               required: true
               schema:
@@ -1207,7 +1352,6 @@ paths:
               required: false
               schema:
                 type: string
-              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.1765713600000.cd4efe1fbbae"'
             access-control-allow-origin:
               required: true
               schema:
@@ -1292,7 +1436,6 @@ paths:
               required: false
               schema:
                 type: string
-              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.1765713600000.cd4efe1fbbae"'
             access-control-allow-origin:
               required: true
               schema:
@@ -1322,6 +1465,93 @@ paths:
                 const: "*"
         "404":
           description: "brand not found, or trait not set"
+          headers:
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+          content:
+            text/plain:
+              schema:
+                type: string
+                const: not found
+
+  /api/unstable/index/entities/brands/{id}/traits/{trait}/validation:
+    query:
+      operationId: queryIndexEntitiesBrandTraitValidation
+      description: validates the contents of a value or link file of a brand against the trait's definition, results being revalidated through `etag` like other responses
+      parameters:
+        - in: path
+          required: true
+          name: id
+          schema:
+            type: string
+            format: uuid
+        - in: path
+          required: true
+          name: trait
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "index/validation.yaml#/IndexValidationRequest"
+      responses:
+        "200":
+          description: "validation result"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            access-control-expose-headers:
+              required: true
+              schema:
+                type: string
+                const: etag
+            etag:
+              required: false
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+            accept-query:
+              required: true
+              schema:
+                type: string
+                const: application/json
+          content:
+            application/json:
+              schema:
+                $ref: "index/validation.yaml#/IndexValidation"
+        "304":
+          description: "unchanged since the entity tag sent as `if-none-match`"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            etag:
+              required: true
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+        "404":
+          description: "entity or trait not found"
           headers:
             access-control-allow-origin:
               required: true
@@ -1375,7 +1605,6 @@ paths:
               required: false
               schema:
                 type: string
-              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.1765713600000.cd4efe1fbbae"'
             access-control-expose-headers:
               required: true
               schema:
@@ -1456,7 +1685,6 @@ paths:
               required: false
               schema:
                 type: string
-              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.1765713600000.cd4efe1fbbae"'
             access-control-allow-origin:
               required: true
               schema:
@@ -1541,7 +1769,6 @@ paths:
               required: false
               schema:
                 type: string
-              example: 'W/"5d41402abc4b2a76b9719d911017c592ae0f3a6c.4521378.1765713600000.cd4efe1fbbae"'
             access-control-allow-origin:
               required: true
               schema:
@@ -1571,6 +1798,93 @@ paths:
                 const: "*"
         "404":
           description: "category not found, or trait not set"
+          headers:
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+          content:
+            text/plain:
+              schema:
+                type: string
+                const: not found
+
+  /api/unstable/index/entities/categories/{id}/traits/{trait}/validation:
+    query:
+      operationId: queryIndexEntitiesCategoryTraitValidation
+      description: validates the contents of a value or link file of a category against the trait's definition, results being revalidated through `etag` like other responses
+      parameters:
+        - in: path
+          required: true
+          name: id
+          schema:
+            type: string
+            pattern: "^[a-z0-9]+(-[a-z0-9]+)*$"
+        - in: path
+          required: true
+          name: trait
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "index/validation.yaml#/IndexValidationRequest"
+      responses:
+        "200":
+          description: "validation result"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            access-control-expose-headers:
+              required: true
+              schema:
+                type: string
+                const: etag
+            etag:
+              required: false
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+            accept-query:
+              required: true
+              schema:
+                type: string
+                const: application/json
+          content:
+            application/json:
+              schema:
+                $ref: "index/validation.yaml#/IndexValidation"
+        "304":
+          description: "unchanged since the entity tag sent as `if-none-match`"
+          headers:
+            cache-control:
+              required: true
+              description: stored, but revalidated through `etag` before reuse
+              schema:
+                type: string
+                const: no-cache
+            etag:
+              required: true
+              schema:
+                type: string
+            access-control-allow-origin:
+              required: true
+              schema:
+                type: string
+                const: "*"
+        "404":
+          description: "entity or trait not found"
           headers:
             access-control-allow-origin:
               required: true

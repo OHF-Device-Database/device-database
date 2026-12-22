@@ -1,11 +1,6 @@
 import { parseArgs } from "node:util";
 
-import {
-	dumpBundle,
-	sortTopLevelKeysForOas,
-} from "@redocly/cli/lib/utils/miscellaneous.js";
-import { bundle, loadConfig } from "@redocly/openapi-core";
-import type { BundleResult } from "@redocly/openapi-core/lib/bundle.js";
+import { type BundleResult, bundle, loadConfig } from "@redocly/openapi-core";
 import {
 	type Document,
 	isMap,
@@ -14,6 +9,8 @@ import {
 	parseDocument,
 	visit,
 } from "yaml";
+
+import { dump } from "./dump.ts";
 
 const options = {
 	bundle: {
@@ -42,10 +39,7 @@ let bundled: BundleResult;
 	bundled = await bundle({ ref: values.bundle, config, dereference: false });
 }
 
-const dumped = dumpBundle(
-	sortTopLevelKeysForOas(bundled.bundle.parsed),
-	"yaml",
-);
+const dumped = dump(bundled.bundle.parsed, "yaml");
 
 const document = parseDocument(dumped);
 
@@ -123,7 +117,14 @@ visit(paths, {
 					return;
 				}
 
-				const allowedMethods = ["get", "put", "patch", "post", "delete"];
+				const allowedMethods = [
+					"get",
+					"put",
+					"patch",
+					"post",
+					"delete",
+					"query",
+				];
 				if (!(allowedMethods as unknown[]).includes(key1.value)) {
 					error(
 						["paths", String(key0.value), String(key1.value)],

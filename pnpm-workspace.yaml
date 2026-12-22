@@ -11,3 +11,6 @@ allowBuilds:
 
 # 7 days
 minimumReleaseAge: 10080
+
+patchedDependencies:
+  openapi-typescript@7.13.0: schema/patch/openapi-typescript@7.13.0.patch
